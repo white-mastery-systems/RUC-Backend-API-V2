@@ -1,0 +1,190 @@
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+
+import { ListRequestDto } from 'src/common/dtos';
+import { Participant, ParticipantSchema, RegistrationStatus, Sports, SportsCategory, Tournament, TournamentStatus } from 'src/common/schemas';
+import { } from '../dto';
+
+@Injectable()
+export class PlayerManagementRepository {
+  constructor(
+    @InjectModel(Tournament.name)
+    private readonly tournamentModel: Model<Tournament>,
+    @InjectModel(Sports.name)
+    private readonly sportsModel: Model<Sports>,
+    @InjectModel(SportsCategory.name)
+    private readonly sportsCategoryModel: Model<SportsCategory>,
+    @InjectModel(Participant.name)
+    private readonly participantModel: Model<Participant>,
+  ) { }
+
+  async findOne(id: string): Promise<Tournament | null> {
+    try {
+      return await this.tournamentModel.findOne(
+        {
+          _id: new Types.ObjectId(id),
+          isDeleted: false,
+          status: TournamentStatus.ACTIVE,
+          registrationStatus: RegistrationStatus.OPEN
+        }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async participantFindByMail(mail): Promise<Participant[] | null> {
+    try {
+      return await this.participantModel.find(
+        {
+          email: { $in: mail },
+        }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async ParticipantfindOne(id: string): Promise<Tournament | null> {
+    try {
+      return await this.tournamentModel.findOne(
+        {
+          _id: new Types.ObjectId(id),
+          isDeleted: false
+        }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async participantBulkCreate(list): Promise<Types.ObjectId[] | null> {
+    try {
+      const ops = list.map(dto => ({
+        insertOne: {
+          document: {
+            ...dto,
+          }
+        }
+      }));
+      const bulkWrite = await this.participantModel.bulkWrite(ops);
+
+      return Object.values(bulkWrite.insertedIds);
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async getPaticipantByIds(participantIds): Promise<Participant[] | null> {
+    try {
+      return await this.participantModel.find(
+        {
+          _id : { $in: participantIds } }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async updatePaticipant(_id, participantCategories): Promise<Tournament | null> {
+    try {
+      return await this.tournamentModel.findOneAndUpdate(
+        {
+          _id,
+          isDeleted: false,
+          status: TournamentStatus.ACTIVE,
+          registrationStatus: RegistrationStatus.OPEN
+        }, { $set: { participantCategories } }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async updateCategoryPaticipant(_id, participantCategories, categoriesId, newParticipants): Promise<Tournament | null> {
+    try {
+      return await this.tournamentModel.findOneAndUpdate(
+        {
+          _id,
+          isDeleted: false,
+          status: TournamentStatus.ACTIVE,
+          registrationStatus: RegistrationStatus.OPEN
+        }, { $push: { 'participantCategories.$[f].participant': newParticipants  } },
+        {
+          new: true,
+          arrayFilters: [ { 'f.FormatId': {$in: categoriesId  },   } ]
+        }
+      ).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async CheckCategory(cateId): Promise<SportsCategory | null> {
+    try {
+      return await this.sportsCategoryModel.findOne(
+        {
+          _id: new Types.ObjectId(cateId),
+        }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async getAll() {
+    try {
+      return await this.participantModel
+        .find()
+        .sort({ _id: -1 })
+        .lean()
+        .exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async getPaginated(
+    listRequestDto: ListRequestDto
+  ): Promise<{ count: number; list: Tournament[] }> {
+    try {
+      const query: any = {};
+
+      if (listRequestDto.listType === 'active') {
+        query.isActive = true;
+      } else if (listRequestDto.listType === 'inactive') {
+        query.isActive = false;
+      }
+
+      if (listRequestDto.search && listRequestDto.search.trim() !== '') {
+        query['$or'] = [
+          { name: { $regex: listRequestDto.search, $options: 'i' } },
+          { email: { $regex: listRequestDto.search, $options: 'i' } },
+          { mobile: { $regex: listRequestDto.search, $options: 'i' } },
+        ];
+      }
+
+      const totalCount = this.participantModel.countDocuments(query);
+
+      // sort
+      let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
+      if (listRequestDto.sort) {
+        const [field, order] = listRequestDto.sort.split(':');
+        if (field && ['asc', 'desc'].includes(order)) {
+          sortQuery = {
+            [field]: order === 'asc' ? 1 : -1,
+            _id: order === 'asc' ? 1 : -1,
+          };
+        }
+      }
+
+      const List = this.participantModel.aggregate([
+        { $match: query },
+        { $sort: sortQuery },
+        { $skip: listRequestDto.skip },
+        { $limit: listRequestDto.limit },
+      ]);
+
+      const [count, list] = await Promise.all([totalCount, List]);
+
+      return { count, list };
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+}

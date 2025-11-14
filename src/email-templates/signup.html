@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Riseup Champion - Signup</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: auto;
+            text-align: left;
+        }
+        .header {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+        .footer {
+            font-size: 12px;
+            color: #777;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="header">Hi {{ name }},</h2>
+        <p>Thank you for signing up for a Riseup Champion account.</p>
+        <p>This is to confirm that your account creation request has been received. If you initiated this request, no further action is needed at this point. You will be notified once your account is approved by the admin.</p>
+        <p>If you did not create this account or believe this was done in error, please contact our support team immediately at <b>someshgupta@aiims.edu</b></p>
+        <div class="footer">
+            <p>Thanks,<br>The Riseup Champion Team</p>
+        </div>
+    </div>
+</body>
+</html>

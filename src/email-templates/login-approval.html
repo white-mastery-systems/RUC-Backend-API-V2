@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>First-Time Login Approval</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: auto;
+            text-align: left;
+        }
+        .header {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+        .footer {
+            font-size: 12px;
+            color: #777;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="header">Hi {{ name }},</h2>
+        <p>Your first-time login request for your <b>Riseup Champion</b> account has been successfully approved.</p>
+        <p>You can now access your account and start using all available features.</p>
+        <p>If you did not attempt to log in or believe this is an error, please contact our support team immediately.</p>
+        <div class="footer">
+            <p>Thanks,<br>The Riseup Champion Team</p>
+        </div>
+    </div>
+</body>
+</html>

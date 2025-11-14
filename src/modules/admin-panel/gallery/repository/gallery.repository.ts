@@ -1,0 +1,148 @@
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+
+import { ListRequestDto } from 'src/common/dtos';
+import { EventsLayout, Gallery, Sports } from 'src/common/schemas';
+
+@Injectable()
+export class GalleryRepository {
+  constructor(
+    @InjectModel(Gallery.name)
+    private readonly galleryModel: Model<Gallery>,
+  ) { }
+
+
+  async getAll() {
+    try {
+      return await this.galleryModel
+        .find({ isDeleted: false })
+        .sort({ _id: -1 })
+        .lean()
+        .exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async getPaginated(
+    listRequestDto: ListRequestDto
+  ): Promise<{ count: number; list: Sports[] }> {
+    try {
+      const query: any = {
+        isDeleted: false,
+      };
+
+      if (listRequestDto.listType === 'active') {
+        query.isActive = true;
+      } else if (listRequestDto.listType === 'inactive') {
+        query.isActive = false;
+      }
+
+      if (listRequestDto.search && listRequestDto.search.trim() !== '') {
+        query['$or'] = [
+          { name: { $regex: listRequestDto.search, $options: 'i' } },
+          { email: { $regex: listRequestDto.search, $options: 'i' } },
+          { mobile: { $regex: listRequestDto.search, $options: 'i' } },
+        ];
+      }
+
+      const totalCount = this.galleryModel.countDocuments(query);
+
+      // sort
+      let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
+      if (listRequestDto.sort) {
+        const [field, order] = listRequestDto.sort.split(':');
+        if (field && ['asc', 'desc'].includes(order)) {
+          sortQuery = {
+            [field]: order === 'asc' ? 1 : -1,
+            _id: order === 'asc' ? 1 : -1,
+          };
+        }
+      }
+
+      const List = this.galleryModel.aggregate([
+        { $match: query },
+        { $sort: sortQuery },
+        { $skip: listRequestDto.skip },
+        { $limit: listRequestDto.limit },
+        {
+    $project: {
+      title: 1,
+      description: 1,
+      galleryType: 1,
+      coverImage: 1,
+      refId: 1,
+    },
+  },
+      ]);
+
+      const [count, list] = await Promise.all([totalCount, List]);
+
+      return { count, list };
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }  
+
+async findOneByTitle(title: string, galleryType: string, id?: string): Promise<Gallery | null> {
+  try {
+    const query: any = {
+      title: title.trim(),
+      galleryType,
+    };
+
+    // Exclude current document when updating
+    if (id) {
+      query._id = { $ne: new Types.ObjectId(id) };
+    }
+
+    return await this.galleryModel.findOne(query);
+  } catch (error) {
+    throw new InternalServerErrorException(error.message);
+  }
+}
+
+  async createOrUpdate(createDto): Promise<Gallery | null> {
+    try {
+      const { _id } = createDto
+      return await this.galleryModel.findOneAndUpdate(
+        { _id: new Types.ObjectId(_id)},{ $set: createDto },{ new: true, upsert: true })
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async findOne(id: string): Promise<Gallery | null> {
+    try {
+      const layout = await this.galleryModel.findOne({ _id: new Types.ObjectId(id) }).lean().exec()
+      return layout;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async statusUpdate(id: string, isActive): Promise<Gallery | null> {
+    try {
+      const layout = await this.galleryModel.findOneAndUpdate({  _id: new Types.ObjectId(id) },{ $set: { isActive } }).lean().exec()
+      return layout;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async delete(id: string): Promise<boolean> {
+    try {
+      const result = await this.galleryModel.findOneAndUpdate(
+        {
+          _id: new Types.ObjectId(id)
+        },
+        { $set: { isDeleted: true } },
+      );
+      if (!result) return false;
+      return true;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+}

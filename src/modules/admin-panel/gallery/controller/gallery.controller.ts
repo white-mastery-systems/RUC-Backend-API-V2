@@ -1,0 +1,209 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  ValidationPipe,
+  Request,
+  UseInterceptors,
+  UploadedFiles,
+  BadRequestException,
+  Delete,
+  Query,
+  HttpException,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { MSG, TITLE } from 'src/common/constants';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
+import { AuthRequest } from 'src/common/interfaces';
+
+import { GalleryService } from '../service';
+import {
+
+  CreateGalleryDto,
+  GalleryResponseDto
+} from '../dto';
+import { FileFieldsInterceptor } from '@nest-lab/fastify-multer';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { extractValidationMessages } from 'src/utils';
+
+@Auth()
+@Controller('admin/gallery')
+export class GalleryController {
+  constructor(private readonly service: GalleryService) { }
+
+
+  @Get()
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_ALL('Gallery') })
+  @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_ALL('Gallery'))
+  getAll(@Request() req: AuthRequest) {
+    return this.service.getAll();
+  }
+
+  @Get('list')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })
+  @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_PAGINATED('Gallery'))
+  getPaginated(@Request() req: AuthRequest, @Query(ValidationPipe) listRequestDto: ListRequestDto) {
+    return this.service.getPaginated(listRequestDto);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })
+  @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_PAGINATED('Gallery'))
+  async findOne(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+    return await this.service.findOne(id);
+  }
+
+
+  @Post()
+  @ApiOperation({ summary: TITLE.COMMON.UPDATE('Gallery') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.UPDATE('Gallery'),
+    type: StringResponseDto
+  })
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'imageFiles' },
+    { name: 'videoFiles' },
+    { name: 'coverImageFiles' }
+  ]))
+  async create(
+    @Request() req: AuthRequest,
+    @Body() formData: any,
+    @UploadedFiles() files: {
+      imageFiles: Express.Multer.File[];
+      videoFiles: Express.Multer.File[];
+      coverImageFiles: Express.Multer.File[];
+    }) {
+    try {
+      if (!formData.data && typeof formData.data != 'string') {
+        throw new BadRequestException(MSG.ERROR.INVALID('request'));
+      }
+      formData.data = JSON.parse(formData.data);
+      let imageFileNames = [];
+      let videoFileNames = [];
+
+      if (formData && formData.imageFileNames) {
+        try {
+          imageFileNames = JSON.parse(formData.imageFileNames);
+          if (imageFileNames.length != files?.imageFiles?.length) {
+            throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+          }
+        } catch (err) {
+          console.error("Error parsing imageFileNames:", err);
+        }
+      }
+
+      if (formData && formData.videoFileNames) {
+        try {
+          videoFileNames = JSON.parse(formData.videoFileNames);
+          if (videoFileNames.length != files?.videoFiles?.length) {
+            throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+          }
+        } catch (err) {
+          console.error("Error parsing videoFileNames:", err);
+        }
+      }
+      // let imageFileNames = JSON.parse(formData.imageFileNames);
+      // let videoFileNames = JSON.parse(formData.videoFileNames);
+
+
+
+      const validatedDto = plainToInstance(CreateGalleryDto, formData.data as object, { enableCircularCheck: true });
+
+      const errors = await validate(validatedDto);
+      if (errors.length) {
+        const messageList = extractValidationMessages(errors);
+        if (messageList instanceof HttpException) throw new BadRequestException(messageList.join(', '));;
+        throw new BadRequestException(messageList.join(', '));
+      }
+
+      formData.data.id = req.user.id;
+      return this.service.createGallery(formData.data, imageFileNames, files?.imageFiles, videoFileNames, files?.videoFiles, files?.coverImageFiles, req.user.id);
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw new InternalServerErrorException(error.message || 'Internal server error');
+    }
+  }
+
+  @Put()
+  @ApiOperation({ summary: TITLE.COMMON.UPDATE('Gallery') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.UPDATE('Gallery'),
+    type: StringResponseDto
+  })
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'imageFiles' },
+    { name: 'videoFiles' },
+    { name: 'coverImageFiles' }
+  ]))
+  async updateSection(
+    @Request() req: AuthRequest,
+    @Body() formData: any,
+    @UploadedFiles() files: {
+      imageFiles: Express.Multer.File[];
+      videoFiles: Express.Multer.File[];
+      coverImageFiles: Express.Multer.File[];
+    }) {
+    try {
+      if (!formData.data && typeof formData.data != 'string') {
+        throw new BadRequestException(MSG.ERROR.INVALID('request'));
+      }
+      formData.data = JSON.parse(formData.data);
+      let imageFileNames = formData?.imageFileNames ? JSON.parse(formData.imageFileNames) : [];
+      let videoFileNames = formData?.videoFileNames ? JSON.parse(formData.videoFileNames) : [];
+
+      if (imageFileNames?.length != files?.imageFiles?.length) {
+        throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+      }
+      if (files?.videoFiles && (videoFileNames?.length != files?.videoFiles?.length)) {
+        throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+      }
+      const validatedDto = plainToInstance(CreateGalleryDto, formData.data as object, { enableCircularCheck: true });
+
+      const errors = await validate(validatedDto);
+      if (errors.length) {
+        const messageList = extractValidationMessages(errors);
+        if (messageList instanceof HttpException) throw new BadRequestException(messageList.join(', '));;
+        throw new BadRequestException(messageList.join(', '));
+      }
+
+      formData.data.id = req.user.id;
+      return this.service.updateGallery(formData.data, imageFileNames, files?.imageFiles, videoFileNames, files?.videoFiles, files?.coverImageFiles, req.user.id);
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw new InternalServerErrorException(error.message || 'Internal server error');
+    }
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: TITLE.COMMON.DELETE('Gallery') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.DELETE('Gallery'),
+    type: StringResponseDto,
+  })
+  async statusUpdateLayout(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+    return await this.service.statusGallery(id, req.user.id);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: TITLE.COMMON.DELETE('Gallery') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.DELETE('Gallery'),
+    type: StringResponseDto,
+  })
+  async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+    return await this.service.deleteGallery(id, req.user.id);
+  }
+
+}
+
