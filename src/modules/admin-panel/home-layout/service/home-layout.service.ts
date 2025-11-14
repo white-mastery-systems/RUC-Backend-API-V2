@@ -328,7 +328,7 @@ export class HomeLayoutService {
 
 
   async imageUpdate(rootPath, files, fileNames, formData){
-    const { type, heroImages, tournamentDetails, handBookDetails, photos, videos, ctaBand } = formData;
+    const { type, heroImages, rucMovementDetails,aboutDetails, photos, videos, ctaBand } = formData;
     let imageList: any = []
     if(type==HomeSectionType.VIDEO_GALLERY){
       imageList = await this.fileUploadService.saveVideosLocally(rootPath, files, fileNames);
@@ -351,6 +351,15 @@ export class HomeLayoutService {
           videos.forEach((el)=>{
             const desktopImage = imageList.find((iml)=> iml.name==el.videoName);
             if(desktopImage) {el.videoUrl = desktopImage.url; el.thumbnailUrl = desktopImage.path;}
+          })
+        }
+        else if(type==HomeSectionType.RucMOVEMENT){
+            const desktopImage = imageList.find((iml)=> iml.name==rucMovementDetails.backgroundImageName);
+            if(desktopImage) {rucMovementDetails.backgroundImage = desktopImage.url;}
+        }else if(type==HomeSectionType.ABOUT){
+          aboutDetails.images.forEach((el)=>{
+            const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
+            if(desktopImage) el.imageUrl = desktopImage.url;
           })
         }
 

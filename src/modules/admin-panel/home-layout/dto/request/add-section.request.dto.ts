@@ -66,6 +66,14 @@ export class HeroSlideRequestDto {
 
 
 // ======================= About Section DTO =======================
+
+export class AboutPhotoItemDto {
+
+  @IsString()
+  imageUrl: string;
+
+  imageName
+}
 export class AboutDto {
   @IsOptional()
   @IsString()
@@ -90,6 +98,9 @@ export class AboutDto {
   @IsOptional()
   @IsString()
   secondaryButtonLink?: string;
+  
+  @Type(() => AboutPhotoItemDto)
+  images?: AboutPhotoItemDto[];
 }
 
 export class AboutSectionDto {
@@ -151,6 +162,9 @@ export class PhotoSectionDto {
 export class VideoItemDto {
   @IsString()
   title: string;
+
+  @IsString()
+  subTitle: string;
 
   @IsString()
   videoUrl: string;

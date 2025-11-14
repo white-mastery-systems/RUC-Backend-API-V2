@@ -32,6 +32,9 @@ export class VideoItem {
   title: string;
 
   @Prop({ type: String, required: true })
+  subTitle: string;
+
+  @Prop({ type: String, required: true })
   videoUrl: string;
 
   @Prop({ type: String })
@@ -84,6 +87,13 @@ export class HeroSlide {
 }
 const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
 
+@Schema({ _id: true })
+export class AboutPhotoItem {
+  @Prop({ type: String, required: true })
+  imageUrl: string;
+}
+const AboutPhotoItemSchema = SchemaFactory.createForClass(AboutPhotoItem);
+
 @Schema({ _id: false })
 export class AboutSection {
   @Prop({ type: String })
@@ -103,6 +113,9 @@ export class AboutSection {
 
   @Prop({ type: String })
   secondaryButtonLink: string;
+
+  @Prop({ type: [AboutPhotoItemSchema]})
+  images: AboutPhotoItem[];
 
 }
 const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
