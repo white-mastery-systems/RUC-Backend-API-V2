@@ -11,19 +11,7 @@ export class sportLayoutResponseDto {
   name: string;
 
   @Expose()
-  slugName: string;
-
-  @Expose()
-  description: string;
-
-
-  @Expose()
   sectionList: any[];
-
-
-  @Expose()
-  sportId: string;
-
 
   @Expose()
   createdBy: string;

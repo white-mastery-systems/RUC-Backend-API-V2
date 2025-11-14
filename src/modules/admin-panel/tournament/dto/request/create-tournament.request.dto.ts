@@ -155,10 +155,10 @@ export class CreateTournamentDto {
   @IsMongoId()
   tournamentStructureId: string;
 
-  @ApiProperty({ type: [ParticipantCategoryDto] })
-  @ValidateNested({ each: true })
-  @Type(() => ParticipantCategoryDto)
-  participantCategories: ParticipantCategoryDto[];
+  @ApiProperty({ type: [String], description: 'Array of participant category MongoDB ObjectIds' })
+  @IsArray()
+  @IsMongoId({ each: true })
+  participantCategoryId: string[];
 
   @ApiProperty()
   matchDuration: string;
@@ -195,8 +195,8 @@ export class CreateTournamentDto {
   @Type(() => TournamentRulesDto)
   rules: TournamentRulesDto;
 
-  @ApiProperty({ type: [SponsorInfoDto] })
-  sponsors: SponsorInfoDto[];
+  // @ApiProperty({ type: [SponsorInfoDto] })
+  // sponsors: SponsorInfoDto[];
 
   // @ApiProperty({ enum: TournamentStatus, default: TournamentStatus.ACTIVE })
   // @IsEnum(TournamentStatus)

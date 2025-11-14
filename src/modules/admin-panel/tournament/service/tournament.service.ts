@@ -41,11 +41,14 @@ import { LiveMatches, Matches, MatchStatus, TournamentStatus } from 'src/common/
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
 import { SSEService } from 'src/modules/common/sse/service';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
+import { TournamentParticipantRepository } from '../repository/tournament-participant.repository';
+import { pid } from 'process';
 
 @Injectable()
 export class TournamentService {
   constructor(
     private readonly tournamentRepository: TournamentRepository,
+    private readonly tournamentParticipantRepository: TournamentParticipantRepository,
     private readonly sportsRepository: SportsRepository,
     private readonly sportsCategoryRepository: SportsCategoryRepository,
     private readonly fileUploadService: FileUploadService,
@@ -63,7 +66,7 @@ export class TournamentService {
       sportsId,
       sportsCategoryId,
       tournamentStructureId,
-      participantCategories,
+      participantCategoryId,
     } = createTournamentDto;
     const isExists = await this.tournamentRepository.findByName('', name);
     if (isExists?.length)
@@ -97,9 +100,9 @@ export class TournamentService {
       );
     }
 
-    const isValid = participantCategories.every((pc: any) =>
+    const isValid = participantCategoryId.every((pc: any) =>
       category?.playerFormats?.some(
-        (pf: any) => pf._id.toString() === pc.FormatId.toString(),
+        (pf: any) => pf._id.toString() === pc.toString(),
       ),
     );
     if (!isValid) {
@@ -120,7 +123,6 @@ export class TournamentService {
       schedule: { ...plainTournament.schedule },
       mediaAssets: { ...plainTournament.mediaAssets },
       rules: { ...plainTournament.rules },
-      sponsors: [...plainTournament.sponsors],
     };
 
     for (const name in files) {
@@ -134,56 +136,31 @@ export class TournamentService {
         if (name == 'scheduleFileUrl') {
           fileData.schedule.scheduleFileUrl = fileList[0].url;
         } 
-        // else if (name == 'bannerImage') {
-        //   fileData.mediaAssets.bannerImage = fileList[0].url;
-        // } 
         else if (name == 'logo') {
           fileData.mediaAssets.logo = fileList[0].url;
         } else if (name == 'rulebookUrl') {
           fileData.rules.rulebookUrl = fileList[0].url;
-        } 
-        // else if (name == 'sponsorsLogo' && fileList.length) {
-        //   fileList.forEach((nf) => {
-        //     const index = fileData.sponsors.findIndex(
-        //       (el) => el.name == nf.name,
-        //     );
-        //     if (index > -1) fileData.sponsors[index].logo = nf.url;
-        //   });
-        // }
+        }
       }
     }
 
-    const matches = participantCategories.map((el) => {
-      let count = el.rounds;
-      let rounds: any = [];
-      let i = 1;
-      while (count >= 2) {
-        count = count / 2;
-        rounds.push({
-          roundNumber: i, roundCount: count, matches: Array.from({ length: count }, (_, idx) => ({
-            matchIndex: idx + 1
-          }))
-        });
-        i++;
-      }
+    const participantCategories = participantCategoryId.map((el)=>{
       return {
-        playerFormatId: el.FormatId,
-        tournamentId: tournament._id,
-        roundCount: el.rounds,
-        rounds,
-      };
-    });
+      participantCategoryId: el,
+      sportId: tournament.sportsId,
+      tournamentId: tournament._id,
+      participant: []
+      }
+    })
 
-    console.log("match", matches)
-
-    await this.tournamentRepository.createMatchBulk(matches);
+    await this.tournamentParticipantRepository.createBulk(participantCategories);
 
     const updatetournament =
       await this.tournamentRepository.updateImage(fileData);
     if (!updatetournament)
       throw new ConflictException(MSG.ERROR.NOT_FOUND('Tournament '));
 
-    await this.activityLogService.logActivity(
+    this.activityLogService.logActivity(
   userDetails.id,
   ACTIVITY.TOURNAMENT.CREATE.action,
   ACTIVITY.TOURNAMENT.CREATE.description,
@@ -254,7 +231,7 @@ export class TournamentService {
       sportsId,
       sportsCategoryId,
       tournamentStructureId,
-      participantCategories,
+      participantCategoryId,
     } = updateTournamentDto;
     const isExists = await this.tournamentRepository.findByName(_id, name);
     if (isExists?.length)
@@ -291,9 +268,9 @@ export class TournamentService {
       );
     }
 
-    const isValid = participantCategories.every((pc: any) =>
+    const isValid = participantCategoryId.every((pc: any) =>
       category?.playerFormats?.some(
-        (pf: any) => pf._id.toString() === pc.FormatId.toString(),
+        (pf: any) => pf._id.toString() === pc.toString(),
       ),
     );
     if (!isValid) {
@@ -302,6 +279,31 @@ export class TournamentService {
       );
     }
 
+    const oldIds = tournament.participantCategoryId.map(id => id.toString());
+    const newIds = participantCategoryId.map(id => id.toString());
+
+    const addedIds = newIds.filter(id => !oldIds.includes(id));     
+    const removedIds = oldIds.filter(id => !newIds.includes(id));   
+    
+    console.log({ addedIds, removedIds });
+
+  const addCategories = addedIds.map((el)=>{
+      return {
+      participantCategoryId: el,
+      sportId: tournament.sportsId,
+      tournamentId: tournament._id,
+      participant: []
+      }
+    })
+
+    const removeCategories = removedIds.map((el)=>{
+      return {
+      participantCategoryId: el,
+      sportId: tournament.sportsId,
+      tournamentId: tournament._id,
+      participant: []
+      }
+    })
 
     for (const name in files) {
       if (files[name]?.length) {
@@ -337,7 +339,9 @@ export class TournamentService {
       if (!catagory)
         throw new ConflictException(MSG.ERROR.UPDATE_ERROR('Tournament '));
 
-      await this.activityLogService.logActivity(
+      await this.tournamentParticipantRepository.bulkUpdateParticipants(addCategories, removeCategories);
+
+       this.activityLogService.logActivity(
   userId,
   ACTIVITY.TOURNAMENT.UPDATE.action,
   ACTIVITY.TOURNAMENT.UPDATE.description,
@@ -398,7 +402,7 @@ export class TournamentService {
     updatePlayerSelectDto: UpdatePlayerSelectDto,
   ): Promise<StringResponseDto> {
     try {
-      const { tournamentId } = updatePlayerSelectDto;
+      const { tournamentId, participantCategoriesId, participantIds } = updatePlayerSelectDto;
 
       const tournament = await this.tournamentRepository.findOne(tournamentId);
       if (!tournament)
@@ -406,8 +410,8 @@ export class TournamentService {
           MSG.ERROR.INVALID('Tournament '),
         );
 
-      const result = await this.tournamentRepository.playerSelect(
-        updatePlayerSelectDto,
+      const result = await this.tournamentParticipantRepository.selectTournamentParticipant(
+        tournamentId, participantCategoriesId, participantIds
       );
       if (!result)
         throw new InternalServerErrorException(
@@ -425,23 +429,14 @@ export class TournamentService {
     try {
       const { tournamentId, participantCategoriesId, isSelected, scheduled } = getPlayerSelectDto;
 
-      const tournament = await this.tournamentRepository.findOne(tournamentId);
-      if (!tournament) {
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
-      }
-
-      const category = tournament.participantCategories.find(
-        (el) => el.FormatId.toString() === participantCategoriesId,
-      );
-      if (!category) {
-        throw new InternalServerErrorException(
-          MSG.ERROR.INVALID('Category Id'),
-        );
+      const participantCategory = await this.tournamentParticipantRepository.findByCategory(tournamentId, participantCategoriesId);
+      if (!participantCategory) {
+        throw new InternalServerErrorException(MSG.ERROR.INVALID('Category Id'));
       }
 
       // ✅ Collect all participant IDs (selected or not)
-      const participantIds = category?.participant.filter(p => p.selected === isSelected && p.scheduled === scheduled)
-        .flatMap(p => p.ids.map(i => i.toString())) ?? [];
+      const participantIds = participantCategory?.participant.filter(p => p.selected === isSelected && p.scheduled === scheduled)
+        .flatMap(p => p.memberIds.map(i => i.toString())) ?? [];
 
       if (participantIds.length === 0) {
         console.warn('No participants found in this category.');
@@ -454,7 +449,7 @@ export class TournamentService {
       let participant: any = []
 
       // ✅ Map player names
-      category?.participant.forEach((pa: any) => {
+      participantCategory?.participant.forEach((pa: any) => {
         if (pa.selected === isSelected && pa.scheduled === scheduled) {
           const partDoc = (participantDoc ?? []).filter((el: any) =>
             pa.ids.some((id: any) => id.toString() === el._id.toString()),
@@ -489,6 +484,12 @@ export class TournamentService {
           MSG.ERROR.INVALID('Tournament '),
         );
 
+    const participantList: any = await this.tournamentParticipantRepository.findManyTournamentId(id);
+      if (!participantList)
+        throw new InternalServerErrorException(
+          MSG.ERROR.INVALID('Tournament '),
+        );
+
       const category = await this.sportsCategoryRepository.findOne(
         tournament?.sportsCategoryId.toString(),
       );
@@ -497,7 +498,7 @@ export class TournamentService {
 
       const participantIds = [
         ...new Set(
-          tournament.participantCategories.flatMap((paca) =>
+          participantList.flatMap((paca) =>
             paca.participant
               .filter((el) => el.selected)
               .flatMap((el) => el.ids.map((i) => i.toString())),
@@ -514,7 +515,7 @@ export class TournamentService {
 
       const playerList: any = [];
 
-      tournament.participantCategories.forEach((cate) => {
+      participantList.forEach((cate) => {
         const cateDetails = category.playerFormats?.find(
           (el: any) => el._id.toString() == cate.FormatId,
         );
@@ -551,6 +552,8 @@ export class TournamentService {
       throw new HttpException(error.message, error.status);
     }
   }
+
+  
 
   async addMatch(
     addMatchRoundDto: AddMatchRoundDto, 
