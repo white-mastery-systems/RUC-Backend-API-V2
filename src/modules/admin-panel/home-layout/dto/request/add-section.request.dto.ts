@@ -1,6 +1,6 @@
 import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsDate, IsMongoId, min, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { SectionType } from 'src/common/schemas/sports-layouts.schema';
+import { HomeSectionType } from 'src/common/schemas/home-layout.schema';
 
 //SECTIONS
 // ======================= Hero Slide DTO =======================
@@ -56,8 +56,8 @@ export class HeroSlideRequestDto {
   @IsMongoId()
   layoutId: string;
   
-  @IsEnum(SectionType)
-  type: SectionType;
+  @IsEnum(HomeSectionType)
+  type: HomeSectionType;
 
   @Type(() => HeroSlideImageDto)
   heroImages?: HeroSlideImageDto[];
@@ -108,8 +108,8 @@ export class AboutSectionDto {
   @IsMongoId()
   layoutId: string;
   
-  @IsEnum(SectionType)
-  type: SectionType;
+  @IsEnum(HomeSectionType)
+  type: HomeSectionType;
 
   @IsNumber()
   @Min(1)
@@ -145,8 +145,8 @@ export class PhotoSectionDto {
   @IsMongoId()
   layoutId: string;
   
-  @IsEnum(SectionType)
-  type: SectionType;
+  @IsEnum(HomeSectionType)
+  type: HomeSectionType;
 
   @IsNumber()
   @Min(1)
@@ -187,8 +187,8 @@ export class VideoSectionDto {
   @IsMongoId()
   layoutId: string;
   
-  @IsEnum(SectionType)
-  type: SectionType;
+  @IsEnum(HomeSectionType)
+  type: HomeSectionType;
 
 
   @Type(() => PhotoItemDto)
@@ -246,8 +246,8 @@ export class RucMovementSectionDto {
   @IsMongoId()
   layoutId: string;
 
-  @IsEnum(SectionType)
-  type: SectionType;
+  @IsEnum(HomeSectionType)
+  type: HomeSectionType;
 
   @IsOptional()
   @IsNumber()
@@ -277,8 +277,8 @@ export class NewsEventsSectionDto {
   @IsMongoId()
   layoutId: string;
 
-  @IsEnum(SectionType)
-  type: SectionType;
+  @IsEnum(HomeSectionType)
+  type: HomeSectionType;
 
   @IsOptional()
   @IsNumber()

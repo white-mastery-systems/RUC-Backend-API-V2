@@ -44,6 +44,14 @@ export const ACTIVITY = {
     STATUS_CHANGE_INACTIVE: { action: 'event_status_inactive', description: 'Event deactivated' },
   },
 
+  NEWS: {
+    CREATE: { action: 'news_create', description: 'News created' },
+    UPDATE: { action: 'news_update', description: 'News updated' },
+    DELETE: { action: 'news_delete', description: 'News deleted' },
+    STATUS_CHANGE_ACTIVE: { action: 'news_status_active', description: 'News activated' },
+    STATUS_CHANGE_INACTIVE: { action: 'news_status_inactive', description: 'News deactivated' },
+  },
+
   SPORT_LAYOUT: {
     CREATE: { action: 'sport_layout_create', description: 'sport layout created' },
     UPDATE: { action: 'sport_layout_update', description: 'sport layout updated' },
