@@ -190,10 +190,10 @@ export class UpdateTournamentDto {
   tournamentStructureId: string;
 
   @Expose()
-  @ApiProperty({ type: [ParticipantCategoryDto] })
-  @ValidateNested({ each: true })
-  @Type(() => ParticipantCategoryDto)
-  participantCategories: ParticipantCategoryDto[];
+  @ApiProperty({ type: [String], description: 'Array of participant category MongoDB ObjectIds' })
+  @IsArray()
+  @IsMongoId({ each: true })
+  participantCategoryId: string[];
 
   @Expose()
   @ApiProperty()

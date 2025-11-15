@@ -132,7 +132,7 @@ export class HomeLayoutController {
       const { type } = formData.data;
       let fileNames = [];
 
-      if([HomeSectionType.HERO, HomeSectionType.RucMOVEMENT, HomeSectionType.NEWSEVENTS, HomeSectionType.PHOTO_GALLERY, HomeSectionType.VIDEO_GALLERY].includes(type)){
+      if([HomeSectionType.HERO, HomeSectionType.NEWSEVENTS, HomeSectionType.ABOUT, HomeSectionType.PHOTO_GALLERY, HomeSectionType.VIDEO_GALLERY].includes(type)){
         if(formData.fileNames && typeof formData.fileNames === 'string') {
           fileNames = JSON.parse(formData.fileNames);
         }
@@ -185,7 +185,7 @@ export class HomeLayoutController {
       const { type } = formData.data;
       let fileNames = [];
 
-      if([HomeSectionType.HERO, HomeSectionType.RucMOVEMENT, HomeSectionType.NEWSEVENTS, HomeSectionType.PHOTO_GALLERY, HomeSectionType.VIDEO_GALLERY].includes(type)){
+      if([HomeSectionType.HERO, HomeSectionType.ABOUT, HomeSectionType.NEWSEVENTS, HomeSectionType.PHOTO_GALLERY, HomeSectionType.VIDEO_GALLERY].includes(type)){
         if(formData.fileNames && typeof formData.fileNames === 'string') {
           fileNames = JSON.parse(formData.fileNames);
         }

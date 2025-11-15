@@ -73,6 +73,9 @@ export class GalleryRepository {
       galleryType: 1,
       coverImage: 1,
       refId: 1,
+      date: 1,
+      location: 1,
+      subTitle: 1
     },
   },
       ]);

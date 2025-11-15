@@ -1,0 +1,110 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import mongoose, { Document, Types } from 'mongoose';
+
+
+@Schema()
+export class pDetails {
+  @Prop({ type: Types.ObjectId, required: true })
+  participantId: Types.ObjectId;
+
+  @Prop({ type: [Types.ObjectId], required: true })
+  memberIds: Types.ObjectId[];
+
+  @Prop({ type: String })
+  teamName: string;
+}
+ const pDetailsSchema = SchemaFactory.createForClass(pDetails);
+
+@Schema({collection: 'match-round',
+  timestamps: true,
+  versionKey: false})
+export class Match {
+  
+  @Prop({ type: Types.ObjectId, ref: 'Sports-category', required: true, index: true, set: (id: string) => new mongoose.Types.ObjectId(id) })
+  participantCategoryId: Types.ObjectId
+
+  @Prop({ type: Types.ObjectId, ref: 'Sports', required: true, index: true, set: (id: string) => new mongoose.Types.ObjectId(id) })
+  sportId: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: 'Tournament', required: true, index: true, set: (id: string) => new mongoose.Types.ObjectId(id) })
+  tournamentId: Types.ObjectId;  
+
+  @Prop({ required: true })
+  roundIdx: number;
+
+  @Prop({ required: true })
+  roundName: string;
+
+  @Prop({ type: Number, required: true })
+  matchIndex: number;
+
+  @Prop({ type: Types.ObjectId })
+  participant1: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId })
+  participant2: Types.ObjectId;
+
+  @Prop({ type: pDetailsSchema })
+  p1Details: pDetails;
+
+  @Prop({ type: pDetailsSchema })
+  p2Details: pDetails;
+
+  @Prop({ type: String, default: 'Active' })
+  participant1Status: string;
+
+  @Prop({ type: String, default: 'Active' })
+  participant2Status: string;
+
+  @Prop({ 
+    type: String, 
+    enum: ['scheduled', 'completed', 'canceled', 'in_progress'], 
+    default: 'scheduled' 
+  })
+  status: string;
+
+  @Prop({ type: String })
+  matchName: string;
+
+  @Prop({ type: Date })
+  date: Date;
+
+  @Prop({ type: String })
+  time: string; // e.g. "08:00 AM"
+
+  @Prop({ type: Number })
+  duration: number; // minutes
+
+  @Prop({ type: Types.ObjectId, ref: 'Venue' })
+  venue: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: 'Court' })
+  court: Types.ObjectId;
+
+  @Prop({ type: Boolean, default: false })
+  adjustSubsequentMatches: boolean;
+
+  @Prop()
+  openTime?: string;
+
+  @Prop()
+  closeTime?: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'Participant' })
+  winner?: Types.ObjectId;
+
+  @Prop({ type: Date })
+  startTime: Date
+
+  @Prop({ type: Date })
+  EndTime: Date
+
+  @Prop({ type: Date })
+  resumeTime: Date
+
+  @Prop({ type: Date })
+  pauseTime: Date
+
+  @Prop({ type: String })
+  server?: string;
+}

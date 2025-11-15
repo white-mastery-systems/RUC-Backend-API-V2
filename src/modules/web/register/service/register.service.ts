@@ -52,8 +52,7 @@ export class RegisterService {
       let newParticipantList: any = participantDoc.length ?  [] : registerDto.participant
       if(participantDoc.length){
         newParticipantList = registerDto.participant.filter(
-  el => !participantDoc.some(padoc => padoc.email === el.email)
-);
+          el => !participantDoc.some(padoc => padoc.email === el.email));
       }
 
      let categoryNotExists: any = [];
@@ -190,4 +189,20 @@ if(!exists){
     }
   }
 
+    async registerv2(registerDto, files: Express.Multer.File[]): Promise<StringResponseDto> {
+    try {
+      const { tournamentId, participant, fileNames } = registerDto;
+
+      const tournament = await this.registerRepository.findOne(tournamentId);
+      if (!tournament) throw new NotFoundException(MSG.ERROR.INVALID('Tournament'));
+
+      const categoryExists: any = await this.registerRepository.CheckCategory(tournament.sportsCategoryId);
+      if(!categoryExists) throw new NotFoundException(MSG.ERROR.INVALID('Category'));
+
+      
+    return { message: MSG.COMMON.CREATE('Form') };
+    } catch (error) {
+      throw new HttpException(error.message, error.status);
+    }
+  }
 }

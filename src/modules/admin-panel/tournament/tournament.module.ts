@@ -3,10 +3,13 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { TournamentController } from './controller';
 import { TournamentService } from './service';
 import { TournamentRepository } from './repository';
-import { LiveMatches, LiveMatchesSchema, Participant, ParticipantSchema, Settings, SettingsSchema, Tournament, TournamentSchema, TournamentStructure, TournamentStructureSchema } from 'src/common/schemas';
+import { LiveMatches, LiveMatchesSchema, Participant, ParticipantSchema, Settings, SettingsSchema, TournamentStructure, TournamentStructureSchema } from 'src/common/schemas';
 import { Matches, MatchesSchema } from 'src/common/schemas/matches.schema';
 import { SSEService } from 'src/modules/common/sse/service';
 import { CommonModule } from 'src/modules/common/common.module';
+import { tournamentParticipant, tournamentParticipantSchema } from 'src/common/schemas/tournament/tournament-participant.schema';
+import { TournamentParticipantRepository } from './repository/tournament-participant.repository';
+import { Tournament, TournamentSchema } from 'src/common/schemas/tournament/tournaments.schema';
 
 @Global()
 @Module({
@@ -15,10 +18,11 @@ import { CommonModule } from 'src/modules/common/common.module';
     { name: Matches.name, schema: MatchesSchema },
     { name: LiveMatches.name, schema: LiveMatchesSchema },
     { name: Participant.name, schema: ParticipantSchema },
-    { name: Settings.name, schema: SettingsSchema }
+    { name: Settings.name, schema: SettingsSchema },
+    { name: tournamentParticipant.name, schema: tournamentParticipantSchema }
   ])],
   controllers: [TournamentController],
-  providers: [TournamentService, TournamentRepository, SSEService],
-  exports: [TournamentService, TournamentRepository],
+  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService],
+  exports: [TournamentService, TournamentRepository, TournamentParticipantRepository],
 })
 export class TournamentModule {}

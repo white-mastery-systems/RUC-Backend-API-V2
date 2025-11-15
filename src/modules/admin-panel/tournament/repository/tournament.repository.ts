@@ -76,11 +76,9 @@ export class TournamentRepository {
         isDeleted: false,
       };
 
-      if (listRequestDto.listType === 'active') {
-        query.isActive = true;
-      } else if (listRequestDto.listType === 'inactive') {
-        query.isActive = false;
-      }
+      if (listRequestDto.listType != 'all') {
+        query.galleryType = listRequestDto.listType;
+      } 
 
       if (listRequestDto.search && listRequestDto.search.trim() !== '') {
         query['$or'] = [
