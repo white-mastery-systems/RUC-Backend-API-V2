@@ -12,6 +12,8 @@ export * from './settings.schema';
 export * from './events-layout.schema';
 export * from './activity.schema';
 export * from './gallery.scheam';
+export * from './news.schema';
+
 
 
 export * from './participant.schema';

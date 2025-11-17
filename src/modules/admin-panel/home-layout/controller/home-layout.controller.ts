@@ -31,7 +31,8 @@ import {
   UpdateSectionParamsDto,
   HomeLayoutResponseDto,
   RucMovementDto,
-  NewsEventsDto
+  NewsEventsDto,
+  RucMovementSectionDto
 } from '../dto';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
 import { HomeSectionType } from 'src/common/schemas/home-layout.schema';
@@ -146,7 +147,7 @@ export class HomeLayoutController {
 			const dtoMap = {
 					[HomeSectionType.HERO]: HeroSlideRequestDto,
         [HomeSectionType.ABOUT]: AboutSectionDto,
-        [HomeSectionType.RucMOVEMENT]: RucMovementDto,
+        [HomeSectionType.RucMOVEMENT]: RucMovementSectionDto,
         [HomeSectionType.NEWSEVENTS]: NewsEventsDto,
         [HomeSectionType.PHOTO_GALLERY]: PhotoSectionDto,
         [HomeSectionType.VIDEO_GALLERY]: VideoSectionDto,
@@ -199,7 +200,7 @@ export class HomeLayoutController {
 			const dtoMap = {
 				[HomeSectionType.HERO]: HeroSlideRequestDto,
         [HomeSectionType.ABOUT]: AboutSectionDto,
-        [HomeSectionType.RucMOVEMENT]: RucMovementDto,
+        [HomeSectionType.RucMOVEMENT]: RucMovementSectionDto,
         [HomeSectionType.NEWSEVENTS]: NewsEventsDto,
         [HomeSectionType.PHOTO_GALLERY]: PhotoSectionDto,
         [HomeSectionType.VIDEO_GALLERY]: VideoSectionDto,

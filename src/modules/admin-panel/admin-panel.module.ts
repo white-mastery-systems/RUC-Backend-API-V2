@@ -13,8 +13,9 @@ import { EventLayoutModule } from './event-layout/event-layout.module';
 import { GalleryModule } from './gallery/gallery.module';
 import { EventsModule } from './events/events.module';
 import { HomeLayoutModule } from './home-layout/home-layout.module';
+import { NewsModule } from './news/news.module';
 
 @Module({
-  imports: [EventsModule, GalleryModule, AdminUsersModule, DashboardModule, SportsCategoryModule, TournamentStructureModule, SportsModule, TournamentModule, PlayerManagementModule, SportsLayoutModule, EventLayoutModule, HomeLayoutModule, ScheduleModule.forRoot()]
+  imports: [EventsModule, GalleryModule, AdminUsersModule, DashboardModule, SportsCategoryModule, TournamentStructureModule, SportsModule, TournamentModule, PlayerManagementModule, SportsLayoutModule, EventLayoutModule, HomeLayoutModule, NewsModule, ScheduleModule.forRoot()]
 })
 export class AdminPanelModule {}

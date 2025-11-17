@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Put, Delete, ValidationPipe,
 import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
-import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
+import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
 import { Types } from 'mongoose';
@@ -11,6 +11,7 @@ import { EventsService } from '../service';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { CreateEventDto, EventResponseDto } from '../dto';
+import { ListRequestDto } from '../dto/request/list.request.dto';
 
 @Auth()
 @Controller('admin/events')

@@ -1,9 +1,9 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { ListRequestDto } from 'src/common/dtos';
 
 import { Events } from 'src/common/schemas/event.schema';
+import { ListRequestDto } from '../dto/request/list.request.dto';
 
 @Injectable()
 export class EventsRepository {

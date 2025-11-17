@@ -75,7 +75,7 @@ describe('GalleryService', () => {
   it('should return all galleries', async () => {
     repo.getAll.mockResolvedValue([mockGallery] as any);
     const result = await service.getAll();
-    expect(result.message).toBe(MSG.COMMON.FETCH_ONE('Sports'));
+    expect(result.message).toBe(MSG.COMMON.FETCH_ONE('Gallery'));
   });
 
   it('should throw NotFoundException if none found', async () => {
@@ -89,7 +89,7 @@ describe('GalleryService', () => {
   it('should return paginated gallery list', async () => {
     repo.getPaginated.mockResolvedValue({ count: 1, list: [mockGallery] } as any);
     const result = await service.getPaginated({ skip: 0, limit: 10 } as any);
-    expect(result.message).toBe(MSG.COMMON.FETCH_ALL('Sports'));
+    expect(result.message).toBe(MSG.COMMON.FETCH_ALL('Gallery'));
     expect(getPaginationMetadata).toHaveBeenCalled();
   });
 

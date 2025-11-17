@@ -11,7 +11,6 @@ import {
   ObjectResponseDto,
   StringResponseDto,
   PaginatedResponseDto,
-  ListRequestDto,
   ArrayResponseDto
 } from 'src/common/dtos';
 import { ACTIVITY, MSG } from 'src/common/constants';
@@ -26,6 +25,7 @@ import { FileUploadService } from 'src/services';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { EventsRepository } from '../repository';
 import { EventResponseDto } from '../dto';
+import { ListRequestDto } from '../dto/request/list.request.dto';
 
 @Injectable()
 export class EventsService {
@@ -176,7 +176,7 @@ export class EventsService {
     try {
       const group = await this.eventsRepository.delete(id);
       if (!group)
-        throw new InternalServerErrorException(MSG.ERROR.NOT_FOUND('Event'));
+        throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
       await this.activityLogService.logActivity(
         userId,
         ACTIVITY.EVENT.DELETE.action,
