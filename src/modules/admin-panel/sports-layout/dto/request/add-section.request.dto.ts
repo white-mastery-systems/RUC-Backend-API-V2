@@ -1,6 +1,7 @@
 import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsDate, IsMongoId, min, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { SectionType } from 'src/common/schemas/sports-layouts.schema';
+import { ApiProperty } from '@nestjs/swagger';
 
 //SECTIONS
 // ======================= Hero Slide DTO =======================
@@ -442,11 +443,13 @@ export class CtaBandSectionDto {
 }
 
 
-export class UpdateSectionParamsDto {
+export class SportLayoutSectionParamsDto {
+  @ApiProperty()
   @IsMongoId()
   @Type(() => String)
   id: string;
 
+  @ApiProperty()
   @IsString()
   type: string;
 }

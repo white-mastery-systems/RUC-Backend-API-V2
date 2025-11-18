@@ -16,19 +16,19 @@ import {
 } from '@nestjs/common';
 import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
-import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 
 import { HomeLayoutService } from '../service';
 import {
   HeroSlideRequestDto,
-  CreateLayoutRequestDto,
-  UpdateLayoutRequestDto,
+  CreateHomeLayoutRequestDto,
+  UpdateHomeLayoutRequestDto,
   AboutSectionDto,
   PhotoSectionDto,
   VideoSectionDto,
-  UpdateSectionParamsDto,
+  UpdateHomeSectionParamsDto,
   HomeLayoutResponseDto,
   RucMovementDto,
   NewsEventsDto,
@@ -77,7 +77,7 @@ export class HomeLayoutController {
 		description: MSG.COMMON.UPDATE('Segment images'),
 		type: StringResponseDto
 	})
-  createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutRequestDto) {
+  createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateHomeLayoutRequestDto) {
     return this.service.createLayout(createLayoutRequestDto, req.user.id);
   }
 
@@ -88,7 +88,7 @@ export class HomeLayoutController {
 		description: MSG.COMMON.UPDATE('Segment images'),
 		type: StringResponseDto
 	})
-  updateLayout(@Request() req: AuthRequest, @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutRequestDto) {
+  updateLayout(@Request() req: AuthRequest, @Body(ValidationPipe) updateLayoutRequestDto: UpdateHomeLayoutRequestDto) {
     return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
   }
 
@@ -117,6 +117,49 @@ export class HomeLayoutController {
 
 
 	@Post('section')
+  @ApiConsumes('multipart/form-data')
+     @ApiBody({
+      schema: {
+        type: 'object',
+        properties: {
+          data: {
+            type: 'string',
+            description: 'JSON stringified video gallery layout object',
+            example: JSON.stringify({
+              sportId: "68ca3a54d660b6c1f1e3da1c",
+              layoutId: "68eddaaa23ffcc882adea07c",
+              type: "video_gallery",
+              rank: 8,
+              videos: [
+                {
+                  title: "Opening Ceremony Highlights",
+                  videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
+                  videoName: "video1",
+                  thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
+                  duration: 120,
+                  rank: 1
+                }
+              ]
+            })
+          },
+    
+          fileNames: {
+            type: 'string',
+            description: 'JSON stringified array of uploaded file names',
+            example: JSON.stringify(["video1"])
+          },
+    
+          files: {
+            type: 'array',
+            items: {
+              type: 'string',
+              format: 'binary'
+            },
+            description: 'Uploaded video files (mp4)'
+          }
+        }
+      }
+    })
 	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
 	@ApiResponse({
 		status: 200,
@@ -170,6 +213,49 @@ export class HomeLayoutController {
 	}
   
   @Put('section')
+  @ApiConsumes('multipart/form-data')
+   @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        data: {
+          type: 'string',
+          description: 'JSON stringified video gallery layout object',
+          example: JSON.stringify({
+            sportId: "68ca3a54d660b6c1f1e3da1c",
+            layoutId: "68eddaaa23ffcc882adea07c",
+            type: "video_gallery",
+            rank: 8,
+            videos: [
+              {
+                title: "Opening Ceremony Highlights",
+                videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
+                videoName: "video1",
+                thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
+                duration: 120,
+                rank: 1
+              }
+            ]
+          })
+        },
+  
+        fileNames: {
+          type: 'string',
+          description: 'JSON stringified array of uploaded file names',
+          example: JSON.stringify(["video1"])
+        },
+  
+        files: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary'
+          },
+          description: 'Uploaded video files (mp4)'
+        }
+      }
+    }
+  })
 	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
 	@ApiResponse({
 		status: 200,
@@ -230,7 +316,7 @@ export class HomeLayoutController {
     description: MSG.COMMON.DELETE('layout'),
     type: StringResponseDto,
   })
-  async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateSectionParamsDto) {
+  async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateHomeSectionParamsDto) {
     const { id, type } = params;
     return await this.service.StatusupdateSection(id, type, req.user.id);
   }
@@ -242,7 +328,7 @@ export class HomeLayoutController {
     description: MSG.COMMON.DELETE('layout'),
     type: StringResponseDto,
   })
-  async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateSectionParamsDto) {
+  async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateHomeSectionParamsDto) {
     const { id, type } = params;
     return await this.service.deleteSection(id, type, req.user.id);
   }

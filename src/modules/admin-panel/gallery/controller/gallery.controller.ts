@@ -18,7 +18,7 @@ import {
 } from '@nestjs/common';
 import { ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
-import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 
@@ -62,6 +62,63 @@ export class GalleryController {
 
 
   @Post()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified Gallery object',
+        example: JSON.stringify({
+          title: "Football Tournament 2026",
+          description: "Highlights and gallery of the 2025 football tournament.",
+          galleryType: "sports",
+          coverImage: "https://example.com/cover.jpg",
+          imageUrls: [
+            { imageUrl: "https://example.com/gallery/img1.jpg", name: "1" },
+            { imageUrl: "https://example.com/gallery/img2.jpg", name: "2" }
+          ],
+          videos: [
+            { videoUrl: "https://youtube.com/watch?v=abc123", videoSource: "youtube", name: "1" },
+            { videoUrl: "https://example.com/videos/video1.mp4", videoSource: "file", name: "2" }
+          ],
+          isActive: true
+        })
+      },
+
+      imageFileNames: {
+        type: 'string',
+        description: 'JSON stringified array of image names',
+        example: JSON.stringify(["1", "2"])
+      },
+
+      videoFileNames: {
+        type: 'string',
+        description: 'JSON stringified array of video names',
+        example: JSON.stringify(["1", "2"])
+      },
+
+      imageFiles: {
+        type: 'array',
+        items: { type: 'string', format: 'binary' },
+        description: 'Image files upload (multiple)'
+      },
+
+      videoFiles: {
+        type: 'array',
+        items: { type: 'string', format: 'binary' },
+        description: 'Video files upload (multiple)'
+      },
+
+      coverImageFiles: {
+        type: 'string',
+        format: 'binary',
+        description: 'Single cover image file upload'
+      }
+    }
+  }
+})
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Gallery') })
   @ApiResponse({
     status: 200,
@@ -133,6 +190,49 @@ export class GalleryController {
   }
 
   @Put()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified Gallery object',
+        example: JSON.stringify({
+          _id: "690d7fc85629816f13838d9b",
+          title: "1223Football Tournament 2025",
+          description: "Highlights and gallery of the 2025 football tournament.",
+          galleryType: "sports",
+          coverImage: "https://example.com/cover.jpg",
+          imageUrls: [
+            { imageUrl: "https://example.com/gallery/img1.jpg", name: "1" },
+            { imageUrl: "https://example.com/gallery/img2.jpg", name: "test" }
+          ],
+          videos: [
+            { videoUrl: "https://youtube.com/watch?v=abc123", videoSource: "youtube", name: "1" },
+            { videoUrl: "https://example.com/videos/video1.mp4", videoSource: "file", name: "2" }
+          ],
+          isActive: true
+        })
+      },
+
+      imageFiles: {
+        type: 'array',
+        items: { type: 'string', format: 'binary' }
+      },
+
+      videoFiles: {
+        type: 'array',
+        items: { type: 'string', format: 'binary' }
+      },
+
+      coverImageFiles: {
+        type: 'string',
+        format: 'binary'
+      }
+    }
+  }
+})
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Gallery') })
   @ApiResponse({
     status: 200,
