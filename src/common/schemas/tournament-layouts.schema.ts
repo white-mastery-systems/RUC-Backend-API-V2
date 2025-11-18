@@ -158,7 +158,7 @@ export class HeroSlide {
   @Prop({ type: String, required: true })
   desktopImage: string;
 
-  @Prop({ type: String, required: true  })
+  @Prop({ type: String, required: true })
   mobileImage: string;
 
   @Prop({ type: String })
@@ -167,7 +167,7 @@ export class HeroSlide {
   @Prop({ type: String })
   subheading?: string;
 
- @Prop({ type: String })
+  @Prop({ type: String })
   primaryButtonText: string;
 
   @Prop({ type: String })
@@ -217,9 +217,9 @@ class CtaBand {
   @Prop({ type: String })
   secondaryButtonLink: string;
 }
- const CtaBandSchema = SchemaFactory.createForClass(CtaBand);
+const CtaBandSchema = SchemaFactory.createForClass(CtaBand);
 
- @Schema()
+@Schema()
 class sectionList {
   @Prop({
     type: String,
@@ -228,22 +228,25 @@ class sectionList {
   })
   type: SectionType;
 
-  @Prop({type: [HeroSlideSchema] })
+  @Prop({ type: String })
+  name: string;
+
+  @Prop({ type: [HeroSlideSchema] })
   heroImages: HeroSlide[];
 
-  @Prop({type: AboutSectionSchema })
+  @Prop({ type: AboutSectionSchema })
   aboutDetails: AboutSection;
 
-  @Prop({type: HandBookSchema })
+  @Prop({ type: HandBookSchema })
   handBookDetails: HandBook;
 
-  @Prop({type: TournamentDetailsSchema })
+  @Prop({ type: TournamentDetailsSchema })
   tournamentDetails: TournamentDetails
 
-  @Prop({type: CounterSectionSchema })
+  @Prop({ type: CounterSectionSchema })
   counterDetails: CounterSection
 
-  @Prop({type: CtaBandSchema })
+  @Prop({ type: CtaBandSchema })
   ctaBand: CtaBand
 
   @Prop({ type: [VideoItemSchema], default: [] })
@@ -290,7 +293,7 @@ export class SportsLayout extends Document {
 
   @Prop({ type: Boolean, default: false })
   isActive: boolean;
-  
+
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
 }

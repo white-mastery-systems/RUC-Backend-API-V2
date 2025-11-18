@@ -26,6 +26,13 @@ export class SectionListResponseDto {
   type: SectionType;
 
   @Expose()
+  @ApiPropertyOptional({
+    description: 'Name',
+    example: 'Hero Banner',
+  })
+  name?: string;
+
+  @Expose()
   @ApiPropertyOptional({ description: 'Rank or order', example: 1 })
   rank?: number;
 
@@ -123,12 +130,12 @@ export class SportsLayoutResponseDto {
   })
   sportId: Types.ObjectId;
 
-@Expose()
-@ApiProperty({
-  description: 'List of sections in this layout',
-  type: () => [SectionListResponseDto],
-})
-sectionList: SectionListResponseDto[];
+  @Expose()
+  @ApiProperty({
+    description: 'List of sections in this layout',
+    type: () => [SectionListResponseDto],
+  })
+  sectionList: SectionListResponseDto[];
 
   @Expose()
   @ApiProperty({

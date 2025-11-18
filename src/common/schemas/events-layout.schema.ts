@@ -51,7 +51,7 @@ export class HeroSlide {
   @Prop({ type: String, required: true })
   desktopImage: string;
 
-  @Prop({ type: String, required: true  })
+  @Prop({ type: String, required: true })
   mobileImage: string;
 
   @Prop({ type: String })
@@ -60,7 +60,7 @@ export class HeroSlide {
   @Prop({ type: String })
   subheading?: string;
 
- @Prop({ type: String })
+  @Prop({ type: String })
   primaryButtonText: string;
 
   @Prop({ type: String })
@@ -113,9 +113,9 @@ class CtaBand {
   @Prop({ type: String })
   secondaryButtonLink: string;
 }
- const CtaBandSchema = SchemaFactory.createForClass(CtaBand);
+const CtaBandSchema = SchemaFactory.createForClass(CtaBand);
 
- @Schema({ _id: false })
+@Schema({ _id: false })
 export class EventDay {
   @Prop({ required: true })
   date: string; // "26 September 2025"
@@ -138,7 +138,7 @@ export class EventDay {
 export const EventDaySchema = SchemaFactory.createForClass(EventDay);
 
 @Schema()
-export class EventDetails  {
+export class EventDetails {
   @Prop({ required: true })
   heading: string; // "MUSIC FESTIVAL"
 
@@ -152,7 +152,7 @@ export const EventDetailsSchema = SchemaFactory.createForClass(EventDetails);
 
 
 @Schema()
-export class SponsorDetails  {
+export class SponsorDetails {
   @Prop({ required: true })
   heading: string; // "MUSIC FESTIVAL"
 
@@ -176,14 +176,14 @@ export class Location {
   @Prop({ required: true })
   email: string;
 
-  @Prop({ type:String, required: true })
+  @Prop({ type: String, required: true })
   locationUrl: string;
 
 }
 export const LocationSchema = SchemaFactory.createForClass(Location);
 
 
- @Schema()
+@Schema()
 class sectionList {
   @Prop({
     type: String,
@@ -192,25 +192,28 @@ class sectionList {
   })
   type: EventSectionType;
 
-  @Prop({type: [HeroSlideSchema] })
+  @Prop({ type: String })
+  name: string;
+
+  @Prop({ type: [HeroSlideSchema] })
   heroImages: HeroSlide[];
 
-  @Prop({type: EventDetailsSchema })
+  @Prop({ type: EventDetailsSchema })
   eventDetails: EventDetails;
 
-  @Prop({type: SponsorDetailsSchema })
+  @Prop({ type: SponsorDetailsSchema })
   sponsorDetails: SponsorDetails
 
-  @Prop({type: CtaBandSchema })
+  @Prop({ type: CtaBandSchema })
   ctaBand: CtaBand
 
-  @Prop({type: LocationSchema })
+  @Prop({ type: LocationSchema })
   location: Location
 
   @Prop({ type: [VideoItemSchema] })
   videos: VideoItem[];
 
-  @Prop({ type: [PhotoItemSchema]})
+  @Prop({ type: [PhotoItemSchema] })
   photos: PhotoItem[];
 
   @Prop({ type: Number, required: true })
@@ -251,7 +254,7 @@ export class EventsLayout extends Document {
 
   @Prop({ type: Boolean, default: false })
   isActive: boolean;
-  
+
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
 }

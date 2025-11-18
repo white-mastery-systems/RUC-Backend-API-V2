@@ -228,6 +228,9 @@ class LayoutsectionList {
   })
   type: SectionType;
 
+  @Prop({ type: String })
+  name: string;
+
   @Prop({ type: () => [HeroSlideSchema] })
   heroImages: HeroSlide[];
 

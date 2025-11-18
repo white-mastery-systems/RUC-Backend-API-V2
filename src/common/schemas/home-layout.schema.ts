@@ -51,7 +51,7 @@ export class HeroSlide {
   @Prop({ type: String, required: true })
   desktopImage: string;
 
-  @Prop({ type: String, required: true  })
+  @Prop({ type: String, required: true })
   mobileImage: string;
 
   @Prop({ type: String })
@@ -60,7 +60,7 @@ export class HeroSlide {
   @Prop({ type: String })
   subheading?: string;
 
- @Prop({ type: String })
+  @Prop({ type: String })
   primaryButtonText: string;
 
   @Prop({ type: String })
@@ -114,7 +114,7 @@ export class AboutSection {
   @Prop({ type: String })
   secondaryButtonLink: string;
 
-  @Prop({ type: [AboutPhotoItemSchema]})
+  @Prop({ type: [AboutPhotoItemSchema] })
   images: AboutPhotoItem[];
 
 }
@@ -152,7 +152,7 @@ export class RucMovementLayout extends Document {
   backgroundImage: string; // optional — background banner image URL
 
   @Prop({ type: Number })
-  rank: number;  
+  rank: number;
 }
 
 export const RucMovementLayoutSchema = SchemaFactory.createForClass(RucMovementLayout);
@@ -173,7 +173,7 @@ export class NewsEventsLayout extends Document {
 export const NewsEventsLayoutSchema = SchemaFactory.createForClass(NewsEventsLayout);
 
 
- @Schema()
+@Schema()
 class sectionList {
   @Prop({
     type: String,
@@ -182,7 +182,10 @@ class sectionList {
   })
   type: HomeSectionType;
 
-  @Prop({type: [HeroSlideSchema] })
+  @Prop({ type: String })
+  name: string;
+
+  @Prop({ type: [HeroSlideSchema] })
   heroImages: HeroSlide[];
 
   @Prop({ type: () => AboutSectionSchema })
@@ -197,7 +200,7 @@ class sectionList {
   @Prop({ type: [VideoItemSchema] })
   videos: VideoItem[];
 
-  @Prop({ type: [PhotoItemSchema]})
+  @Prop({ type: [PhotoItemSchema] })
   photos: PhotoItem[];
 
   @Prop({ type: Number, required: true })
@@ -229,7 +232,7 @@ export class HomeLayout extends Document {
 
   @Prop({ type: Boolean, default: false })
   isActive: boolean;
-  
+
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
 }
