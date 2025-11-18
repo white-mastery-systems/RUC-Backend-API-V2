@@ -18,8 +18,8 @@ import { getPaginationMetadata } from 'src/utils';
 
 import {
   SportsLayoutResponseDto,
-  CreateLayoutRequestDto,
-  UpdateLayoutRequestDto
+  UpdateLayoutSportRequestDto,
+  CreateLayoutSportRequestDto
 } from '../dto';
 import { SportsLayoutRepository } from '../repository';
 import { FileUploadService } from 'src/services';
@@ -35,7 +35,7 @@ export class SportsLayoutService {
   ) { }
 
 
-  async createLayout(createDto: CreateLayoutRequestDto, userId): Promise<StringResponseDto>{
+  async createLayout(createDto: CreateLayoutSportRequestDto, userId): Promise<StringResponseDto>{
     try {
       const { sportId, slugName } = createDto;
 
@@ -62,7 +62,7 @@ export class SportsLayoutService {
     }
   }
 
-  async updateLayout(createDto: UpdateLayoutRequestDto, userId): Promise<StringResponseDto>{
+  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId): Promise<StringResponseDto>{
     try {
       const { sportId, slugName, _id } = createDto;
 

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Delete, ValidationPipe, Request, UseInterceptors, UploadedFiles, Query, BadRequestException } from '@nestjs/common';
 import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
-import { ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
@@ -20,6 +20,30 @@ export class EventsController {
 
   @Post()
   @ApiConsumes('multipart/form-data')
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified Event object',
+        example: JSON.stringify({
+          name: "Tech Innovation Summit 2025",
+          description: "An international conference showcasing emerging technologies and startups.",
+          imageUrl: "https://example.com/images/tech-summit-2025.jpg",
+          venue: "Bangalore International Exhibition Centre"
+        })
+      },
+      files: {
+        type: 'array',
+        items: {
+          type: 'string',
+          format: 'binary'
+        }
+      }
+    }
+  }
+})
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Event') })
   @ApiResponse({
     status: 200,
@@ -71,6 +95,31 @@ export class EventsController {
 
   @Put()
   @ApiConsumes('multipart/form-data')
+   @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified Event object',
+        example: JSON.stringify({
+           _id: "67defc12ab90cd45ef123456",
+          name: "Tech Innovation Summit 2025",
+          description: "An international conference showcasing emerging technologies and startups.",
+          imageUrl: "https://example.com/images/tech-summit-2025.jpg",
+          venue: "Bangalore International Exhibition Centre"
+        })
+      },
+      files: {
+        type: 'array',
+        items: {
+          type: 'string',
+          format: 'binary'
+        }
+      }
+    }
+  }
+})
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Event') })
   @ApiResponse({
     status: 200,

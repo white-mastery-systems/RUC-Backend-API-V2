@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Delete, ValidationPipe, Request, UseInterceptors, UploadedFiles, Query, BadRequestException } from '@nestjs/common';
 import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
-import { ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
@@ -20,6 +20,28 @@ export class NewsController {
 
   @Post()
   @ApiConsumes('multipart/form-data')
+ @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified News object',
+        example: JSON.stringify({
+          name: "Tech Conference 2025",
+          description: "A global tech meetup",
+          imageUrl: "https://example.com/news/image1.jpg",
+          venue: "Bangalore Convention Center",
+          userId: "65bd2c6fcb7fd15c0fcd932a"
+        })
+      },
+      files: {
+        type: 'array',
+        items: { type: 'string', format: 'binary' }
+      }
+    }
+  }
+})
   @ApiOperation({ summary: TITLE.COMMON.CREATE('News') })
   @ApiResponse({
     status: 200,
@@ -70,7 +92,29 @@ export class NewsController {
 
 
   @Put()
-  @ApiConsumes('multipart/form-data')
+  @ApiConsumes('multipart/form-data') @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified News object',
+        example: JSON.stringify({
+          name: "Tech Conference 2025",
+          description: "A global tech meetup",
+          imageUrl: "https://example.com/news/image1.jpg",
+          venue: "Bangalore Convention Center",
+          userId: "65bd2c6fcb7fd15c0fcd932a"
+        })
+      },
+      files: {
+        type: 'array',
+        items: { type: 'string', format: 'binary' }
+      }
+    }
+  }
+})
+
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('News') })
   @ApiResponse({
     status: 200,

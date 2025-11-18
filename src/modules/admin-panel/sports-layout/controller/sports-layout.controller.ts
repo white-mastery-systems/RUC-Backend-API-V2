@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
-import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 
@@ -25,8 +25,8 @@ import {
   SportsLayoutResponseDto,
   CounterSectionDto,
   HeroSlideRequestDto,
-  CreateLayoutRequestDto,
-  UpdateLayoutRequestDto,
+  CreateLayoutSportRequestDto,
+  UpdateLayoutSportRequestDto,
   TournamentDetailsSectionDto,
   playerListSectionDto,
   AboutSectionDto,
@@ -35,7 +35,7 @@ import {
   PhotoSectionDto,
   VideoSectionDto,
   CtaBandSectionDto,
-  UpdateSectionParamsDto
+  SportLayoutSectionParamsDto
 } from '../dto';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
 import { SectionType } from 'src/common/schemas/sports-layouts.schema';
@@ -61,7 +61,7 @@ export class SportsLayoutController {
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Sports') })
   @ApiObjectResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_ONE('Sports'))
-  async findOne(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+  async findOne(@Param(ValidationPipe) { id }: IsMongoIdDto) {
     return this.service.findOne(id);
   }
   
@@ -69,32 +69,35 @@ export class SportsLayoutController {
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Sports Layout') })
   @ApiPaginatedResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Sports Layout'))
-  getPaginated(@Request() req: AuthRequest, @Query(ValidationPipe) listRequestDto: ListRequestDto) {
+  getPaginated(@Query(ValidationPipe) listRequestDto: ListRequestDto) {
     return this.service.getPaginated(listRequestDto);
   }
 
 
   @Post()
-	@ApiOperation({ summary: TITLE.COMMON.CREATE('Sports Layout') })
+  @ApiOperation({ summary: TITLE.COMMON.CREATE('Sports Layout') })
 	@ApiResponse({
 		status: 200,
 		description: MSG.COMMON.CREATE('Sports Layout'),
 		type: StringResponseDto
 	})
-  createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutRequestDto) {
+  createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutSportRequestDto) {
     return this.service.createLayout(createLayoutRequestDto, req.user.id);
   }
 
-  @Put()
-	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
-	@ApiResponse({
-		status: 200,
-		description: MSG.COMMON.UPDATE('Segment images'),
-		type: StringResponseDto
-	})
-  updateLayout(@Request() req: AuthRequest, @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutRequestDto) {
-    return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
-  }
+@Put()
+@ApiOperation({ summary: TITLE.COMMON.UPDATE('Sports layout') })
+@ApiResponse({
+  status: 200,
+  description: MSG.COMMON.UPDATE('Sports layout'),
+  type: StringResponseDto
+})  // ✔ Correct
+updateLayout(
+  @Request() req: AuthRequest,
+  @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutSportRequestDto
+) {
+  return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
+}
 
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
@@ -121,6 +124,49 @@ export class SportsLayoutController {
 
 
 	@Post('section')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified video gallery layout object',
+        example: JSON.stringify({
+          sportId: "68ca3a54d660b6c1f1e3da1c",
+          layoutId: "68eddaaa23ffcc882adea07c",
+          type: "video_gallery",
+          rank: 8,
+          videos: [
+            {
+              title: "Opening Ceremony Highlights",
+              videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
+              videoName: "video1",
+              thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
+              duration: 120,
+              rank: 1
+            }
+          ]
+        })
+      },
+
+      fileNames: {
+        type: 'string',
+        description: 'JSON stringified array of uploaded file names',
+        example: JSON.stringify(["video1"])
+      },
+
+      files: {
+        type: 'array',
+        items: {
+          type: 'string',
+          format: 'binary'
+        },
+        description: 'Uploaded video files (mp4)'
+      }
+    }
+  }
+})
 	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
 	@ApiResponse({
 		status: 200,
@@ -179,6 +225,49 @@ export class SportsLayoutController {
   
   @Put('section')
 	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
+    @ApiConsumes('multipart/form-data')
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      data: {
+        type: 'string',
+        description: 'JSON stringified video gallery layout object',
+        example: JSON.stringify({
+          sportId: "68ca3a54d660b6c1f1e3da1c",
+          layoutId: "68eddaaa23ffcc882adea07c",
+          type: "video_gallery",
+          rank: 8,
+          videos: [
+            {
+              title: "Opening Ceremony Highlights",
+              videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
+              videoName: "video1",
+              thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
+              duration: 120,
+              rank: 1
+            }
+          ]
+        })
+      },
+
+      fileNames: {
+        type: 'string',
+        description: 'JSON stringified array of uploaded file names',
+        example: JSON.stringify(["video1"])
+      },
+
+      files: {
+        type: 'array',
+        items: {
+          type: 'string',
+          format: 'binary'
+        },
+        description: 'Uploaded video files (mp4)'
+      }
+    }
+  }
+})
 	@ApiResponse({
 		status: 200,
 		description: MSG.COMMON.UPDATE('Segment images'),
@@ -242,7 +331,7 @@ export class SportsLayoutController {
     description: MSG.COMMON.DELETE('layout'),
     type: StringResponseDto,
   })
-  async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateSectionParamsDto) {
+  async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: SportLayoutSectionParamsDto) {
     const { id, type } = params;
     return await this.service.StatusupdateSection(id, type, req.user.id);
   }
@@ -254,7 +343,7 @@ export class SportsLayoutController {
     description: MSG.COMMON.DELETE('layout'),
     type: StringResponseDto,
   })
-  async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateSectionParamsDto) {
+  async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: SportLayoutSectionParamsDto) {
     const { id, type } = params;
     return await this.service.deleteSection(id, type, req.user.id);
   }

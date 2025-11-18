@@ -1,45 +1,52 @@
-import { IsString, IsOptional, IsMongoId } from 'class-validator';
+import { IsString, IsOptional, IsMongoId, IsNotEmpty } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-export class CreateLayoutRequestDto {
-  @ApiProperty({ example: 'Default Layout', description: 'Name of the layout' })
+export class CreateLayoutSportRequestDto {
+  
+  @ApiProperty({
+    description: 'Name of the layout',
+    example: 'Default Layout'
+  })
   @IsString()
+  @IsNotEmpty()
   name: string;
 
-  @ApiPropertyOptional({ example: 'Used for tournament UI', description: 'Description of the layout' })
+  @ApiPropertyOptional({
+    description: 'Description of the layout',
+    example: 'Used for tournament UI'
+  })
   @IsOptional()
   @IsString()
   description?: string;
 
-  @ApiProperty({ example: 'default-layout', description: 'Slug name for the layout' })
+  @ApiProperty({
+    description: 'Slug name for the layout',
+    example: 'default-layout'
+  })
   @IsString()
+  @IsNotEmpty()
   slugName: string;
 
-  @ApiProperty({ example: '65bd2c6fcb7fd15c0fcd932a', description: 'Sport ID reference' })
+  @ApiProperty({
+    description: 'Sport ID reference (MongoId)',
+    example: '65bd2c6fcb7fd15c0fcd932a'
+  })
   @IsMongoId()
+  @IsNotEmpty()
   sportId: string;
+
+  createdBy?: string;
+  updatedBy?: string;
 }
 
 
-export class UpdateLayoutRequestDto {
-  @ApiProperty({ example: 'Default Layout', description: 'Name of the layout' })
-  @IsString()
-  name: string;
-
-  @ApiPropertyOptional({ example: 'Used for tournament UI', description: 'Description of the layout' })
-  @IsOptional()
-  @IsString()
-  description?: string;
-
-  @ApiProperty({ example: 'default-layout', description: 'Slug name for the layout' })
-  @IsString()
-  slugName: string;
-
-  @ApiProperty({ example: '65bd2c6fcb7fd15c0fcd932a', description: 'Sport ID reference' })
+export class UpdateLayoutSportRequestDto extends CreateLayoutSportRequestDto {
+  @ApiProperty({
+    description: 'Sport ID reference (MongoId)',
+    example: '65bd2c6fcb7fd15c0fcd932a'
+  })
   @IsMongoId()
-  sportId: string;
-
-  @ApiProperty({ example: '65bd3d95ab4b9211c1d932be', description: 'Layout ID' })
-  @IsMongoId()
+  @IsNotEmpty()
   _id: string;
+
 }

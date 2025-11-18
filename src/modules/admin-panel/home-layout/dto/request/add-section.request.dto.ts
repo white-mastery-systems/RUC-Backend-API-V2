@@ -1,6 +1,7 @@
 import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsDate, IsMongoId, min, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { HomeSectionType } from 'src/common/schemas/home-layout.schema';
+import { ApiProperty } from '@nestjs/swagger';
 
 //SECTIONS
 // ======================= Hero Slide DTO =======================
@@ -289,11 +290,13 @@ export class NewsEventsSectionDto {
   newsEventsDetails: NewsEventsDto;
 }
 
-export class UpdateSectionParamsDto {
+export class UpdateHomeSectionParamsDto {
+  @ApiProperty()
   @IsMongoId()
   @Type(() => String)
   id: string;
 
+  @ApiProperty()
   @IsString()
   type: string;
 }
