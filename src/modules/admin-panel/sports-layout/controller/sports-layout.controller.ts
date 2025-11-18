@@ -64,20 +64,21 @@ export class SportsLayoutController {
   async findOne(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
     return this.service.findOne(id);
   }
+  
 
-  // @Get('list')
-  // @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Sports') })
-  // @ApiPaginatedResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Sports'))
-  // getPaginated(@Request() req: AuthRequest, @Query(ValidationPipe) listRequestDto: ListRequestDto) {
-  //   return this.service.getPaginated(listRequestDto);
-  // }
+  @Get('list')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Sports Layout') })
+  @ApiPaginatedResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Sports Layout'))
+  getPaginated(@Request() req: AuthRequest, @Query(ValidationPipe) listRequestDto: ListRequestDto) {
+    return this.service.getPaginated(listRequestDto);
+  }
 
 
   @Post()
-	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
+	@ApiOperation({ summary: TITLE.COMMON.CREATE('Sports Layout') })
 	@ApiResponse({
 		status: 200,
-		description: MSG.COMMON.UPDATE('Segment images'),
+		description: MSG.COMMON.CREATE('Sports Layout'),
 		type: StringResponseDto
 	})
   createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutRequestDto) {

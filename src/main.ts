@@ -10,29 +10,29 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import multipart from '@fastify/multipart';
 import * as fastifyStatic from '@fastify/static';
 import { ConfigService } from '@nestjs/config';
-
-import { AuthModule } from './modules/auth/auth.module';
-// import { AdminPanelModule } from './modules/admin-panel/admin-panel.module';
-import { AdminUsersModule } from './modules/admin-panel/admin-users/admin-users.module';
-import { SportsCategoryModule } from './modules/admin-panel/sport-category/sport-category.module';
-import { SportsModule } from './modules/admin-panel/sports/sport-category.module';
-// import { SportsModule } from './modules/admin-panel/sports/sport.module';
-import { TournamentModule } from './modules/admin-panel/tournament/tournament.module';
-import { TournamentStructureModule } from './modules/admin-panel/tournament-structure/tournament-structure.module';
-import { PlayerManagementModule } from './modules/admin-panel/player-management/player-management.module';
-import { GalleryModule } from './modules/admin-panel/gallery/gallery.module';
-import { EventsModule } from './modules/admin-panel/events/events.module';
-// import { EventLayoutModule } from './modules/admin-panel/event-layout/event-layout.module';
-// import { SportsLayoutModule } from './modules/admin-panel/sports-layout/sports-layout.module';
-import { TournamentModuleWeb } from './modules/web/tournament/tournament.module';
-import { DashboardModule } from './modules/admin-panel/dashboard/dashboard.module';
-
+import helmet from 'helmet';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 
+import { AuthModule } from './modules/auth/auth.module';
 
-import helmet from 'helmet';
+//admin modules
+import { AdminUsersModule } from './modules/admin-panel/admin-users/admin-users.module';
+import { DashboardModule } from './modules/admin-panel/dashboard/dashboard.module';
 import { EventLayoutModule } from './modules/admin-panel/event-layout/event-layout.module';
+import { EventsModule } from './modules/admin-panel/events/events.module';
+import { GalleryModule } from './modules/admin-panel/gallery/gallery.module';
+import { HomeLayoutModule } from './modules/admin-panel/home-layout/home-layout.module';
+import { NewsModule } from './modules/admin-panel/news/news.module';
+import { PlayerManagementModule } from './modules/admin-panel/player-management/player-management.module';
+import { SportsCategoryModule } from './modules/admin-panel/sport-category/sport-category.module';
+import { SportsModule } from './modules/admin-panel/sports/sport.module';
 import { SportsLayoutModule } from './modules/admin-panel/sports-layout/sports-layout.module';
+import { TournamentModule } from './modules/admin-panel/tournament/tournament.module';
+import { TournamentStructureModule } from './modules/admin-panel/tournament-structure/tournament-structure.module';
+
+//web modules
+import { TournamentModuleWeb } from './modules/web/tournament/tournament.module';
+
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -136,29 +136,28 @@ async function bootstrap() {
   SwaggerModule.setup('api-docs', app, globalDocument);
 
   // Admin Panel Swagger
-  const webPortalConfig = new DocumentBuilder()
+  const adminPortalConfig = new DocumentBuilder()
     .setTitle('Admin Panel API')
     .setDescription('Admin Panel API Endpoints')
     .setVersion('1.0')
     .addTag('Admin Panel')
     .addBearerAuth() // This will add the authorization header for JWT
     .build();
-  const webPortalDocument = SwaggerModule.createDocument(app, webPortalConfig, {
-    include: [AdminUsersModule, DashboardModule, SportsCategoryModule, SportsModule, TournamentModule, 
-      TournamentStructureModule, PlayerManagementModule, GalleryModule, EventsModule, SportsLayoutModule, EventLayoutModule],
+  const adminPortalDocument = SwaggerModule.createDocument(app, adminPortalConfig, {
+    include: [AdminUsersModule, DashboardModule, EventLayoutModule, EventsModule, GalleryModule, HomeLayoutModule, NewsModule, PlayerManagementModule, SportsCategoryModule, SportsModule, SportsLayoutModule, TournamentModule, TournamentStructureModule],
   });
-  SwaggerModule.setup('api-docs/admin', app, webPortalDocument);
+  SwaggerModule.setup('api-docs/admin', app, adminPortalDocument);
 
-  const webPortalConfig1 = new DocumentBuilder()
+  const webPortalConfig = new DocumentBuilder()
     .setTitle('Website API')
     .setDescription('Website API Endpoints')
     .setVersion('1.0')
     .addTag('Website')
     .build();
-  const webPortalDocument1 = SwaggerModule.createDocument(app, webPortalConfig1, {
+  const webPortalDocument = SwaggerModule.createDocument(app, webPortalConfig, {
     include: [TournamentModuleWeb],
   });
-  SwaggerModule.setup('api-docs/web', app, webPortalDocument1);
+  SwaggerModule.setup('api-docs/web', app, webPortalDocument);
 
   const port = config.getOrThrow('PORT');
   await app.listen(port, '0.0.0.0');

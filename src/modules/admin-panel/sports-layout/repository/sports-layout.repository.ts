@@ -139,7 +139,7 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Spo
         ];
       }
 
-      const totalCount = this.sportsModel.countDocuments(query);
+      const totalCount = this.SportsLayoutModel.countDocuments(query);
 
       // sort
       let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
@@ -153,7 +153,7 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Spo
         }
       }
 
-      const List = this.sportsModel.aggregate([
+      const List = this.SportsLayoutModel.aggregate([
         { $match: query },
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },
