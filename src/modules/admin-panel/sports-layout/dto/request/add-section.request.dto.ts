@@ -55,7 +55,8 @@ export class HeroSlideRequestDto {
 
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -73,7 +74,8 @@ export class CounterDto {
 
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
 
@@ -117,7 +119,8 @@ export class CounterDto {
 export class CounterSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -159,7 +162,8 @@ export class TournamentDetailsDto {
 export class TournamentDetailsSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -179,7 +183,8 @@ export class TournamentDetailsSectionDto {
 export class playerListSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -223,7 +228,8 @@ export class AboutDto {
 export class AboutSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -279,7 +285,8 @@ export class HandBookDto {
 export class HandBookSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -299,7 +306,8 @@ export class HandBookSectionDto {
 export class SponsorsSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -334,7 +342,8 @@ export class PhotoItemDto {
 export class PhotoSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -375,7 +384,8 @@ export class VideoItemDto {
 export class VideoSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -426,7 +436,8 @@ export class CtaBandDto {
 export class CtaBandSectionDto {
   @IsMongoId()
   sportId: string;
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -450,6 +461,6 @@ export class SportLayoutSectionParamsDto {
   id: string;
 
   @ApiProperty()
-  @IsString()
-  type: string;
+  @IsMongoId()
+  sectionId: string;
 }

@@ -153,7 +153,7 @@ export class HomeLayoutService {
 
   async createSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
     try {
-      const { type, heroImages, sportId, rank, layoutId } = formData;
+      const { type, rank, layoutId, _id } = formData;
     
 
       const homeLayout: any = await this.homeLayoutRepository.findOne(layoutId);
@@ -161,7 +161,7 @@ export class HomeLayoutService {
       
       let sectionList = homeLayout?.sectionList ?? [];
 
-      if(sectionList.some((el)=> el.type==type))
+      if(sectionList.some((el)=> el._id.toString()==_id))
         throw new ConflictException(MSG.ERROR.CONFLICT('Home Layout Type'));
 
       if(rank > sectionList.length+1)
@@ -194,7 +194,7 @@ export class HomeLayoutService {
 
   async updateSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
     try {
-      const { type, sportId, rank, layoutId } = formData;
+      const { type, rank, layoutId, _id } = formData;
 
       const homeLayout: any = await this.homeLayoutRepository.findOne(layoutId);
       if(!homeLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
@@ -241,7 +241,7 @@ export class HomeLayoutService {
     }
   }
 
-  async StatusupdateSection(id: string, type: string, userId): Promise<StringResponseDto> {
+  async StatusupdateSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
     try {
 
       const sportsLayout: any = await this.homeLayoutRepository.findOneById(id);
@@ -249,7 +249,7 @@ export class HomeLayoutService {
       
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el.type==type)
+      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
       if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Home Layout Type'));
 
       sectionList[typeIndex].isActive = !sectionList[typeIndex].isActive;
@@ -263,14 +263,14 @@ export class HomeLayoutService {
        sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
       );
       
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
+      return { message: MSG.COMMON.CREATE(`home Layout}`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
     }
   }
 
-  async deleteSection(id: string, type: string, userId): Promise<StringResponseDto> {
+  async deleteSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
     try {
 
       const sportsLayout: any = await this.homeLayoutRepository.findOneById(id);
@@ -278,7 +278,7 @@ export class HomeLayoutService {
       
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el.type==type)
+      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
       if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Home Layout Type'));
 
       const deletedRank = sectionList[typeIndex].rank;
@@ -299,7 +299,7 @@ export class HomeLayoutService {
  ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description,
 );
       
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
+      return { message: MSG.COMMON.CREATE(`home Layout`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');

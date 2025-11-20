@@ -27,7 +27,6 @@ export class SportsLayoutRepository {
 async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<SportsLayout | null> {
   try {
     const query: any = {
-      sportId: new Types.ObjectId(sportId),
       slugName,
     };
 

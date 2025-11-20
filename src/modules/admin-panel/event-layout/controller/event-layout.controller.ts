@@ -313,7 +313,7 @@ export class EventLayoutController {
 	}
 
 
-  @Patch('section/:id/:type')
+  @Patch('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Event Layout') })
   @ApiResponse({
     status: 200,
@@ -321,11 +321,11 @@ export class EventLayoutController {
     type: StringResponseDto,
   })
   async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateEventSectionParamsDto) {
-    const { id, type } = params;
-    return await this.service.StatusupdateSection(id, type, req.user.id);
+    const { id, sectionId } = params;
+    return await this.service.StatusupdateSection(id, sectionId, req.user.id);
   }
 
-  @Delete('section/:id/:type')
+  @Delete('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Event Layout') })
   @ApiResponse({
     status: 200,
@@ -333,8 +333,8 @@ export class EventLayoutController {
     type: StringResponseDto,
   })
   async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: UpdateEventSectionParamsDto) {
-    const { id, type } = params;
-    return await this.service.deleteSection(id, type, req.user.id);
+    const { id, sectionId } = params;
+    return await this.service.deleteSection(id, sectionId, req.user.id);
   }
 
 }
