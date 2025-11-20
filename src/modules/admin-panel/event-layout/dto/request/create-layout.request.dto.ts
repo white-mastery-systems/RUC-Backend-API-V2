@@ -33,7 +33,7 @@ export class CreateEventLayoutRequestDto {
   })
   @IsMongoId()
   @IsNotEmpty()
-  sportId: string;
+  eventId: string;
 }
 
 
@@ -69,7 +69,7 @@ export class UpdateEventLayoutRequestDto {
   })
   @IsMongoId()
   @IsNotEmpty()
-  sportId: string;
+  eventId: string;
 
   @ApiProperty({
     description: 'Event Layout ID (MongoId)',

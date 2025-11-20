@@ -53,7 +53,8 @@ export class HeroSlideImageDto {
 
 export class HeroSlideRequestDto {
 
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
   
@@ -107,6 +108,9 @@ export class AboutDto {
 export class AboutSectionDto {
 
   @IsMongoId()
+  _id: string;
+
+  @IsMongoId()
   layoutId: string;
   
   @IsEnum(HomeSectionType)
@@ -142,6 +146,9 @@ export class PhotoItemDto {
 }
 
 export class PhotoSectionDto {
+
+  @IsMongoId()
+  _id: string;
 
   @IsMongoId()
   layoutId: string;
@@ -184,6 +191,9 @@ export class VideoItemDto {
 }
 
 export class VideoSectionDto {
+
+  @IsMongoId()
+  _id: string;
 
   @IsMongoId()
   layoutId: string;
@@ -243,7 +253,8 @@ export class RucMovementDto {
 }
 
 export class RucMovementSectionDto {
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
 
@@ -274,7 +285,8 @@ export class NewsEventsDto {
 }
 
 export class NewsEventsSectionDto {
-
+  @IsMongoId()
+  _id: string;
   @IsMongoId()
   layoutId: string;
 
@@ -297,6 +309,6 @@ export class UpdateHomeSectionParamsDto {
   id: string;
 
   @ApiProperty()
-  @IsString()
-  type: string;
+  @IsMongoId()
+  sectionId: string;
 }

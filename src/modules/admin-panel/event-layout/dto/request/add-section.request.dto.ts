@@ -54,7 +54,9 @@ export class HeroSlideImageDto {
 }
 
 export class HeroSlideRequestDto {
-
+  @IsMongoId()
+  _id: string;
+  
   @IsMongoId()
   sportId: string;
 
@@ -113,6 +115,10 @@ export class EventDetailsDto {
 
 // ======================= Event Section DTO =======================
 export class EventDetailsSectionDto {
+
+  @IsMongoId()
+  _id: string;
+
   @IsMongoId()
   sportId: string;
 
@@ -168,6 +174,9 @@ export class SponsorDetailsSectionDto {
   @ValidateNested()
   @Type(() => SponsorDetailsDto)
   sponsorDetails: SponsorDetailsDto;
+
+  @IsMongoId()
+  _id: string;  
 }
 
 // ======================= Photo Item DTO =======================
@@ -204,6 +213,9 @@ export class PhotoSectionDto {
 
   @Type(() => PhotoItemDto)
   photos?: PhotoItemDto[];
+
+  @IsMongoId()
+  _id: string;  
 
 }
 
@@ -245,6 +257,9 @@ export class VideoSectionDto {
 
   @Type(() => PhotoItemDto)
   photos?: PhotoItemDto[];
+
+  @IsMongoId()
+  _id: string;  
 
 }
 
@@ -301,6 +316,9 @@ export class CtaBandSectionDto {
   @Type(() => CtaBandDto)
   ctaBand: CtaBandDto
 
+  @IsMongoId()
+  _id: string;
+
 }
 
 
@@ -312,5 +330,5 @@ export class UpdateEventSectionParamsDto {
 
   @ApiProperty()
   @IsString()
-  type: string;
+  sectionId: string;
 }

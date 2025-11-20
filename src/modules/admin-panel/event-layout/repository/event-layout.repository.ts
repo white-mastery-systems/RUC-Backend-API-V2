@@ -8,25 +8,25 @@ import { EventsLayout, Sports } from 'src/common/schemas';
 @Injectable()
 export class EventLayoutRepository {
   constructor(
-    @InjectModel(Sports.name)
-    private readonly sportsModel: Model<Sports>,
+    @InjectModel(Event.name)
+    private readonly eventModel: Model<Event>,
     @InjectModel(EventsLayout.name)
     private readonly eventsLayoutModel: Model<EventsLayout>,
   ) { }
 
 
-  async findSport(id): Promise<Sports | null>{
+  async findSport(id): Promise<Event | null>{
     try {
-      return await this.sportsModel.findOne({ _id: new Types.ObjectId(id), isActive: true, isDeleted: false }).lean().exec();
+      return await this.eventModel.findOne({ _id: new Types.ObjectId(id), isActive: true, isDeleted: false }).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<EventsLayout | null> {
+async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<EventsLayout | null> {
   try {
     const query: any = {
-      sportId: new Types.ObjectId(sportId),
+      eventId: new Types.ObjectId(eventId),
       slugName,
     };
 
@@ -40,20 +40,21 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Eve
     throw new InternalServerErrorException(error.message);
   }
 }
+
   async createOrUpdate(createDto): Promise<EventsLayout | null> {
     try {
-      const { _id, sportId } = createDto
+      const { _id, eventId } = createDto
       const layout = await this.eventsLayoutModel.findOneAndUpdate(
-        { _id: new Types.ObjectId(_id), sportId: new Types.ObjectId(sportId) },{ $set: createDto },{ new: true, upsert: true })
+        { _id: new Types.ObjectId(_id), eventId: new Types.ObjectId(eventId) },{ $set: createDto },{ new: true, upsert: true })
       return layout as EventsLayout | null;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async findOne(sportId: string, id: string): Promise<EventsLayout | null> {
+  async findOne(id: string): Promise<EventsLayout | null> {
     try {
-      const layout = await this.eventsLayoutModel.findOne({ sportId: new Types.ObjectId(sportId), _id: new Types.ObjectId(id) }).lean().exec()
+      const layout = await this.eventsLayoutModel.findOne({ _id: new Types.ObjectId(id) }).lean().exec()
       return layout;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
@@ -93,10 +94,10 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Eve
     }
   }
 
-  async updateSectionList(sportId,id,sectionList): Promise<EventsLayout | null> {
+  async updateSectionList(id,sectionList): Promise<EventsLayout | null> {
     try {
       const layout = await this.eventsLayoutModel.findOneAndUpdate(
-        { sportId: new Types.ObjectId(sportId), _id: new Types.ObjectId(id)},
+        { _id: new Types.ObjectId(id)},
       { $set: { sectionList } }, { new: true })
       return layout as EventsLayout | null;
     } catch (error) {
@@ -106,7 +107,7 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Eve
 
   async getAll() {
     try {
-      return await this.sportsModel
+      return await this.eventModel
         .find({ isDeleted: false })
         .sort({ _id: -1 })
         .lean()
@@ -118,7 +119,7 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Eve
 
   async getPaginated(
     listRequestDto: ListRequestDto
-  ): Promise<{ count: number; list: Sports[] }> {
+  ): Promise<{ count: number; list: Event[] }> {
     try {
       const query: any = {
         isDeleted: false,
@@ -138,7 +139,7 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Eve
         ];
       }
 
-      const totalCount = this.sportsModel.countDocuments(query);
+      const totalCount = this.eventModel.countDocuments(query);
 
       // sort
       let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
@@ -152,7 +153,7 @@ async findOneBySlug(sportId: string, slugName: string, id?: string): Promise<Eve
         }
       }
 
-      const List = this.sportsModel.aggregate([
+      const List = this.eventModel.aggregate([
         { $match: query },
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },

@@ -252,7 +252,7 @@ export class SportsLayoutService {
     }
   }
 
-  async StatusupdateSection(id: string, type: string, userId): Promise<StringResponseDto> {
+  async StatusupdateSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
     try {
 
       const sportsLayout: any = await this.sportsLayoutRepository.findOneById(id);
@@ -260,7 +260,7 @@ export class SportsLayoutService {
       
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el.type==type)
+      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
       if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
 
       sectionList[typeIndex].isActive = !sectionList[typeIndex].isActive;
@@ -274,14 +274,14 @@ export class SportsLayoutService {
        sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
       );
       
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
+      return { message: MSG.COMMON.CREATE(`Sports Layout`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
     }
   }
 
-  async deleteSection(id: string, type: string, userId): Promise<StringResponseDto> {
+  async deleteSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
     try {
 
       const sportsLayout: any = await this.sportsLayoutRepository.findOneById(id);
@@ -289,7 +289,7 @@ export class SportsLayoutService {
       
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el.type==type)
+      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
       if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
 
       const deletedRank = sectionList[typeIndex].rank;
@@ -310,7 +310,7 @@ export class SportsLayoutService {
  ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description,
 );
       
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
+      return { message: MSG.COMMON.CREATE(`Sports Layout`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
