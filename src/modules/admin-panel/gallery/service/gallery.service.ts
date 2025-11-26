@@ -10,7 +10,6 @@ import {
   ObjectResponseDto,
   StringResponseDto,
   PaginatedResponseDto,
-  ListRequestDto,
   ArrayResponseDto,
 } from 'src/common/dtos';
 import { ACTIVITY, MSG } from 'src/common/constants';
@@ -20,7 +19,7 @@ import { GalleryRepository } from '../repository';
 import { FileUploadService } from 'src/services';
 import { EventSectionType } from 'src/common/schemas/events-layout.schema';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
-import { GalleryResponseDto } from '../dto';
+import { GalleryResponseDto, GalleryListRequestDto } from '../dto';
 
 @Injectable()
 export class GalleryService {
@@ -45,7 +44,7 @@ export class GalleryService {
   }
 
   async getPaginated(
-    listRequestDto: ListRequestDto
+    listRequestDto: GalleryListRequestDto
   ): Promise<PaginatedResponseDto<GalleryResponseDto>> {
     try {
       const result = await this.galleryRepository.getPaginated(listRequestDto);

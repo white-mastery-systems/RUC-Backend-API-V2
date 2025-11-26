@@ -2,7 +2,7 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
-import { ListRequestDto } from 'src/common/dtos';
+import { GalleryListRequestDto } from '../dto/request';
 import { EventsLayout, Gallery, Sports } from 'src/common/schemas';
 
 @Injectable()
@@ -26,7 +26,7 @@ export class GalleryRepository {
   }
 
   async getPaginated(
-    listRequestDto: ListRequestDto
+    listRequestDto: GalleryListRequestDto
   ): Promise<{ count: number; list: Sports[] }> {
     try {
       const query: any = {
@@ -39,11 +39,17 @@ export class GalleryRepository {
         query.isActive = false;
       }
 
+      if (listRequestDto.galleryType === 'events') {
+        query.galleryType = "events";
+      } else if (listRequestDto.galleryType === 'sports') {
+        query.galleryType = "sports";
+      }
+
       if (listRequestDto.search && listRequestDto.search.trim() !== '') {
         query['$or'] = [
-          { name: { $regex: listRequestDto.search, $options: 'i' } },
-          { email: { $regex: listRequestDto.search, $options: 'i' } },
-          { mobile: { $regex: listRequestDto.search, $options: 'i' } },
+          { title: { $regex: listRequestDto.search, $options: 'i' } },
+          { galleryType: { $regex: listRequestDto.search, $options: 'i' } },
+          { description: { $regex: listRequestDto.search, $options: 'i' } },
         ];
       }
 
@@ -66,18 +72,18 @@ export class GalleryRepository {
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },
         { $limit: listRequestDto.limit },
-        {
-    $project: {
-      title: 1,
-      description: 1,
-      galleryType: 1,
-      coverImage: 1,
-      refId: 1,
-      date: 1,
-      location: 1,
-      subTitle: 1
-    },
-  },
+  //       {
+  //   $project: {
+  //     title: 1,
+  //     description: 1,
+  //     galleryType: 1,
+  //     coverImage: 1,
+  //     refId: 1,
+  //     date: 1,
+  //     location: 1,
+  //     subTitle: 1
+  //   },
+  // },
       ]);
 
       const [count, list] = await Promise.all([totalCount, List]);

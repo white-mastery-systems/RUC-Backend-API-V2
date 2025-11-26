@@ -19,8 +19,9 @@ import {
 import { ApiPaginatedResponse, Auth } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
+import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
+import { GalleryListRequestDto } from '../dto/request';
 
 import { GalleryService } from '../service';
 import {
@@ -46,12 +47,14 @@ export class GalleryController {
     return this.service.getAll();
   }
 
-  @Get('list')
-  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })
-  @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_PAGINATED('Gallery'))
-  getPaginated(@Request() req: AuthRequest, @Query(ValidationPipe) listRequestDto: ListRequestDto) {
-    return this.service.getPaginated(listRequestDto);
-  }
+
+
+    @Get('list')
+    @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })
+    @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_PAGINATED('Gallery'))
+    getPaginated(@Query(ValidationPipe) galleryListRequestDto: GalleryListRequestDto, @Request() req: AuthRequest) {
+      return this.service.getPaginated(galleryListRequestDto);
+    }
 
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })

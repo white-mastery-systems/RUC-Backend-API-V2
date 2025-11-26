@@ -10,13 +10,21 @@ export class ListRequestDto {
   @ApiProperty({ description: 'Search text', example: '', required: false })
   search: string = '';
 
-  @IsEnum(['sports', 'events'])
+  @IsEnum(['active', 'inactive', 'all'])
   @ApiProperty({
     description: 'List type',
-    enum: ['sports', 'events'],
-    example: 'sports',
+    enum: ['active', 'inactive', 'all'],
+    example: 'all',
   })
   listType: string;
+
+  @IsEnum(['sports', 'events', 'all'])
+  @ApiProperty({
+    description: 'List type',
+    enum: ['sports', 'events', 'all'],
+    example: 'all',
+  })
+  eventType: string;
 
   @IsNumber()
   @IsOptional()

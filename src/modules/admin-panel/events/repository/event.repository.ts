@@ -57,6 +57,12 @@ export class EventsRepository {
         query.isActive = false;
       }
 
+      if (listRequestDto.eventType === 'events') {
+        query.eventType = "events";
+      } else if (listRequestDto.eventType === 'sports') {
+        query.eventType = "sports";
+      }
+
       if (listRequestDto.search && listRequestDto.search.trim() !== '') {
         query['$or'] = [
           { name: { $regex: listRequestDto.search, $options: 'i' } },
