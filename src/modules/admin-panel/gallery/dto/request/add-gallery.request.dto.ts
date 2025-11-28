@@ -16,7 +16,6 @@ import { Type } from 'class-transformer';
 class ImageDto {
   @IsOptional()
   @IsString({ message: 'imageUrl must be a string' })
-  @IsUrl({}, { message: 'imageUrl must be a valid URL' })
   imageUrl?: string;
 
   @IsOptional()
@@ -27,7 +26,6 @@ class ImageDto {
 class VideoDto {
   @IsOptional()
   @IsString({ message: 'videoUrl must be a string' })
-  @IsUrl({}, { message: 'videoUrl must be a valid URL' })
   videoUrl?: string;
 
   @IsEnum(['file', 'youtube'], { message: 'videoSource must be file or youtube' })
@@ -73,14 +71,17 @@ export class CreateGalleryDto {
   @IsBoolean({ message: 'isActive must be a boolean value' })
   isActive?: boolean;
 
-  @IsDate()
-  date: Date;
+  @Type(() => Date)
+  @IsOptional()
+  date?: Date;
 
+  @IsOptional()
   @IsString({ message: 'subTitle must be a string' })
-  subTitle: String;
+  subTitle?: String;
 
+  @IsOptional()
   @IsString({ message: 'location must be a string' })
-  location: string
+  location?: string
 }
 
 export class UpdateGalleryDto extends CreateGalleryDto {

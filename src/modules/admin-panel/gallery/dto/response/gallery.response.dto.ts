@@ -69,7 +69,7 @@ export class GalleryResponseDto {
   })
   coverImage: string;
 
-@Expose()
+  @Expose()
   @ApiPropertyOptional({
     description: 'List of gallery images as objects',
     type: [ImageResponseDto],
@@ -108,8 +108,13 @@ export class GalleryResponseDto {
 
   @Expose()
   date: Date;
+
   @Expose()
   subTitle: String;
+
   @Expose()
   location: string
+
+  @Expose()
+  refId: string
 }
