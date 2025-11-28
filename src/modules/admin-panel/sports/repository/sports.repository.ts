@@ -48,10 +48,40 @@ export class SportsRepository {
   async getAll() {
     try {
       return await this.sportsModel
-        .find({ isDeleted: false })
+        .aggregate([
+          {
+            $match: { isDeleted: false }
+          },
+                    {$lookup: {
+            from: "sport-layouts",
+            let: { sportId: "$_id" },
+            pipeline: [
+              { $match: {
+                  $expr: {
+                    $and: [
+                      { $eq: ["$sportId", "$$sportId"] },
+                      { $eq: ["$isDeleted", false] }
+                    ]
+                  }
+                }
+              }
+            ],
+            as: "webPage"
+          }
+        },
+          {
+            $addFields: {
+              webPage: {
+                $cond: {
+                  if: { $gt: [{ $size: '$webPage' }, 0] },
+                  then: true,
+                  else: false
+                }
+      }
+    }
+  },
+        ])
         .sort({ _id: -1 })
-        .lean()
-        .exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
@@ -95,25 +125,6 @@ export class SportsRepository {
 
       const List = this.sportsModel.aggregate([
         { $match: query },
-          {
-            $lookup: {
-              from: 'sport-layouts',
-              localField: '_id',
-              foreignField: 'sportId',
-              as: 'webPage'
-            }
-          },
-          {
-    $addFields: {
-      webPage: {
-        $cond: {
-          if: { $gt: [{ $size: '$webPage' }, 0] },
-          then: true,
-          else: false
-        }
-      }
-    }
-  },
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },
         { $limit: listRequestDto.limit },

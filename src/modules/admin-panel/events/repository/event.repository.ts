@@ -85,25 +85,6 @@ export class EventsRepository {
 
       const List = this.eventsModel.aggregate([
         { $match: query },
-        {
-          $lookup: {
-            from: 'event-layouts',
-            localField: '_id',
-            foreignField: 'eventId',
-            as: 'webPage'
-          }
-        },
-        {
-          $addFields: {
-            webPage: {
-              $cond: {
-                if: { $gt: [{ $size: '$webPage' }, 0] },
-                then: true,
-                else: false
-              }
-            }
-          }
-        },
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },
         { $limit: listRequestDto.limit },
@@ -119,9 +100,41 @@ export class EventsRepository {
 
   async getAll(): Promise<Events[] | null> {
     try {
-      return await this.eventsModel.find(
-        { isDeleted: false, isActive: true },
-        { _id: 1, name: 1 },
+      return await this.eventsModel.aggregate([
+        {
+          $match:  { isDeleted: false, isActive: true }
+        },
+        {
+  $lookup: {
+    from: "event-layouts",
+    let: { eventId: "$_id" },
+    pipeline: [
+      {
+        $match: {
+          $expr: {
+            $and: [
+              { $eq: ["$eventId", "$$eventId"] },
+              { $eq: ["$isDeleted", false] }
+            ]
+          }
+        }
+      }
+    ],
+    as: "webPage"
+  }
+},
+{
+  $addFields: {
+    webPage: {
+      $cond: {
+        if: { $gt: [{ $size: "$webPage" }, 0] },
+        then: true,
+        else: false
+      }
+    }
+  }
+}
+      ]
       );
     } catch (error) {
       throw new InternalServerErrorException(error.message);

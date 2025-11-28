@@ -73,4 +73,8 @@ export class EventResponseDto {
   @Expose()
   @ApiProperty({ description: 'Last updated timestamp' })
   updatedAt: Date;
+
+  @Expose()
+  @ApiProperty()
+  webPage: boolean
 }
