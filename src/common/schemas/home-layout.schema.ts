@@ -4,35 +4,36 @@ import { Types, Document } from "mongoose";
 export enum HomeSectionType {
   HERO = 'hero',
   ABOUT = 'about',
-  RucMOVEMENT = 'ruc_movement',
+  CTA = 'cta',
   NEWSEVENTS = 'news_events',
   PHOTO_GALLERY = 'photo_gallery',
   VIDEO_GALLERY = 'video_gallery',
 }
 
-@Schema({ _id: true })
+@Schema({ _id: false })
 export class PhotoItem {
   @Prop({ type: String, required: true })
   title: string;
 
+  @Prop({ type: String })
+  subTitle?: string;
+
   @Prop({ type: String, required: true })
   imageUrl: string;
 
-  @Prop({ type: String })
-  caption?: string;
-
   @Prop({ type: Number, required: true })
-  rank: number; // display order (1 = top, 2 = next, etc.)
+  rank: number;
 }
 const PhotoItemSchema = SchemaFactory.createForClass(PhotoItem);
 
-@Schema({ _id: true })
+
+@Schema({ _id: false })
 export class VideoItem {
   @Prop({ type: String, required: true })
   title: string;
 
-  @Prop({ type: String, required: true })
-  subTitle: string;
+  @Prop({ type: String })
+  subTitle?: string;
 
   @Prop({ type: String, required: true })
   videoUrl: string;
@@ -41,11 +42,12 @@ export class VideoItem {
   thumbnailUrl?: string;
 
   @Prop({ type: Number, required: true })
-  rank: number; // display order (1 = top, 2 = next, etc.)
+  rank: number;
 }
 const VideoItemSchema = SchemaFactory.createForClass(VideoItem);
 
-@Schema({ _id: true })
+
+@Schema({ _id: false })
 export class HeroSlide {
 
   @Prop({ type: String, required: true })
@@ -83,21 +85,20 @@ export class HeroSlide {
 
   @Prop({ type: Boolean, default: true })
   isActive: boolean;
-
 }
 const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
 
-@Schema({ _id: true })
+
+@Schema({ _id: false })
 export class AboutPhotoItem {
   @Prop({ type: String, required: true })
   imageUrl: string;
 }
 const AboutPhotoItemSchema = SchemaFactory.createForClass(AboutPhotoItem);
 
+
 @Schema({ _id: false })
 export class AboutSection {
-  @Prop({ type: String })
-  title?: string;
 
   @Prop({ type: String })
   description?: string;
@@ -120,18 +121,13 @@ export class AboutSection {
 }
 const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
 
-@Schema({ timestamps: true })
-export class RucMovementLayout extends Document {
-  @Prop({ required: true })
-  heading: string; // e.g. "JOIN RUC MOVEMENT"
 
-  @Prop()
-  subheading: string; // e.g. "Experience the power of sport..."
-
+@Schema({ timestamps: false })
+export class ctaLayout extends Document {
   @Prop({
     type: {
-      label: String,  // e.g. "Follow & Watch"
-      link: String    // e.g. "https://example.com/follow"
+      label: String,
+      link: String
     }
   })
   mainButton: Record<string, any>;
@@ -139,41 +135,23 @@ export class RucMovementLayout extends Document {
   @Prop({
     type: [
       {
-        title: String,        // e.g. "Register"
-        description: String,  // e.g. "Show your game — register today..."
-        buttonLabel: String,  // e.g. "Join Now"
-        buttonLink: String    // e.g. "/register"
+        title: String,
+        description: String,
+        buttonLabel: String,
+        buttonLink: String
       }
     ]
   })
   cards: Array<Record<string, any>>;
 
   @Prop()
-  backgroundImage: string; // optional — background banner image URL
-
-  @Prop({ type: Number })
-  rank: number;
+  backgroundImage: string;
 }
 
-export const RucMovementLayoutSchema = SchemaFactory.createForClass(RucMovementLayout);
-
-@Schema({ timestamps: true })
-export class NewsEventsLayout extends Document {
-  // Section Titles
-  @Prop({ required: true })
-  sectionTitle: string;
-
-  @Prop()
-  sectionSubtitle: string;
-
-  @Prop({ type: Number })
-  rank: number;
-}
-
-export const NewsEventsLayoutSchema = SchemaFactory.createForClass(NewsEventsLayout);
+export const ctaLayoutSchema = SchemaFactory.createForClass(ctaLayout);
 
 
-@Schema()
+@Schema({ _id: true })
 class sectionList {
   @Prop({
     type: String,
@@ -185,17 +163,20 @@ class sectionList {
   @Prop({ type: String })
   name: string;
 
+  @Prop({ required: true, type: String })
+  heading: string;
+
+  @Prop({ type: String })
+  subheading: string;
+
   @Prop({ type: [HeroSlideSchema] })
   heroImages: HeroSlide[];
 
   @Prop({ type: () => AboutSectionSchema })
   aboutDetails: AboutSection;
 
-  @Prop({ type: () => NewsEventsLayoutSchema })
-  newsEventsDetails: NewsEventsLayout;
-
-  @Prop({ type: () => RucMovementLayoutSchema })
-  rucMovementDetails: RucMovementLayout;
+  @Prop({ type: () => ctaLayoutSchema })
+  ctaDetails: ctaLayout;
 
   @Prop({ type: [VideoItemSchema] })
   videos: VideoItem[];

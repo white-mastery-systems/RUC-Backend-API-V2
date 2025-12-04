@@ -59,15 +59,13 @@ export class TournamentController {
     { name: "scheduleFileUrl",  maxCount: 1  },
     { name: "bannerImage" ,  maxCount: 1 },
     { name: "logo" , maxCount: 1},
-    { name: "rulebookUrl",  maxCount: 1 },
-    { name: "sponsorsLogo",  maxCount: 1 }
+    { name: "rulebookUrl",  maxCount: 1 }
   ]))
   async create(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files: {
     scheduleFileUrl?: Express.Multer.File[];
     bannerImage?: Express.Multer.File[];
     logo?: Express.Multer.File[];
     rulebookUrl?: Express.Multer.File[];
-    sponsorsLogo?: Express.Multer.File[];
   }) {
     
     if (typeof body.formdata === 'string') {

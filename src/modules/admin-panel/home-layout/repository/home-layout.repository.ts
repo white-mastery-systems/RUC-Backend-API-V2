@@ -7,24 +7,21 @@ import { Sports } from 'src/common/schemas';
 import { HomeLayout } from 'src/common/schemas/home-layout.schema';
 @Injectable()
 export class HomeLayoutRepository {
-  constructor(
-    @InjectModel(HomeLayout.name)
-    private readonly homeLayoutModel: Model<HomeLayout>,
-  ) { }
+  constructor(@InjectModel(HomeLayout.name) private readonly homeLayoutModel: Model<HomeLayout>) { }
 
-
-  async find(): Promise<HomeLayout[] | null>{
+  async find(): Promise<HomeLayout[] | null> {
     try {
       return await this.homeLayoutModel.find({}).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
+
   async createOrUpdate(createDto): Promise<HomeLayout | null> {
     try {
       const { _id, sportId } = createDto
       const layout = await this.homeLayoutModel.findOneAndUpdate(
-        { _id: new Types.ObjectId(_id) },{ $set: createDto },{ new: true, upsert: true })
+        { _id: new Types.ObjectId(_id) }, { $set: createDto }, { new: true, upsert: true })
       return layout as HomeLayout | null;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
@@ -42,16 +39,16 @@ export class HomeLayoutRepository {
 
   async findOneById(id: string): Promise<HomeLayout | null> {
     try {
-      const layout = await this.homeLayoutModel.findOne({  _id: new Types.ObjectId(id) }).lean().exec()
+      const layout = await this.homeLayoutModel.findOne({ _id: new Types.ObjectId(id) }).lean().exec()
       return layout;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
-
+  
   async statusUpdate(id: string, isActive): Promise<HomeLayout | null> {
     try {
-      const layout = await this.homeLayoutModel.findOneAndUpdate({  _id: new Types.ObjectId(id) },{ $set: { isActive } }).lean().exec()
+      const layout = await this.homeLayoutModel.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { isActive } }).lean().exec()
       return layout;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
@@ -73,11 +70,11 @@ export class HomeLayoutRepository {
     }
   }
 
-  async updateSectionList(id,sectionList): Promise<HomeLayout | null> {
+  async updateSectionList(id, sectionList): Promise<HomeLayout | null> {
     try {
       const layout = await this.homeLayoutModel.findOneAndUpdate(
-        { _id: new Types.ObjectId(id)},
-      { $set: { sectionList } }, { new: true })
+        { _id: new Types.ObjectId(id) },
+        { $set: { sectionList } }, { new: true })
       return layout as HomeLayout | null;
     } catch (error) {
       throw new InternalServerErrorException(error.message);

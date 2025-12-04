@@ -23,28 +23,24 @@ import { AuthRequest } from 'src/common/interfaces';
 import { SportsLayoutService } from '../service';
 import {
   SportsLayoutResponseDto,
-  CounterSectionDto,
-  HeroSlideRequestDto,
   CreateLayoutSportRequestDto,
   UpdateLayoutSportRequestDto,
-  TournamentDetailsSectionDto,
-  playerListSectionDto,
-  AboutSectionDto,
-  HandBookSectionDto,
-  SponsorsSectionDto,
-  PhotoSectionDto,
-  VideoSectionDto,
-  CtaBandSectionDto,
-  SportLayoutSectionParamsDto
+  SaveLayoutSectionDto
 } from '../dto';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
 import { SectionType } from 'src/common/schemas/sports-layouts.schema';
 import { plainToInstance } from 'class-transformer';
-import { validate, ValidationError } from 'class-validator';
+import { validate, IsMongoId } from 'class-validator';
 import { extractValidationMessages } from 'src/utils';
 
-type AddRequestDto =
-	| HeroSlideRequestDto;
+// DTO for validating section route parameters
+class SportLayoutSectionParamsDto {
+  @IsMongoId()
+  id: string;
+
+  @IsMongoId()
+  sectionId: string;
+}
 
 @Auth()
 @Controller('admin/sports-layout')
@@ -65,7 +61,6 @@ export class SportsLayoutController {
     return this.service.findOne(id);
   }
   
-
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Sports Layout') })
   @ApiPaginatedResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Sports Layout'))
@@ -73,31 +68,30 @@ export class SportsLayoutController {
     return this.service.getPaginated(listRequestDto);
   }
 
-
   @Post()
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Sports Layout') })
-	@ApiResponse({
-		status: 200,
-		description: MSG.COMMON.CREATE('Sports Layout'),
-		type: StringResponseDto
-	})
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.CREATE('Sports Layout'),
+    type: StringResponseDto
+  })
   createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutSportRequestDto) {
     return this.service.createLayout(createLayoutRequestDto, req.user.id);
   }
 
-@Put()
-@ApiOperation({ summary: TITLE.COMMON.UPDATE('Sports layout') })
-@ApiResponse({
-  status: 200,
-  description: MSG.COMMON.UPDATE('Sports layout'),
-  type: StringResponseDto
-})  // ✔ Correct
-updateLayout(
-  @Request() req: AuthRequest,
-  @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutSportRequestDto
-) {
-  return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
-}
+  @Put()
+  @ApiOperation({ summary: TITLE.COMMON.UPDATE('Sports layout') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.UPDATE('Sports layout'),
+    type: StringResponseDto
+  })
+  updateLayout(
+    @Request() req: AuthRequest,
+    @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutSportRequestDto
+  ) {
+    return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
+  }
 
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
@@ -121,214 +115,218 @@ updateLayout(
     return await this.service.deleteLayout(id, req.user.id);
   }
 
-
-
-	@Post('section')
+  @Post('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({
-  schema: {
-    type: 'object',
-    properties: {
-      data: {
-        type: 'string',
-        description: 'JSON stringified video gallery layout object',
-        example: JSON.stringify({
-          sportId: "68ca3a54d660b6c1f1e3da1c",
-          layoutId: "68eddaaa23ffcc882adea07c",
-          type: "video_gallery",
-          rank: 8,
-          videos: [
-            {
-              title: "Opening Ceremony Highlights",
-              videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
-              videoName: "video1",
-              thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
-              duration: 120,
-              rank: 1
-            }
-          ]
-        })
-      },
-
-      fileNames: {
-        type: 'string',
-        description: 'JSON stringified array of uploaded file names',
-        example: JSON.stringify(["video1"])
-      },
-
-      files: {
-        type: 'array',
-        items: {
+    schema: {
+      type: 'object',
+      properties: {
+        data: {
           type: 'string',
-          format: 'binary'
+          description: 'JSON stringified section layout object',
+          example: JSON.stringify({
+            sportId: "68ca3a54d660b6c1f1e3da1c",
+            layoutId: "68eddaaa23ffcc882adea07c",
+            type: "video_gallery",
+            rank: 8,
+            videos: [
+              {
+                title: "Opening Ceremony Highlights",
+                videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
+                videoName: "video1",
+                thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
+                duration: 120,
+                rank: 1
+              }
+            ]
+          })
         },
-        description: 'Uploaded video files (mp4)'
-      }
-    }
-  }
-})
-	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
-	@ApiResponse({
-		status: 200,
-		description: MSG.COMMON.UPDATE('Segment images'),
-		type: StringResponseDto
-	})
-	@UseInterceptors(FilesInterceptor('files'))
-	async createSection(@Request() req: AuthRequest, @Body() formData: any, @UploadedFiles() files: Express.Multer.File[]) {
-		try {
-			if(!formData.data && typeof formData.data != 'string') {
-        throw new BadRequestException(MSG.ERROR.INVALID('request'));
-      }
-      formData.data = JSON.parse(formData.data);
-      const { type } = formData.data;
-      let fileNames = [];
-
-      if([SectionType.HERO, SectionType.TOURNAMENT_DETAILS, SectionType.CTA_BAND, SectionType.HANDBOOK, SectionType.PHOTO_GALLERY, SectionType.VIDEO_GALLERY].includes(type)){
-        if(formData.fileNames && typeof formData.fileNames === 'string') {
-          fileNames = JSON.parse(formData.fileNames);
-        }
-        if(fileNames.length != files.length) {
-          throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
-        }
-      }
-
-			if (!type) throw new BadRequestException('Segment type is required');
-
-			const dtoMap = {
-				[SectionType.HERO]: HeroSlideRequestDto,
-        [SectionType.COUNTER]: CounterSectionDto,
-        [SectionType.TOURNAMENT_DETAILS]: TournamentDetailsSectionDto,
-        [SectionType.PLAYER_LIST]: playerListSectionDto,
-        [SectionType.ABOUT]: AboutSectionDto,
-        [SectionType.HANDBOOK]: HandBookSectionDto,
-        [SectionType.SPONSORS]: SponsorsSectionDto,
-        [SectionType.PHOTO_GALLERY]: PhotoSectionDto,
-        [SectionType.VIDEO_GALLERY]: VideoSectionDto,
-        [SectionType.CTA_BAND]: CtaBandSectionDto
-			};
-
-			const SelectedDto = dtoMap[type];
-			const validatedDto: AddRequestDto = plainToInstance(SelectedDto, formData.data as object, { enableCircularCheck: true });
-
-			const errors = await validate(validatedDto);
-			if(errors.length) {
-				const messageList = extractValidationMessages(errors);
-				throw new BadRequestException(messageList.join(', '));
-			}
-			
-			formData.data.id = req.user.id;
-			return this.service.createSection(formData.data, fileNames, files, req.user.id);
-		} catch (error) {
-      throw new BadRequestException(error.message);
-    }
-	}
-  
-  @Put('section')
-	@ApiOperation({ summary: TITLE.COMMON.UPDATE('layout') })
-    @ApiConsumes('multipart/form-data')
-  @ApiBody({
-  schema: {
-    type: 'object',
-    properties: {
-      data: {
-        type: 'string',
-        description: 'JSON stringified video gallery layout object',
-        example: JSON.stringify({
-          sportId: "68ca3a54d660b6c1f1e3da1c",
-          layoutId: "68eddaaa23ffcc882adea07c",
-          type: "video_gallery",
-          rank: 8,
-          videos: [
-            {
-              title: "Opening Ceremony Highlights",
-              videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
-              videoName: "video1",
-              thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
-              duration: 120,
-              rank: 1
-            }
-          ]
-        })
-      },
-
-      fileNames: {
-        type: 'string',
-        description: 'JSON stringified array of uploaded file names',
-        example: JSON.stringify(["video1"])
-      },
-
-      files: {
-        type: 'array',
-        items: {
+        fileNames: {
           type: 'string',
-          format: 'binary'
+          description: 'JSON stringified array of uploaded file names',
+          example: JSON.stringify(["video1"])
         },
-        description: 'Uploaded video files (mp4)'
-      }
-    }
-  }
-})
-	@ApiResponse({
-		status: 200,
-		description: MSG.COMMON.UPDATE('Segment images'),
-		type: StringResponseDto
-	})
-	@UseInterceptors(FilesInterceptor('files'))
-	async updateSection(@Request() req: AuthRequest, @Body() formData: any, @UploadedFiles() files: Express.Multer.File[]) {
-		try {
-			if(!formData.data && typeof formData.data != 'string') {
-        throw new BadRequestException(MSG.ERROR.INVALID('request'));
-      }
-      formData.data = JSON.parse(formData.data);
-      const { type } = formData.data;
-      let fileNames = [];
-
-      if([SectionType.HERO, SectionType.TOURNAMENT_DETAILS, SectionType.CTA_BAND, SectionType.HANDBOOK, SectionType.PHOTO_GALLERY, SectionType.VIDEO_GALLERY].includes(type)){
-        if(formData.fileNames && typeof formData.fileNames === 'string') {
-          fileNames = JSON.parse(formData.fileNames);
-        }
-        if(fileNames.length != files.length) {
-          throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+        files: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary'
+          },
+          description: 'Uploaded files (images/videos)'
         }
       }
-
-			if (!type) throw new BadRequestException('Segment type is required');
-
-			const dtoMap = {
-				[SectionType.HERO]: HeroSlideRequestDto,
-        [SectionType.COUNTER]: CounterSectionDto,
-        [SectionType.TOURNAMENT_DETAILS]: TournamentDetailsSectionDto,
-        [SectionType.PLAYER_LIST]: playerListSectionDto,
-        [SectionType.ABOUT]: AboutSectionDto,
-        [SectionType.HANDBOOK]: HandBookSectionDto,
-        [SectionType.SPONSORS]: SponsorsSectionDto,
-        [SectionType.PHOTO_GALLERY]: PhotoSectionDto,
-        [SectionType.VIDEO_GALLERY]: VideoSectionDto,
-        [SectionType.CTA_BAND]: CtaBandSectionDto
-			};
-
-			const SelectedDto = dtoMap[type];
-			const validatedDto: AddRequestDto = plainToInstance(SelectedDto, formData.data as object, { enableCircularCheck: true });
-
-			const errors = await validate(validatedDto);
-			if(errors.length) {
-				const messageList = extractValidationMessages(errors);
-				throw new BadRequestException(messageList.join(', '));
-			}
-			
-			formData.data.id = req.user.id;
-			return this.service.updateSection(formData.data, fileNames, files, req.user.id);
-		} catch (error) {
-      throw new BadRequestException(error.message);
     }
-	}
-
-
-  @Patch('section/:id/:sectionId')
-  @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
+  })
+  @ApiOperation({ summary: TITLE.COMMON.CREATE('layout section') })
   @ApiResponse({
     status: 200,
-    description: MSG.COMMON.DELETE('layout'),
+    description: MSG.COMMON.CREATE('Section'),
+    type: StringResponseDto
+  })
+  @UseInterceptors(FilesInterceptor('files'))
+  async createSection(
+    @Request() req: AuthRequest,
+    @Body() formData: any,
+    @UploadedFiles() files: Express.Multer.File[]
+  ) {
+    try {
+      if (!formData.data || typeof formData.data !== 'string') {
+        throw new BadRequestException(MSG.ERROR.INVALID('request'));
+      }
+
+      formData.data = JSON.parse(formData.data);
+      const { type } = formData.data;
+      let fileNames = [];
+
+      // Check if this section type requires files
+      if ([
+        SectionType.HERO,
+        SectionType.TOURNAMENT_DETAILS,
+        SectionType.CTA_BAND,
+        SectionType.HANDBOOK,
+        SectionType.PHOTO_GALLERY,
+        SectionType.VIDEO_GALLERY
+      ].includes(type)) {
+        if (formData.fileNames && typeof formData.fileNames === 'string') {
+          fileNames = JSON.parse(formData.fileNames);
+        }
+        if (fileNames.length !== files.length) {
+          throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+        }
+      }
+
+      if (!type) {
+        throw new BadRequestException('Section type is required');
+      }
+
+      // Validate using the unified SaveLayoutSectionDto
+      const validatedDto: SaveLayoutSectionDto = plainToInstance(
+        SaveLayoutSectionDto,
+        formData.data as object,
+        { enableCircularCheck: true }
+      );
+
+      const errors = await validate(validatedDto);
+      if (errors.length) {
+        const messageList = extractValidationMessages(errors);
+        throw new BadRequestException(messageList.join(', '));
+      }
+
+      return this.service.createSection(formData.data, fileNames, files, req.user.id);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Put('section')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        data: {
+          type: 'string',
+          description: 'JSON stringified section layout object (must include _id for update)',
+          example: JSON.stringify({
+            _id: "68eddaaa23ffcc882adea07d",
+            sportId: "68ca3a54d660b6c1f1e3da1c",
+            layoutId: "68eddaaa23ffcc882adea07c",
+            type: "video_gallery",
+            rank: 8,
+            videos: [
+              {
+                title: "Opening Ceremony Highlights",
+                videoUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1.mp4",
+                videoName: "video1",
+                thumbnailUrl: "uploads/layouts/68ca3a54d660b6c1f1e3da1c/video1-thumb.jpg",
+                duration: 120,
+                rank: 1
+              }
+            ]
+          })
+        },
+        fileNames: {
+          type: 'string',
+          description: 'JSON stringified array of uploaded file names',
+          example: JSON.stringify(["video1"])
+        },
+        files: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary'
+          },
+          description: 'Uploaded files (images/videos)'
+        }
+      }
+    }
+  })
+  @ApiOperation({ summary: TITLE.COMMON.UPDATE('layout section') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.UPDATE('Section'),
+    type: StringResponseDto
+  })
+  @UseInterceptors(FilesInterceptor('files'))
+  async updateSection(
+    @Request() req: AuthRequest,
+    @Body() formData: any,
+    @UploadedFiles() files: Express.Multer.File[]
+  ) {
+    try {
+      if (!formData.data || typeof formData.data !== 'string') {
+        throw new BadRequestException(MSG.ERROR.INVALID('request'));
+      }
+
+      formData.data = JSON.parse(formData.data);
+      const { type } = formData.data;
+      let fileNames = [];
+
+      // Check if this section type requires files
+      if ([
+        SectionType.HERO,
+        SectionType.TOURNAMENT_DETAILS,
+        SectionType.CTA_BAND,
+        SectionType.HANDBOOK,
+        SectionType.PHOTO_GALLERY,
+        SectionType.VIDEO_GALLERY
+      ].includes(type)) {
+        if (formData.fileNames && typeof formData.fileNames === 'string') {
+          fileNames = JSON.parse(formData.fileNames);
+        }
+        if (fileNames.length !== files.length) {
+          throw new BadRequestException(MSG.ERROR.FILE_MISMATCH);
+        }
+      }
+
+      if (!type) {
+        throw new BadRequestException('Section type is required');
+      }
+
+      // Validate using the unified SaveLayoutSectionDto
+      const validatedDto: SaveLayoutSectionDto = plainToInstance(
+        SaveLayoutSectionDto,
+        formData.data as object,
+        { enableCircularCheck: true }
+      );
+
+      const errors = await validate(validatedDto);
+      if (errors.length) {
+        const messageList = extractValidationMessages(errors);
+        throw new BadRequestException(messageList.join(', '));
+      }
+
+      return this.service.updateSection(formData.data, fileNames, files, req.user.id);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Patch('section/:id/:sectionId')
+  @ApiOperation({ summary: TITLE.COMMON.DELETE('layout section') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.DELETE('layout section'),
     type: StringResponseDto,
   })
   async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: SportLayoutSectionParamsDto) {
@@ -337,16 +335,14 @@ updateLayout(
   }
 
   @Delete('section/:id/:sectionId')
-  @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
+  @ApiOperation({ summary: TITLE.COMMON.DELETE('layout section') })
   @ApiResponse({
     status: 200,
-    description: MSG.COMMON.DELETE('layout'),
+    description: MSG.COMMON.DELETE('layout section'),
     type: StringResponseDto,
   })
   async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: SportLayoutSectionParamsDto) {
     const { id, sectionId } = params;
     return await this.service.deleteSection(id, sectionId, req.user.id);
   }
-
 }
-

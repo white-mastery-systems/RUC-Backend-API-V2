@@ -9,9 +9,9 @@ import { plainToInstance } from 'class-transformer';
 import {
   ObjectResponseDto,
   StringResponseDto,
+  ArrayResponseDto,
   PaginatedResponseDto,
   ListRequestDto,
-  ArrayResponseDto,
 } from 'src/common/dtos';
 import { ACTIVITY, MSG } from 'src/common/constants';
 import { getPaginationMetadata } from 'src/utils';
@@ -19,350 +19,212 @@ import { getPaginationMetadata } from 'src/utils';
 import {
   HomeLayoutResponseDto,
   CreateHomeLayoutRequestDto,
-  UpdateHomeLayoutRequestDto
+  UpdateHomeLayoutRequestDto,
+  SaveHomeLayoutSectionDto,
 } from '../dto';
+
 import { HomeLayoutRepository } from '../repository';
 import { FileUploadService } from 'src/services';
-import { HomeSectionType } from 'src/common/schemas/home-layout.schema';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 
 @Injectable()
 export class HomeLayoutService {
   constructor(
-    private readonly homeLayoutRepository: HomeLayoutRepository,
+    private readonly repo: HomeLayoutRepository,
     private readonly fileUploadService: FileUploadService,
-    private readonly activityLogService: ActivityLogService
+    private readonly activity: ActivityLogService
   ) { }
 
+  // ---------------- LAYOUT CRUD ----------------
+  async createLayout(dto: CreateHomeLayoutRequestDto, userId): Promise<StringResponseDto> {
+    const created = await this.repo.createOrUpdate(dto);
+    if (!created) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
 
-  async createLayout(createDto: CreateHomeLayoutRequestDto, userId): Promise<StringResponseDto>{
-    try {
-      const { sportId, slugName } = createDto;
-
-      const layout = await this.homeLayoutRepository.find();
-      if(!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home'));
-
-      const result = await this.homeLayoutRepository.createOrUpdate(createDto);
-      if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
-
-      await this.activityLogService.logActivity(
-        userId,
-        ACTIVITY.SPORT_LAYOUT.CREATE.action,
-        ACTIVITY.SPORT_LAYOUT.CREATE.description,
-      );
-
-      return { message: MSG.COMMON.CREATE('Home Layout')};
-
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+    await this.activity.logActivity(userId, ACTIVITY.SPORT_LAYOUT.CREATE.action, ACTIVITY.SPORT_LAYOUT.CREATE.description);
+    return { message: MSG.COMMON.CREATE('Home Layout') };
   }
 
-  async updateLayout(createDto: UpdateHomeLayoutRequestDto, userId): Promise<StringResponseDto>{
-    try {
-      const { _id } = createDto;
+  async updateLayout(dto: UpdateHomeLayoutRequestDto, userId): Promise<StringResponseDto> {
+    const exists = await this.repo.findOne(dto._id);
+    if (!exists) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
 
-      const sport = await this.homeLayoutRepository.findOne(_id);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home'));
+    const updated = await this.repo.createOrUpdate(dto);
+    if (!updated) throw new InternalServerErrorException(MSG.ERROR.UPDATE_ERROR('Home Layout'));
 
-      const result = await this.homeLayoutRepository.createOrUpdate(createDto);
-      if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
-
-      await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT.UPDATE.action,
-  ACTIVITY.SPORT_LAYOUT.UPDATE.description,
-);
-
-      return { message: MSG.COMMON.CREATE('Home Layout')};
-
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+    await this.activity.logActivity(userId, ACTIVITY.SPORT_LAYOUT.UPDATE.action, ACTIVITY.SPORT_LAYOUT.UPDATE.description);
+    return { message: MSG.COMMON.UPDATE('Home Layout') };
   }
 
-  async StatusUpdateLayout(id, userId): Promise<StringResponseDto>{
-    try {
+  async toggleLayoutStatus(id: string, userId): Promise<StringResponseDto> {
+    const layout = await this.repo.findOneById(id);
+    if (!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
 
-      const sportsLayout = await this.homeLayoutRepository.findOneById(id);
-      if(!sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Home Layout'));
+    const updated = await this.repo.statusUpdate(id, !layout.isActive);
+    if (!updated) throw new InternalServerErrorException(MSG.ERROR.UPDATE_ERROR('Home Layout'));
 
-      const result = await this.homeLayoutRepository.statusUpdate(id, !sportsLayout.isActive);
-      if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
+    await this.activity.logActivity(
+      userId,
+      layout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.action,
+      layout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.description
+    );
 
-      await this.activityLogService.logActivity(
-        userId,
-        sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.action,
-        sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.description,
-      );
-
-      return { message: MSG.COMMON.STATUS_UPDATE('Home Layout Status')};
-
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+    return { message: MSG.COMMON.STATUS_UPDATE('Home Layout') };
   }
 
   async deleteLayout(id: string, userId): Promise<StringResponseDto> {
-    try {
-      const result = await this.homeLayoutRepository.delete(id);
-      if (!result) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Home Layout'));
-      await this.activityLogService.logActivity(
-        userId,
-        ACTIVITY.SPORT_LAYOUT.DELETE.action,
-       ACTIVITY.SPORT_LAYOUT.DELETE.description,
-      );
-      return { message: MSG.COMMON.DELETE('Home Layout') };
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+    const deleted = await this.repo.delete(id);
+    if (!deleted) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Home Layout'));
+
+    await this.activity.logActivity(userId, ACTIVITY.SPORT_LAYOUT.DELETE.action, ACTIVITY.SPORT_LAYOUT.DELETE.description);
+    return { message: MSG.COMMON.DELETE('Home Layout') };
   }
 
-  
-  async getAll(): Promise<ArrayResponseDto<HomeLayoutResponseDto>> {
-    try {
-      const catagory = await this.homeLayoutRepository.getAll();
-      if (!catagory) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
-      return new ArrayResponseDto(
-        MSG.COMMON.FETCH_ONE('Home Layout'),
-        plainToInstance(HomeLayoutResponseDto, catagory),
-      );
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+  async getAll() {
+    const list = await this.repo.getAll();
+    return new ArrayResponseDto(MSG.COMMON.FETCH_ALL('Home Layout'), plainToInstance(HomeLayoutResponseDto, list));
   }
 
-  async findOne(id: string): Promise<ObjectResponseDto<HomeLayoutResponseDto>> {
-    try {
-      const catagory = await this.homeLayoutRepository.findOneById(id);
-      if (!catagory) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
-      return new ObjectResponseDto(
-        MSG.COMMON.FETCH_ONE('Home Layout'),
-        plainToInstance(HomeLayoutResponseDto, catagory),
-      );
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+  async findOne(id: string) {
+    const obj = await this.repo.findOneById(id);
+    if (!obj) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
+    return new ObjectResponseDto(MSG.COMMON.FETCH_ONE('Home Layout'), plainToInstance(HomeLayoutResponseDto, obj));
   }
 
-  async createSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
-    try {
-      const { type, rank, layoutId, _id } = formData;
-    
+  // ---------------- SECTION HANDLERS ----------------
 
-      const homeLayout: any = await this.homeLayoutRepository.findOne(layoutId);
-      if(!homeLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
-      
-      let sectionList = homeLayout?.sectionList ?? [];
+  async createSection(dto: SaveHomeLayoutSectionDto, fileNames: string[], files: Express.Multer.File[], userId) {
+    return this.saveSection(dto, fileNames, files, userId, false);
+  }
 
-      if(sectionList.some((el)=> el._id.toString()==_id))
-        throw new ConflictException(MSG.ERROR.CONFLICT('Home Layout Type'));
+  async updateSection(dto: SaveHomeLayoutSectionDto, fileNames: string[], files: Express.Multer.File[], userId) {
+    return this.saveSection(dto, fileNames, files, userId, true);
+  }
 
-      if(rank > sectionList.length+1)
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+  private async saveSection(dto: SaveHomeLayoutSectionDto, fileNames: string[], files: Express.Multer.File[], userId: string, isEdit: boolean): Promise<StringResponseDto> {
+    const { layoutId, _id, rank, type } = dto;
 
-      if(files.length){
-        formData = await this.imageUpdate(`uploads/layouts/home/${layoutId}`, files, fileNames, formData);
+    const layout = await this.repo.findOneById(layoutId);
+    if (!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
+
+    let list = layout.sectionList ?? [];
+
+    // EDIT
+    let index = -1;
+    if (isEdit) {
+      index = list.findIndex((el: any) => (el as any)._id?.toString() === _id);
+      if (index === -1) throw new ConflictException(MSG.ERROR.NOT_FOUND('Section'));
+    } else {
+      // ADD
+      if (list.some((el) => el.type === type)) throw new ConflictException(MSG.ERROR.CONFLICT('Section Type'));
+    }
+
+    // Rank validation
+    if (rank > list.length + (isEdit ? 0 : 1)) {
+      throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+    }
+
+    // Upload files
+    if (files.length) {
+      dto = await this.updateSectionImages(dto, files, fileNames, layoutId);
+    }
+
+    // Rank adjustment
+    if (isEdit) {
+      const oldRank = list[index].rank;
+      if (oldRank !== rank) {
+        list.forEach((el) => {
+          if (oldRank < el.rank && rank >= el.rank) el.rank--;
+          else if (oldRank > el.rank && rank <= el.rank) el.rank++;
+        });
       }
-
-      sectionList.forEach((el)=>{
+      // list[index] = { ...list[index], ...dto };
+      list[index] = Object.fromEntries(
+        Object.entries({ ...list[index], ...dto }).filter(([_, v]) => v !== undefined)
+      ) as any;
+    } else {
+      list.forEach((el) => {
         if (rank <= el.rank) el.rank++;
-      })
-      sectionList.push(formData);
-
-      const result = await this.homeLayoutRepository.updateSectionList(homeLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
-
-      await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.action,
- ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.description,
-);
-      
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
+      });
+      list.push(dto as any);
     }
+
+    const updated = await this.repo.updateSectionList(layout._id, list);
+    if (!updated) throw new InternalServerErrorException(MSG.ERROR.UPDATE_ERROR('Section'));
+
+    await this.activity.logActivity(
+      userId,
+      isEdit ? ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.action : ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.action,
+      isEdit ? ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.description : ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.description
+    );
+
+    return { message: MSG.COMMON.UPDATE('Section') };
   }
 
-  async updateSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
-    try {
-      const { type, rank, layoutId, _id } = formData;
+  async toggleSectionStatus(id: string, sectionId: string, userId): Promise<StringResponseDto> {
+    const layout = await this.repo.findOneById(id);
+    if (!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
 
-      const homeLayout: any = await this.homeLayoutRepository.findOne(layoutId);
-      if(!homeLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
-      
-      let sectionList = homeLayout?.sectionList ?? [];
+    let list = layout.sectionList ?? [];
+    const index = list.findIndex((el: any) => (el as any)._id?.toString() === sectionId);
+    if (index === -1) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Section'));
 
-      const typeIndex = sectionList.findIndex((el)=> el.type==type)
-      if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Home Layout Type'));
+    list[index].isActive = !list[index].isActive;
 
-      if(rank > sectionList.length+1)
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+    await this.repo.updateSectionList(layout._id, list);
+    await this.activity.logActivity(
+      userId,
+      list[index].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.action : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.action,
+      list[index].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description
+    );
 
-      if(files.length){
-        formData = await this.imageUpdate(`uploads/layouts/home`, files, fileNames, formData);
-      }
-      const prevRank = sectionList[typeIndex].rank
-            if(prevRank < rank) {
-        // dec rank
-        sectionList.forEach((el: any) => {
-          if(prevRank < el.rank && rank >= el.rank) el.rank--;
-        });
-      }
-      else if(prevRank > rank) {
-        // inc rank
-        sectionList.forEach((el: any) => {
-          if(prevRank > el.rank && rank <= el.rank) el.rank++;
-        });
-      }
-      Object.assign(sectionList[typeIndex], formData);
-
-      const result = await this.homeLayoutRepository.updateSectionList(homeLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
-
-      await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.action,
- ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.description,
-);
-      
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
-  }
-
-  async StatusupdateSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
-    try {
-
-      const sportsLayout: any = await this.homeLayoutRepository.findOneById(id);
-      if(!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
-      
-      let sectionList = sportsLayout?.sectionList ?? [];
-
-      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
-      if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Home Layout Type'));
-
-      sectionList[typeIndex].isActive = !sectionList[typeIndex].isActive;
-
-      const result = await this.homeLayoutRepository.updateSectionList(sportsLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
-
-        await this.activityLogService.logActivity(
-        userId,
-        sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.action : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.action,
-       sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
-      );
-      
-      return { message: MSG.COMMON.CREATE(`home Layout}`) };
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+    return { message: MSG.COMMON.STATUS_UPDATE('Section') };
   }
 
   async deleteSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
-    try {
+    const layout = await this.repo.findOneById(id);
+    if (!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
 
-      const sportsLayout: any = await this.homeLayoutRepository.findOneById(id);
-      if(!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home Layout'));
-      
-      let sectionList = sportsLayout?.sectionList ?? [];
+    let list = layout.sectionList ?? [];
+    const index = list.findIndex((el: any) => (el as any)._id?.toString() === sectionId);
+    if (index === -1) throw new ConflictException(MSG.ERROR.NOT_FOUND('Section'));
 
-      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
-      if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Home Layout Type'));
+    const removedRank = list[index].rank;
+    list.splice(index, 1);
 
-      const deletedRank = sectionList[typeIndex].rank;
-      sectionList.splice(typeIndex, 1);
+    list.forEach((el) => {
+      if (el.rank > removedRank) el.rank--;
+    });
 
-      sectionList.forEach(el => {
-        if (el.rank > deletedRank) {
-          el.rank--;
-        }
-      });
+    await this.repo.updateSectionList(layout._id, list);
+    await this.activity.logActivity(userId, ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.action, ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description);
 
-      const result = await this.homeLayoutRepository.updateSectionList(sportsLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Home Layout'));
-
-      await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.action,
- ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description,
-);
-      
-      return { message: MSG.COMMON.CREATE(`home Layout`) };
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
-    }
+    return { message: MSG.COMMON.DELETE('Section') };
   }
 
-    async getPaginated(
-    listRequestDto: ListRequestDto
-  ): Promise<PaginatedResponseDto<HomeLayoutResponseDto>> {
-    try {
-      const result = await this.homeLayoutRepository.getPaginated(listRequestDto);
-      if (!result) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Home'));
-      const dataList = plainToInstance(HomeLayoutResponseDto, result.list);
-      const metaData = getPaginationMetadata(
-        result.count,
-        listRequestDto.skip,
-        listRequestDto.limit,
-      );
-      return new PaginatedResponseDto(MSG.COMMON.FETCH_ALL('Home'), dataList, metaData);
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new InternalServerErrorException(error.message || 'Internal server error');
+  // ---------------- IMAGE HANDLING ----------------
+  private async updateSectionImages(dto: SaveHomeLayoutSectionDto, files, fileNames, layoutId) {
+    const root = `uploads/layouts/home/${layoutId}`;
+    const list = await this.fileUploadService.saveFilesLocally(root, files, fileNames);
+
+    const patchImage = (target, nameKey, urlKey) => {
+      const img = list.find((i) => i.name === target[nameKey]);
+      if (img) target[urlKey] = img.url;
+    };
+
+    dto.heroImages?.forEach((e) => {
+      patchImage(e, 'desktopImageName', 'desktopImage');
+      patchImage(e, 'mobileImageName', 'mobileImage');
+    });
+
+    dto.aboutDetails?.images?.forEach((e) => patchImage(e, 'imageName', 'imageUrl'));
+    dto.photos?.forEach((e) => patchImage(e, 'imageName', 'imageUrl'));
+    dto.videos?.forEach((e) => patchImage(e, 'videoName', 'videoUrl'));
+
+    if (dto.ctaDetails?.backgroundImageName) {
+      const bg = list.find((i) => i.name === dto?.ctaDetails?.backgroundImageName);
+      if (bg) dto.ctaDetails.backgroundImage = bg.url;
     }
-  }
 
-
-
-  async imageUpdate(rootPath, files, fileNames, formData){
-    const { type, heroImages, rucMovementDetails,aboutDetails, photos, videos, ctaBand } = formData;
-    let imageList: any = []
-    if(type==HomeSectionType.VIDEO_GALLERY){
-      imageList = await this.fileUploadService.saveVideosLocally(rootPath, files, fileNames);
-    } else {
-      imageList = await this.fileUploadService.saveFilesLocally(rootPath, files, fileNames);
-    }
-        if(type==HomeSectionType.HERO){
-          heroImages.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.desktopImageName);
-            if(desktopImage) el.desktopImage = desktopImage.url;
-            const mobileImage = imageList.find((iml)=> iml.name==el.mobileImageName);
-            if(mobileImage) el.mobileImage = mobileImage.url;
-          })
-        }else if(type==HomeSectionType.PHOTO_GALLERY){
-          photos.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
-            if(desktopImage) el.imageUrl = desktopImage.url;
-          })
-        }else if(type==HomeSectionType.VIDEO_GALLERY){
-          videos.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.videoName);
-            if(desktopImage) {el.videoUrl = desktopImage.url; el.thumbnailUrl = desktopImage.path;}
-          })
-        }
-        else if(type==HomeSectionType.RucMOVEMENT){
-            const desktopImage = imageList.find((iml)=> iml.name==rucMovementDetails.backgroundImageName);
-            if(desktopImage) {rucMovementDetails.backgroundImage = desktopImage.url;}
-        }else if(type==HomeSectionType.ABOUT){
-          aboutDetails.images.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
-            if(desktopImage) el.imageUrl = desktopImage.url;
-          })
-        }
-
-        return formData
+    return dto;
   }
 }

@@ -14,6 +14,48 @@ export enum SectionType {
   CTA_BAND = 'cta_band',
 }
 
+//hero slider section
+@Schema({ _id: true })
+export class HeroSlide {
+  @Prop({ required: true })
+  desktopImage: string;
+
+  @Prop({ required: true })
+  mobileImage: string;
+
+  @Prop()
+  heading?: string;
+
+  @Prop()
+  subheading?: string;
+
+  @Prop()
+  primaryButtonText: string;
+
+  @Prop()
+  primaryButtonLink: string;
+
+  @Prop()
+  secondaryButtonText: string;
+
+  @Prop()
+  secondaryButtonLink: string;
+
+  @Prop()
+  tertiaryButtonText: string;
+
+  @Prop()
+  tertiaryButtonLink: string;
+
+  @Prop()
+  rank: number;
+
+  @Prop({ default: true })
+  isActive: boolean;
+}
+export const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
+
+//counter section
 @Schema({ _id: false })
 export class CounterSection {
   @Prop({ required: true })
@@ -28,199 +70,158 @@ export class CounterSection {
   @Prop()
   endDate?: Date;
 
-  @Prop({ type: String })
+  @Prop()
   primaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   primaryButtonLink: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonLink: string;
-
 }
-
 export const CounterSectionSchema = SchemaFactory.createForClass(CounterSection);
 
-@Schema({ _id: true })
-export class PhotoItem {
-  @Prop({ type: String, required: true })
-  title: string;
-
-  @Prop({ type: String, required: true })
-  imageUrl: string;
-
-  @Prop({ type: String })
-  caption?: string;
-
-  @Prop({ type: Number, required: true })
-  rank: number; // display order (1 = top, 2 = next, etc.)
-}
-const PhotoItemSchema = SchemaFactory.createForClass(PhotoItem);
-
-@Schema({ _id: true })
-export class VideoItem {
-  @Prop({ type: String, required: true })
-  title: string;
-
-  @Prop({ type: String, required: true })
-  videoUrl: string;
-
-  @Prop({ type: String })
-  thumbnailUrl?: string;
-
-  @Prop({ type: Number, default: 0 })
-  duration?: number; // in seconds
-
-  @Prop({ type: Number, required: true })
-  rank: number; // display order (1 = top, 2 = next, etc.)
-}
-const VideoItemSchema = SchemaFactory.createForClass(VideoItem);
-
-
-@Schema({ _id: false })
-export class HandBook {
-  @Prop({ required: true })
-  heading: string; // e.g., "Plan Your Visit"
-
-  @Prop()
-  subHeading?: string; // e.g., "Everything you need for an unforgettable tournament experience"
-
-  @Prop()
-  description?: string; // e.g., "Your comprehensive guide covering schedules..."
-
-  @Prop()
-  imageUrl?: string; // e.g., image path for left image
-
-  @Prop()
-  handBookUrl?: string; // e.g., pdf path
-
-  @Prop({ type: [String], default: [] })
-  points: string[]; // bullet points list
-
-  @Prop()
-  buttonText?: string; // e.g., "Download Now"
-
-  @Prop()
-  buttonLink?: string; // e.g., download file link
-}
-const HandBookSchema = SchemaFactory.createForClass(HandBook);
-
+//tournament details section
 @Schema({ _id: false })
 export class TournamentDetails {
-
-  @Prop({ type: String })
+  @Prop()
   primaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   primaryButtonLink: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonLink: string;
 
   @Prop()
   imageUrl?: string;
-
 }
-const TournamentDetailsSchema = SchemaFactory.createForClass(TournamentDetails);
+export const TournamentDetailsSchema = SchemaFactory.createForClass(TournamentDetails);
 
+//About section
 @Schema({ _id: false })
 export class AboutSection {
-  @Prop({ type: String })
+  @Prop()
   title?: string;
 
-  @Prop({ type: String })
+  @Prop()
   description?: string;
 
-  @Prop({ type: String })
+  @Prop()
   primaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   primaryButtonLink: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonLink: string;
-
 }
-const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
+export const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
 
+//handbook section
+@Schema({ _id: false })
+export class HandBook {
+  @Prop({ required: true })
+  heading: string;
+
+  @Prop()
+  subHeading?: string;
+
+  @Prop()
+  description?: string;
+
+  @Prop()
+  imageUrl?: string;
+
+  @Prop()
+  handBookUrl?: string;
+
+  @Prop({ type: [String], default: [] })
+  points: string[];
+
+  @Prop()
+  buttonText?: string;
+
+  @Prop()
+  buttonLink?: string;
+}
+export const HandBookSchema = SchemaFactory.createForClass(HandBook);
+
+//photo gallery section
 @Schema({ _id: true })
-export class HeroSlide {
+export class PhotoItem {
+  @Prop({ required: true })
+  title: string;
 
-  @Prop({ type: String, required: true })
-  desktopImage: string;
+  @Prop({ required: true })
+  imageUrl: string;
 
-  @Prop({ type: String, required: true })
-  mobileImage: string;
+  @Prop()
+  caption?: string;
 
-  @Prop({ type: String })
-  heading?: string;
+  @Prop({ required: true })
+  rank: number;
+}
+export const PhotoItemSchema = SchemaFactory.createForClass(PhotoItem);
 
-  @Prop({ type: String })
+//video gallery section
+@Schema({ _id: true })
+export class VideoItem {
+  @Prop({ required: true })
+  title: string;
+
+  @Prop({ required: true })
+  videoUrl: string;
+
+  @Prop()
+  thumbnailUrl?: string;
+
+  @Prop({ default: 0 })
+  duration?: number;
+
+  @Prop({ required: true })
+  rank: number;
+}
+export const VideoItemSchema = SchemaFactory.createForClass(VideoItem);
+
+//cta band section
+@Schema({ timestamps: true, _id: false })
+export class CtaBand {
+  @Prop({ required: true })
+  heading: string;
+
+  @Prop()
   subheading?: string;
 
-  @Prop({ type: String })
+  @Prop()
+  backgroundImage?: string;
+
+  @Prop()
   primaryButtonText: string;
 
-  @Prop({ type: String })
+  @Prop()
   primaryButtonLink: string;
 
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonText: string;
 
-  @Prop({ type: String })
-  secondaryButtonLink: string;
-
-  @Prop({ type: String })
-  tertiaryButtonText: string;
-
-  @Prop({ type: String })
-  tertiaryButtonLink: string;
-
-  @Prop({ type: Number })
-  rank: number;
-
-  @Prop({ type: Boolean, default: true })
-  isActive: boolean;
-
-}
-const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
-
-@Schema({ timestamps: true })
-class CtaBand {
-  @Prop({ type: String, required: true })
-  heading: string; // e.g. "Join the Championship Today!"
-
-  @Prop({ type: String })
-  subheading?: string; // e.g. "Be part of the ultimate competition"
-
-  @Prop({ type: String })
-  backgroundImage?: string; // banner image URL
-
-  @Prop({ type: String })
-  primaryButtonText: string;
-
-  @Prop({ type: String })
-  primaryButtonLink: string;
-
-  @Prop({ type: String })
-  secondaryButtonText: string;
-
-  @Prop({ type: String })
+  @Prop()
   secondaryButtonLink: string;
 }
-const CtaBandSchema = SchemaFactory.createForClass(CtaBand);
+export const CtaBandSchema = SchemaFactory.createForClass(CtaBand);
 
-@Schema()
-class LayoutsectionList {
+//Main Section List
+@Schema({ _id: true })
+export class LayoutsectionList {
   @Prop({
     type: String,
     enum: SectionType,
@@ -228,58 +229,64 @@ class LayoutsectionList {
   })
   type: SectionType;
 
-  @Prop({ type: String })
+  @Prop({ required: true })
   name: string;
 
-  @Prop({ type: () => [HeroSlideSchema] })
+  @Prop()
+  heading: string;
+
+  @Prop()
+  subHeading: string;
+
+  @Prop({ type: [HeroSlideSchema], default: [] })
   heroImages: HeroSlide[];
 
-  @Prop({ type: () => AboutSectionSchema })
-  aboutDetails: AboutSection;
-
-  @Prop({ type: () => HandBookSchema })
-  handBookDetails: HandBook;
-
-  @Prop({ type: () => TournamentDetailsSchema })
-  tournamentDetails: TournamentDetails;
-
-  @Prop({ type: () => CounterSectionSchema })
+  @Prop({ type: CounterSectionSchema })
   counterDetails: CounterSection;
 
-  @Prop({ type: () => CtaBandSchema })
-  ctaBand: CtaBand;
+  @Prop({ type: TournamentDetailsSchema })
+  tournamentDetails: TournamentDetails;
 
-  @Prop({ type: () => [VideoItemSchema], default: [] })
-  videos: VideoItem[];
+  @Prop({ type: AboutSectionSchema })
+  aboutDetails: AboutSection;
 
-  @Prop({ type: () => [PhotoItemSchema], default: [] })
+  @Prop({ type: [HandBookSchema], default: [] })
+  handBookDetails: HandBook[];
+
+  @Prop({ type: [PhotoItemSchema], default: [] })
   photos: PhotoItem[];
 
-  @Prop({ type: Number, required: true })
+  @Prop({ type: [VideoItemSchema], default: [] })
+  videos: VideoItem[];
+
+  @Prop({ type: CtaBandSchema })
+  ctaBand: CtaBand;
+
+  @Prop({ required: true })
   rank: number;
 
-  @Prop({ type: Boolean, default: false })
+  @Prop({ default: false })
   isActive: boolean;
 }
-const LayoutsectionListSchema = SchemaFactory.createForClass(LayoutsectionList);
+export const LayoutsectionListSchema = SchemaFactory.createForClass(LayoutsectionList);
 
+//Main Root Document
 @Schema({
   collection: 'sport-layouts',
   timestamps: true,
   versionKey: false,
 })
 export class SportsLayout extends Document {
-
-  @Prop({ type: String })
+  @Prop()
   name?: string;
 
-  @Prop({ type: String })
+  @Prop()
   slugName?: string;
 
-  @Prop({ type: String })
+  @Prop()
   description?: string;
 
-  @Prop({ type: () => [LayoutsectionListSchema], default: [] })
+  @Prop({ type: [LayoutsectionListSchema], default: [] })
   sectionList: LayoutsectionList[];
 
   @Prop({ type: Types.ObjectId, ref: 'admin-users', set: (id: string) => new Types.ObjectId(id) })
@@ -291,11 +298,10 @@ export class SportsLayout extends Document {
   @Prop({ type: Types.ObjectId, ref: 'admin-users', set: (id: string) => new Types.ObjectId(id) })
   updatedBy: Types.ObjectId;
 
-  @Prop({ type: Boolean, default: false })
+  @Prop({ default: false })
   isActive: boolean;
 
-  @Prop({ type: Boolean, default: false })
+  @Prop({ default: false })
   isDeleted: boolean;
 }
-
 export const SportsLayoutSchema = SchemaFactory.createForClass(SportsLayout);

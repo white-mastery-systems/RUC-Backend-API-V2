@@ -1,307 +1,160 @@
-import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsDate, IsMongoId, min, Min, ValidateNested } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsMongoId, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { HomeSectionType } from 'src/common/schemas/home-layout.schema';
 import { ApiProperty } from '@nestjs/swagger';
 
-//SECTIONS
 // ======================= Hero Slide DTO =======================
 export class HeroSlideImageDto {
-  @IsOptional()
-  @IsString()
-  desktopImage: string;
+  @IsString() desktopImage: string;
+  @IsString() mobileImage: string;
 
-  @IsOptional()
-  @IsString()
-  mobileImage: string;
+  @IsOptional() @IsString() desktopImageName?: string;
+  @IsOptional() @IsString() mobileImageName?: string;
 
-  @IsOptional()
-  @IsString()
-  desktopImageName: string;
+  @IsOptional() @IsString() heading?: string;
+  @IsOptional() @IsString() subheading?: string;
 
-  @IsOptional()
-  @IsString()
-  mobileImageName: string;
+  @IsOptional() @IsString() primaryButtonText?: string;
+  @IsOptional() @IsString() primaryButtonLink?: string;
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
+  @IsOptional() @IsString() tertiaryButtonText?: string;
+  @IsOptional() @IsString() tertiaryButtonLink?: string;
 
-  @IsString()
-  heading?: string;
-
-  @IsString()
-  subheading?: string;
-
-  @IsString()
-  primaryButtonText?: string;
-
-  @IsString()
-  primaryButtonLink?: string;
-
-  @IsString()
-  secondaryButtonText?: string;
-
-  @IsString()
-  secondaryButtonLink?: string;
-
-  @IsString()
-  tertiaryButtonText?: string;
-
-  @IsString()
-  tertiaryButtonLink?: string;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
+  @IsNumber() @Min(1) rank: number;
+  @IsOptional() @IsBoolean() isActive?: boolean;
 }
-
-export class HeroSlideRequestDto {
-
-  @IsMongoId()
-  _id: string;
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(HomeSectionType)
-  type: HomeSectionType;
-
-  @Type(() => HeroSlideImageDto)
-  heroImages?: HeroSlideImageDto[];
-
-}
-
 
 // ======================= About Section DTO =======================
-
 export class AboutPhotoItemDto {
-
-  @IsString()
-  imageUrl: string;
-
-  imageName
+  @IsString() imageUrl: string;
+  @IsOptional() imageName?: string;
 }
-export class AboutDto {
-  @IsOptional()
-  @IsString()
-  title?: string;
 
-  @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsOptional()
-  @IsString()
-  primaryButtonText?: string;
-
-  @IsOptional()
-  @IsString()
-  primaryButtonLink?: string;
-
-  @IsOptional()
-  @IsString()
-  secondaryButtonText?: string;
-
-  @IsOptional()
-  @IsString()
-  secondaryButtonLink?: string;
+export class AboutPayloadDto {
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsString() primaryButtonText?: string;
+  @IsOptional() @IsString() primaryButtonLink?: string;
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
   
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
   @Type(() => AboutPhotoItemDto)
   images?: AboutPhotoItemDto[];
 }
 
-export class AboutSectionDto {
-
-  @IsMongoId()
-  _id: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(HomeSectionType)
-  type: HomeSectionType;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
-  @Type(() => AboutDto)
-  aboutDetails: AboutDto
-
-}
-
-
-
 // ======================= Photo Item DTO =======================
 export class PhotoItemDto {
-  @IsString()
-  title: string;
-
-  @IsString()
-  imageUrl: string;
-
-  imageName: string
-
-  @IsOptional()
-  @IsString()
-  caption?: string;
-
-  @IsNumber()
-  rank: number;
+  @IsString() title: string;
+  @IsOptional() @IsString() subTitle?: string;
+  @IsString() imageUrl: string;
+  @IsOptional() imageName?: string;
+  @IsNumber() @Min(1) rank: number;
 }
-
-export class PhotoSectionDto {
-
-  @IsMongoId()
-  _id: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(HomeSectionType)
-  type: HomeSectionType;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
-  @Type(() => PhotoItemDto)
-  photos?: PhotoItemDto[];
-
-}
-
 
 // ======================= Video Item DTO =======================
 export class VideoItemDto {
-  @IsString()
-  title: string;
-
-  @IsString()
-  subTitle: string;
-
-  @IsString()
-  videoUrl: string;
-  videoName: string
-
-  @IsOptional()
-  @IsString()
-  thumbnailUrl?: string;
-
-  @IsOptional()
-  @IsNumber()
-  duration?: number;
-
-  @IsNumber()
-  rank: number;
+  @IsString() title: string;
+  @IsOptional() @IsString() subTitle?: string;
+  @IsString() videoUrl: string;
+  @IsOptional() videoName?: string;
+  @IsOptional() @IsString() thumbnailUrl?: string;
+  @IsNumber() @Min(1) rank: number;
 }
 
-export class VideoSectionDto {
-
-  @IsMongoId()
-  _id: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(HomeSectionType)
-  type: HomeSectionType;
-
-
-  @Type(() => PhotoItemDto)
-  photos?: PhotoItemDto[];
-
+// ======================= CTA (Call to Action) DTO =======================
+export class CtaCardDto {
+  @IsString() title: string;
+  @IsString() description: string;
+  @IsString() buttonLabel: string;
+  @IsString() buttonLink: string;
 }
 
-// ======================= RUC MOVEMENT DTO =======================
-export class RucMovementCardDto {
-  @IsString()
-  title: string; // e.g., "Register"
-
-  @IsString()
-  description: string; // e.g., "Show your game — register today..."
-
-  @IsString()
-  buttonLabel: string; // e.g., "Join Now"
-
-  @IsString()
-  buttonLink: string; // e.g., "/register"
+export class CtaMainButtonDto {
+  @IsString() label: string;
+  @IsString() link: string;
 }
 
-export class RucMovementDto {
-  @IsString()
-  heading: string; // e.g., "JOIN RUC MOVEMENT"
-
-  @IsOptional()
-  @IsString()
-  subheading?: string; // e.g., "Experience the power of sport..."
-
-  @IsOptional()
-  @IsString()
-  backgroundImage?: string; // background banner image
-
-  @IsOptional()
-  @IsString()
-  backgroundImageName?: string; // image file name if uploaded
-
-  @IsOptional()
-  @IsString()
-  mainButtonLabel?: string; // e.g., "Follow & Watch"
-
-  @IsOptional()
-  @IsString()
-  mainButtonLink?: string; // e.g., "/follow"
+export class CtaPayloadDto {
+  @ValidateNested()
+  @Type(() => CtaMainButtonDto)
+  mainButton: CtaMainButtonDto;
 
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => RucMovementCardDto)
-  cards: RucMovementCardDto[];
+  @Type(() => CtaCardDto)
+  cards: CtaCardDto[];
+
+  @IsOptional() @IsString() backgroundImage?: string;
+  @IsOptional() @IsString() backgroundImageName?: string;
 }
 
-export class RucMovementSectionDto {
-  @IsMongoId()
-  _id: string;
+// ======================= Base Section DTO =======================
+export class BaseSectionDto {
   @IsMongoId()
   layoutId: string;
+
+  @IsOptional()
+  @IsMongoId()
+  _id?: string;   // ⬅ only required for Edit, ignored on Add
+
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsString()
+  heading: string;
+
+  @IsOptional()
+  @IsString()
+  subheading?: string;
 
   @IsEnum(HomeSectionType)
   type: HomeSectionType;
 
-  @IsOptional()
   @IsNumber()
-  rank?: number;
+  @Min(1)
+  rank: number;
 
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+// ======================= Unified Save Section DTO =======================
+export class SaveHomeLayoutSectionDto extends BaseSectionDto {
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => HeroSlideImageDto)
+  heroImages?: HeroSlideImageDto[];
+
+  @IsOptional()
   @ValidateNested()
-  @Type(() => RucMovementDto)
-  rucMovementDetails: RucMovementDto;
-}
-
-// ======================= NEWS & EVENTS DTO =======================
-export class NewsEventsDto {
-  @IsString()
-  sectionTitle: string; // e.g., "NEWS & EVENTS"
+  @Type(() => AboutPayloadDto)
+  aboutDetails?: AboutPayloadDto;
 
   @IsOptional()
-  @IsString()
-  sectionSubtitle?: string; // e.g., "Stay updated with the latest news..."
-
-  @IsOptional()
-  @IsNumber()
-  rank?: number;
-}
-
-export class NewsEventsSectionDto {
-  @IsMongoId()
-  _id: string;
-  @IsMongoId()
-  layoutId: string;
-
-  @IsEnum(HomeSectionType)
-  type: HomeSectionType;
-
-  @IsOptional()
-  @IsNumber()
-  rank?: number;
-
   @ValidateNested()
-  @Type(() => NewsEventsDto)
-  newsEventsDetails: NewsEventsDto;
+  @Type(() => CtaPayloadDto)
+  ctaDetails?: CtaPayloadDto;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PhotoItemDto)
+  photos?: PhotoItemDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => VideoItemDto)
+  videos?: VideoItemDto[];
 }
 
+// ======================= Params DTO =======================
 export class UpdateHomeSectionParamsDto {
   @ApiProperty()
   @IsMongoId()

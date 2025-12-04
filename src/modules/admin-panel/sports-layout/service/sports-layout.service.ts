@@ -4,6 +4,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import {
@@ -39,6 +40,10 @@ export class SportsLayoutService {
     try {
       const { sportId, slugName } = createDto;
 
+      if (!slugName) {
+        throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
+      }
+
       const sport = await this.sportsLayoutRepository.findSport(sportId);
       if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
 
@@ -65,6 +70,10 @@ export class SportsLayoutService {
   async updateLayout(createDto: UpdateLayoutSportRequestDto, userId): Promise<StringResponseDto>{
     try {
       const { sportId, slugName, _id } = createDto;
+
+      if (!slugName) {
+        throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
+      }
 
       const sport = await this.sportsLayoutRepository.findSport(sportId);
       if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
@@ -183,7 +192,7 @@ export class SportsLayoutService {
         if (rank <= el.rank) el.rank++;
       })
       sectionList.push(formData);
-
+      console.log(sportId, sportsLayout._id, sectionList)
       const result = await this.sportsLayoutRepository.updateSectionList(sportId, sportsLayout._id, sectionList);
       if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
@@ -358,10 +367,19 @@ export class SportsLayoutService {
           if(Image) tournamentDetails.imageUrl = Image.url;
         }
         else if(type==SectionType.HANDBOOK){
-          const Image = imageList.find((iml)=> iml.name==handBookDetails.imageName);
-          if(Image) handBookDetails.imageUrl = Image.url;
-          const book = imageList.find((iml)=> iml.name==handBookDetails.handBookName);
-          if(book) handBookDetails.handBookUrl = book.url;
+          const handbookList = Array.isArray(handBookDetails)
+            ? handBookDetails
+            : handBookDetails
+            ? [handBookDetails]
+            : [];
+
+          handbookList.forEach((handbook) => {
+            const image = imageList.find((iml)=> iml.name==handbook.imageName);
+            if(image) handbook.imageUrl = image.url;
+            const book = imageList.find((iml)=> iml.name==handbook.handBookName);
+            if(book) handbook.handBookUrl = book.url;
+          });
+          formData.handBookDetails = handbookList;
         }else if(type==SectionType.PHOTO_GALLERY){
           photos.forEach((el)=>{
             const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
