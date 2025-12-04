@@ -178,8 +178,8 @@ export class SportsLayoutService {
       
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      if(sectionList.some((el)=> el.type==type))
-        throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout Type'));
+      // if(sectionList.some((el)=> el.type==type))
+      //   throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout Type'));
 
       if(rank > sectionList.length+1)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));

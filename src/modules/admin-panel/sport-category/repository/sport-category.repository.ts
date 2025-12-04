@@ -193,7 +193,7 @@ export class SportsCategoryRepository {
           _id: new Types.ObjectId(_id)
         },
         { $set: { isActive: isActive } },
-        { new: true },
+        { new: true, lean: true },
       );
     } catch (error) {
       throw new InternalServerErrorException(error.message);

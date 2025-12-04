@@ -1741,7 +1741,7 @@ export class TournamentService {
 
       const participantIds = [...new Set(
         tournamentList.flatMap((tournament) =>
-          tournament.participantCategories.flatMap((paca) =>
+          tournament?.participantCategories?.flatMap((paca) =>
             paca.participant.filter((el) => el.selected)
               .flatMap((el) => el.ids.map((i) => i.toString())),
           ),

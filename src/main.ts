@@ -119,8 +119,13 @@ async function bootstrap() {
     optionsSuccessStatus: 204
   });
 
-  await app.register(multipart);
-
+  // await app.register(multipart);
+  await app.register(multipart, {
+    limits: {
+      fileSize: 100 * 1024 * 1024,  // 100 MB
+      files: 10,
+    },
+  });
 
 
 

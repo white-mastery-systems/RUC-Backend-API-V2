@@ -3,19 +3,20 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
 import { ListRequestDto } from 'src/common/dtos';
-import { EventsLayout, Sports } from 'src/common/schemas';
+import { Events } from 'src/common/schemas/event.schema';
+import { EventsLayout } from 'src/common/schemas/events-layout.schema';
 
 @Injectable()
 export class EventLayoutRepository {
   constructor(
-    @InjectModel(Event.name)
-    private readonly eventModel: Model<Event>,
+    @InjectModel(Events.name)
+    private readonly eventModel: Model<Events>,
     @InjectModel(EventsLayout.name)
     private readonly eventsLayoutModel: Model<EventsLayout>,
   ) { }
 
 
-  async findSport(id): Promise<Event | null>{
+  async findEvent(id): Promise<Events | null>{
     try {
       return await this.eventModel.findOne({ _id: new Types.ObjectId(id), isActive: true, isDeleted: false }).lean().exec();
     } catch (error) {
@@ -26,8 +27,7 @@ export class EventLayoutRepository {
 async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<EventsLayout | null> {
   try {
     const query: any = {
-      eventId: new Types.ObjectId(eventId),
-      slugName,
+      slugName, isDeleted: false
     };
 
     if (id) {
@@ -40,7 +40,6 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
     throw new InternalServerErrorException(error.message);
   }
 }
-
   async createOrUpdate(createDto): Promise<EventsLayout | null> {
     try {
       const { _id, eventId } = createDto
@@ -52,9 +51,9 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
     }
   }
 
-  async findOne(id: string): Promise<EventsLayout | null> {
+  async findOne(eventId: string, id: string): Promise<EventsLayout | null> {
     try {
-      const layout = await this.eventsLayoutModel.findOne({ _id: new Types.ObjectId(id) }).lean().exec()
+      const layout = await this.eventsLayoutModel.findOne({ eventId: new Types.ObjectId(eventId), _id: new Types.ObjectId(id) }).lean().exec()
       return layout;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
@@ -94,10 +93,10 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
     }
   }
 
-  async updateSectionList(id,sectionList): Promise<EventsLayout | null> {
+  async updateSectionList(eventId,id,sectionList): Promise<EventsLayout | null> {
     try {
       const layout = await this.eventsLayoutModel.findOneAndUpdate(
-        { _id: new Types.ObjectId(id)},
+        { eventId: new Types.ObjectId(eventId), _id: new Types.ObjectId(id)},
       { $set: { sectionList } }, { new: true })
       return layout as EventsLayout | null;
     } catch (error) {
@@ -107,7 +106,7 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
 
   async getAll() {
     try {
-      return await this.eventModel
+      return await this.eventsLayoutModel
         .find({ isDeleted: false })
         .sort({ _id: -1 })
         .lean()
@@ -119,7 +118,7 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
 
   async getPaginated(
     listRequestDto: ListRequestDto
-  ): Promise<{ count: number; list: Event[] }> {
+  ): Promise<{ count: number; list: EventsLayout[] }> {
     try {
       const query: any = {
         isDeleted: false,
@@ -134,12 +133,12 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
       if (listRequestDto.search && listRequestDto.search.trim() !== '') {
         query['$or'] = [
           { name: { $regex: listRequestDto.search, $options: 'i' } },
-          { email: { $regex: listRequestDto.search, $options: 'i' } },
-          { mobile: { $regex: listRequestDto.search, $options: 'i' } },
+          { slugName: { $regex: listRequestDto.search, $options: 'i' } },
+          { description: { $regex: listRequestDto.search, $options: 'i' } },
         ];
       }
 
-      const totalCount = this.eventModel.countDocuments(query);
+      const totalCount = this.eventsLayoutModel.countDocuments(query);
 
       // sort
       let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
@@ -153,7 +152,7 @@ async findOneBySlug(eventId: string, slugName: string, id?: string): Promise<Eve
         }
       }
 
-      const List = this.eventModel.aggregate([
+      const List = this.eventsLayoutModel.aggregate([
         { $match: query },
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },

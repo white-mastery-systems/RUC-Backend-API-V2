@@ -1,334 +1,171 @@
-import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsDate, IsMongoId, min, Min, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, IsString, IsNumber, IsArray, IsMongoId, IsEnum, ValidateNested, Min, IsBoolean } from "class-validator";
+import { Transform, Type } from "class-transformer";
 import { EventSectionType } from 'src/common/schemas/events-layout.schema';
-import { ApiProperty } from '@nestjs/swagger';
-
 
 //SECTIONS
-
-// ======================= Hero Slide DTO =======================
 export class HeroSlideImageDto {
-  @IsOptional()
-  @IsString()
-  desktopImage: string;
+  @IsString() desktopImage: string;
+  @IsString() mobileImage: string;
+
+  @IsOptional() @IsString() desktopImageName?: string;
+  @IsOptional() @IsString() mobileImageName?: string;
+
+  @IsOptional() @IsString() heading?: string;
+  @IsOptional() @IsString() subheading?: string;
+
+  @IsOptional() @IsString() primaryButtonText?: string;
+  @IsOptional() @IsString() primaryButtonLink?: string;
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
+  @IsOptional() @IsString() tertiaryButtonText?: string;
+  @IsOptional() @IsString() tertiaryButtonLink?: string;
+  @IsNumber() @Min(1) rank: number;
+
+  @IsOptional() @IsBoolean() isActive?: boolean;
+}
+
+export class CounterPayloadDto {
+  @IsString() heading: string;
+  @IsOptional() @IsString() subHeading?: string;
 
   @IsOptional()
-  @IsString()
-  mobileImage: string;
+  @Type(() => Date)
+  startDate?: Date;
 
   @IsOptional()
-  @IsString()
-  desktopImageName: string;
+  @Type(() => Date)
+  endDate?: Date;
+
+  @IsString() primaryButtonText: string;
+  @IsString() primaryButtonLink: string;
+
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
+}
+
+export class EventDetailsPayloadDto {
+  @IsOptional() @IsString() primaryButtonText?: string;
+  @IsOptional() @IsString() primaryButtonLink?: string;
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
+  @IsOptional() @IsString() imageUrl?: string;
+}
+
+export class AboutPayloadDto {
+  @IsOptional() @IsString() title?: string;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsString() primaryButtonText?: string;
+  @IsOptional() @IsString() primaryButtonLink?: string;
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
+}
+
+export class SponsorsPayloadDto {
+  @IsOptional() @IsString() heading?: string;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsString() logoUrl?: string;
+}
+
+export class PhotoItemDto {
+  @IsString() title: string;
+  @IsString() imageUrl: string;
+  @IsOptional() @IsString() caption?: string;
+  @IsNumber() rank: number;
+}
+
+export class VideoItemDto {
+  @IsString() title: string;
+  @IsString() videoUrl: string;
+  @IsOptional() @IsString() thumbnailUrl?: string;
+  @IsOptional() @IsNumber() duration?: number;
+  @IsNumber() rank: number;
+}
+
+export class CtaBandPayloadDto {
+  @IsString() heading: string;
+  @IsOptional() @IsString() subheading?: string;
+  @IsOptional() @IsString() backgroundImage?: string;
+  @IsString() primaryButtonText: string;
+  @IsString() primaryButtonLink: string;
+  @IsOptional() @IsString() secondaryButtonText?: string;
+  @IsOptional() @IsString() secondaryButtonLink?: string;
+}
+
+export class BaseSectionDto {
+  @IsMongoId()
+  eventId: string;
+
+  @IsMongoId()
+  layoutId: string;
 
   @IsOptional()
-  @IsString()
-  mobileImageName: string;
+  @IsMongoId()
+  _id?: string;   // ⬅ only required for Edit, ignored on Add
 
+  @IsString()
+  name: string;
+
+  @IsOptional()
   @IsString()
   heading?: string;
 
+  @IsOptional()
   @IsString()
-  subheading?: string;
+  subHeading?: string;
 
-  @IsString()
-  primaryButtonText?: string;
-
-  @IsString()
-  primaryButtonLink?: string;
-
-  @IsString()
-  secondaryButtonText?: string;
-
-  @IsString()
-  secondaryButtonLink?: string;
-
-  @IsString()
-  tertiaryButtonText?: string;
-
-  @IsString()
-  tertiaryButtonLink?: string;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-}
-
-export class HeroSlideRequestDto {
-  @IsMongoId()
-  _id: string;
-  
-  @IsMongoId()
-  sportId: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
   @IsEnum(EventSectionType)
   type: EventSectionType;
 
+  @IsNumber()
+  @Min(1)
+  rank: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+export class SaveLayoutSectionDto extends BaseSectionDto {
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
   @Type(() => HeroSlideImageDto)
   heroImages?: HeroSlideImageDto[];
 
-}
-
-// ======================= Event Day DTO =======================
-export class EventDayDto {
-  @IsString()
-  date: string; // "26 September 2025"
-
-  @IsString()
-  time: string; // "9:30 PM"
-
-  @IsString()
-  name: string; // "RUC Music Festival"
-
-  @IsNumber()
-  day: number; // 1, 2, 3
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CounterPayloadDto)
+  counterDetails?: CounterPayloadDto;
 
   @IsOptional()
-  @IsString()
-  imageUrl: string; // performer image URL/path
+  @ValidateNested()
+  @Type(() => EventDetailsPayloadDto)
+  eventDetails?: EventDetailsPayloadDto;
 
   @IsOptional()
-  @IsString()
-  imageName: string; // performer image URL/path
+  @ValidateNested()
+  @Type(() => AboutPayloadDto)
+  aboutDetails?: AboutPayloadDto;
 
   @IsOptional()
-  @IsString()
-  description?: string;
-}
-
-// ======================= Event Details DTO =======================
-export class EventDetailsDto {
-  @IsString()
-  heading: string; // "MUSIC FESTIVAL"
+  @ValidateNested()
+  @Type(() => SponsorsPayloadDto)
+  sponsorsDetails?: SponsorsPayloadDto;
 
   @IsOptional()
-  @IsString()
-  description?: string; // optional section description
-
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => EventDayDto)
-  eventDays: EventDayDto[];
-}
-
-// ======================= Event Section DTO =======================
-export class EventDetailsSectionDto {
-
-  @IsMongoId()
-  _id: string;
-
-  @IsMongoId()
-  sportId: string;
-
-  @IsMongoId()
-  layoutId: string;
-
-  @IsEnum(EventSectionType)
-  type: EventSectionType;
-
-  @IsOptional()
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
-  @ValidateNested()
-  @Type(() => EventDetailsDto)
-  eventDetails: EventDetailsDto;
-}
-
-// ======================= Sponsor Details DTO =======================
-export class SponsorDetailsDto {
-  @IsString()
-  heading: string; // "MUSIC FESTIVAL"
-
-  @IsOptional()
-  @IsString()
-  description?: string; // "Get ready for a spectacular three-day..."
-
-  @IsOptional()
-  @IsString()
-  logoUrl: string; // sponsor logo path or URL
-
-  @IsOptional()
-  @IsString()
-  logoName: string
-}
-
-export class SponsorDetailsSectionDto {
-  @IsMongoId()
-  sportId: string;
-
-  @IsMongoId()
-  layoutId: string;
-
-  @IsEnum(EventSectionType)
-  type: EventSectionType;
-
-  @IsOptional()
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
-  @ValidateNested()
-  @Type(() => SponsorDetailsDto)
-  sponsorDetails: SponsorDetailsDto;
-
-  @IsMongoId()
-  _id: string;  
-}
-
-// ======================= Photo Item DTO =======================
-export class PhotoItemDto {
-  @IsString()
-  title: string;
-
-  @IsString()
-  imageUrl: string;
-
-  imageName: string
-
-  @IsOptional()
-  @IsString()
-  caption?: string;
-
-  @IsNumber()
-  rank: number;
-}
-
-export class PhotoSectionDto {
-  @IsMongoId()
-  sportId: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(EventSectionType)
-  type: EventSectionType;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
   @Type(() => PhotoItemDto)
   photos?: PhotoItemDto[];
 
-  @IsMongoId()
-  _id: string;  
-
-}
-
-
-// ======================= Video Item DTO =======================
-export class VideoItemDto {
-  @IsString()
-  title: string;
-
-  @IsString()
-  videoUrl: string;
-  videoName: string
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => VideoItemDto)
+  videos?: VideoItemDto[];
 
   @IsOptional()
-  @IsString()
-  thumbnailUrl?: string;
-
-  @IsOptional()
-  @IsNumber()
-  duration?: number;
-
-  @IsNumber()
-  rank: number;
-}
-
-export class VideoSectionDto {
-  @IsMongoId()
-  sportId: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(EventSectionType)
-  type: EventSectionType;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
-  @Type(() => PhotoItemDto)
-  photos?: PhotoItemDto[];
-
-  @IsMongoId()
-  _id: string;  
-
-}
-
-
-// ======================= CTA Band DTO =======================
-export class CtaBandDto {
-  @IsString()
-  heading: string;
-
-  @IsOptional()
-  @IsString()
-  subheading?: string;
-
-  @IsOptional()
-  @IsString()
-  backgroundImage?: string;
-
-  @IsOptional()
-  @IsString()
-  backgroundColor?: string
-
-  backgroundImageName: string
-
-  @IsString()
-  primaryButtonText: string;
-
-  @IsString()
-  primaryButtonLink: string;
-
-  @IsOptional()
-  @IsString()
-  secondaryButtonText?: string;
-
-  @IsOptional()
-  @IsString()
-  secondaryButtonLink?: string;
-}
-
-
-export class CtaBandSectionDto {
-  @IsMongoId()
-  sportId: string;
-
-  @IsMongoId()
-  layoutId: string;
-  
-  @IsEnum(EventSectionType)
-  type: EventSectionType;
-
-  @IsNumber()
-  @Min(1)
-  rank?: number;
-
-  @Type(() => CtaBandDto)
-  ctaBand: CtaBandDto
-
-  @IsMongoId()
-  _id: string;
-
-}
-
-
-export class UpdateEventSectionParamsDto {
-  @ApiProperty()
-  @IsMongoId()
-  @Type(() => String)
-  id: string;
-
-  @ApiProperty()
-  @IsString()
-  sectionId: string;
+  @ValidateNested()
+  @Type(() => CtaBandPayloadDto)
+  ctaBand?: CtaBandPayloadDto;
 }

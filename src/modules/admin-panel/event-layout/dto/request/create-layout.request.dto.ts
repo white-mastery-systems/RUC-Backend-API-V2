@@ -1,81 +1,83 @@
+import { IsString, IsOptional, IsMongoId, IsNotEmpty, IsBoolean } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsMongoId, IsNotEmpty } from 'class-validator';
 
 export class CreateEventLayoutRequestDto {
-
-  @ApiProperty({
-    description: 'Name of the event layout',
-    example: 'Opening Ceremony Layout'
+  
+  @ApiPropertyOptional({
+    description: 'Name of the layout',
+    example: 'Default Layout'
   })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  name: string;
+  name?: string;
 
   @ApiPropertyOptional({
-    description: 'Description about the event layout',
-    example: 'This layout is used for highlighting event sections'
+    description: 'Description of the layout',
+    example: 'Used for tournament UI'
   })
   @IsOptional()
   @IsString()
   description?: string;
 
-  @ApiProperty({
-    description: 'Slug identifier for the layout',
-    example: 'opening-ceremony-layout'
+  @ApiPropertyOptional({
+    description: 'Slug name for the layout',
+    example: 'default-layout'
   })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  slugName: string;
+  slugName?: string;
 
   @ApiProperty({
-    description: 'Related Sport ID (MongoId)',
+    description: 'Event ID reference (MongoId)',
     example: '65bd2c6fcb7fd15c0fcd932a'
   })
   @IsMongoId()
   @IsNotEmpty()
   eventId: string;
+
+  @ApiPropertyOptional({
+    description: 'Active status of the layout',
+    example: true,
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Soft delete flag of the layout',
+    example: false,
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isDeleted?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Created by admin user id',
+    example: '65bd2c6fcb7fd15c0fcd932a',
+  })
+  @IsOptional()
+  @IsMongoId()
+  createdBy?: string;
+
+  @ApiPropertyOptional({
+    description: 'Updated by admin user id',
+    example: '65bd2c6fcb7fd15c0fcd932a',
+  })
+  @IsOptional()
+  @IsMongoId()
+  updatedBy?: string;
 }
 
 
-export class UpdateEventLayoutRequestDto {
-
-  @ApiProperty({
-    description: 'Name of the event layout',
-    example: 'Opening Ceremony Layout Updated'
-  })
-  @IsString()
-  @IsNotEmpty()
-  name: string;
-
-  @ApiPropertyOptional({
-    description: 'Description about the event layout',
-    example: 'Updated layout description'
-  })
-  @IsOptional()
-  @IsString()
-  description?: string;
-
-  @ApiProperty({
-    description: 'Slug identifier for the layout',
-    example: 'opening-ceremony-layout'
-  })
-  @IsString()
-  @IsNotEmpty()
-  slugName: string;
-
-  @ApiProperty({
-    description: 'Related Sport ID (MongoId)',
-    example: '65bd2c6fcb7fd15c0fcd932a'
-  })
-  @IsMongoId()
-  @IsNotEmpty()
-  eventId: string;
-
+export class UpdateEventLayoutRequestDto extends CreateEventLayoutRequestDto {
   @ApiProperty({
     description: 'Event Layout ID (MongoId)',
-    example: '65bd3d95ab4b9211c1d932be'
+    example: '65bd2c6fcb7fd15c0fcd932a'
   })
   @IsMongoId()
   @IsNotEmpty()
   _id: string;
+
 }

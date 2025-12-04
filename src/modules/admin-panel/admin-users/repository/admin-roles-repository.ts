@@ -143,6 +143,7 @@ export class AdminRoleRepository {
         .findOneAndUpdate(
           { _id: new Types.ObjectId(details._id) },
           { $set: details },
+          { new: true, lean: true }
         )
         .exec();
     } catch (error) {

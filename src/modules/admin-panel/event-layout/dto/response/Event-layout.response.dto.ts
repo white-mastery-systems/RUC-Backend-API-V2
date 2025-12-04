@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
 import { Types } from 'mongoose';
-import { SectionType } from 'src/common/schemas/sports-layouts.schema';
+import { EventSectionType } from 'src/common/schemas/events-layout.schema';
 
 @Exclude()
 export class HeroSlideResponseDto {
@@ -22,8 +22,8 @@ export class CounterSectionResponseDto {
 @Exclude()
 export class SectionListResponseDto {
   @Expose()
-  @ApiProperty({ enum: SectionType, description: 'Type of the section' })
-  type: SectionType;
+  @ApiProperty({ enum: EventSectionType, description: 'Type of the section' })
+  type: EventSectionType;
 
   @Expose()
   @ApiPropertyOptional({
@@ -88,10 +88,10 @@ export class EventLayoutResponseDto {
 
   @Expose()
   @ApiProperty({
-    description: 'Associated sport ID',
+    description: 'Associated event ID',
     example: '68ca3a54d660b6c1f1e3da1c',
   })
-  sportId: Types.ObjectId;
+  eventId: Types.ObjectId;
 
   @Expose()
   @ApiProperty({
@@ -126,7 +126,7 @@ export class EventLayoutResponseDto {
     description: 'Soft delete status of the layout',
     example: false,
   })
-  isDelete: boolean;
+  isDeleted: boolean;
 
   @Expose()
   @ApiProperty({

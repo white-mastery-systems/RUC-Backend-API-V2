@@ -110,7 +110,7 @@ export class AdminUserRepository {
             return await this.adminUsersModel.findOneAndUpdate(
                 { _id: new Types.ObjectId(updateAdminUserDto._id) },
                 { $set: updateAdminUserDto },
-                { new: true },
+                { new: true, lean: true },
             ).lean();
         } catch (error) {
             throw new InternalServerErrorException(error.message);
@@ -123,7 +123,7 @@ export class AdminUserRepository {
             return await this.adminUsersModel.findOneAndUpdate(
                 { _id: new Types.ObjectId(_id) },
                 { $set: { isActive: isActive } },
-                { new: true },
+                { new: true, lean: true },
             ).lean();
         } catch (error) {
             throw new InternalServerErrorException(error.message);
@@ -135,6 +135,7 @@ export class AdminUserRepository {
             const result = await this.adminUsersModel.findOneAndUpdate(
                 { _id: new Types.ObjectId(id) },
                 { $set: { isDeleted: true } },
+                { new: true, lean: true }
             );
             if (!result) return false;
             return true;
@@ -178,7 +179,7 @@ async updatePwd(newHashPwd: string, sessionKey: string, userId: string): Promise
     try {
       return await this.adminUsersModel.findOneAndUpdate(
         { _id: new Types.ObjectId(userId), isActive: true, isDeleted: false },
-        { $set: { password: newHashPwd, sessionKey } }
+        { $set: { password: newHashPwd, sessionKey } }, { new: true, lean: true } 
       ).exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);

@@ -4,6 +4,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import {
@@ -18,8 +19,8 @@ import { getPaginationMetadata } from 'src/utils';
 
 import {
   EventLayoutResponseDto,
-  CreateEventLayoutRequestDto,
-  UpdateEventLayoutRequestDto
+  UpdateEventLayoutRequestDto,
+  CreateEventLayoutRequestDto
 } from '../dto';
 import { EventLayoutRepository } from '../repository';
 import { FileUploadService } from 'src/services';
@@ -39,19 +40,25 @@ export class EventLayoutService {
     try {
       const { eventId, slugName } = createDto;
 
-      const sport = await this.eventLayoutRepository.findSport(eventId);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
+      if (!slugName) {
+        throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
+      }
+
+      const event = await this.eventLayoutRepository.findEvent(eventId);
+      if(!event) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
 
       const eventLayout = await this.eventLayoutRepository.findOneBySlug(eventId, slugName);
       if(eventLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Event Layout'));
 
       const result = await this.eventLayoutRepository.createOrUpdate(createDto);
       if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
+
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.EVENT_LAYOUT.CREATE.action,
-  ACTIVITY.EVENT_LAYOUT.CREATE.description,
-);
+        userId,
+        ACTIVITY.EVENT_LAYOUT.CREATE.action,
+        ACTIVITY.EVENT_LAYOUT.CREATE.description,
+      );
+
       return { message: MSG.COMMON.CREATE('Event Layout')};
 
     } catch (error) {
@@ -64,8 +71,12 @@ export class EventLayoutService {
     try {
       const { eventId, slugName, _id } = createDto;
 
-      const sport = await this.eventLayoutRepository.findSport(eventId);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      if (!slugName) {
+        throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
+      }
+
+      const event = await this.eventLayoutRepository.findEvent(eventId);
+      if(!event) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
 
       const eventLayout = await this.eventLayoutRepository.findOneBySlug(eventId, slugName, _id);
       if(eventLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Event Layout'));
@@ -73,7 +84,7 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.createOrUpdate(createDto);
       if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
-       await this.activityLogService.logActivity(
+      await this.activityLogService.logActivity(
   userId,
   ACTIVITY.EVENT_LAYOUT.UPDATE.action,
   ACTIVITY.EVENT_LAYOUT.UPDATE.description,
@@ -96,11 +107,11 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.statusUpdate(id, !eventLayout.isActive);
       if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
-             await this.activityLogService.logActivity(
-  userId,
-  eventLayout.isActive ? ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_ACTIVE.action,
-  eventLayout.isActive ? ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_ACTIVE.description,
-);
+      await this.activityLogService.logActivity(
+        userId,
+        eventLayout.isActive ? ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_ACTIVE.action,
+        eventLayout.isActive ? ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_ACTIVE.description,
+      );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Event Layout Status')};
 
@@ -115,10 +126,10 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.delete(id);
       if (!result) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Event Layout'));
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.EVENT_LAYOUT.DELETE.action,
- ACTIVITY.EVENT_LAYOUT.DELETE.description,
-);
+        userId,
+        ACTIVITY.EVENT_LAYOUT.DELETE.action,
+       ACTIVITY.EVENT_LAYOUT.DELETE.description,
+      );
       return { message: MSG.COMMON.DELETE('Event Layout') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -157,12 +168,12 @@ export class EventLayoutService {
 
   async createSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
     try {
-      const { type, sportId, rank, layoutId } = formData;
+      const { type, heroImages, eventId, rank, layoutId } = formData;
       
-      // const sport = await this.eventLayoutRepository.findSport(sportId);
-      // if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      const event = await this.eventLayoutRepository.findEvent(eventId);
+      if(!event) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
 
-      const eventLayout: any = await this.eventLayoutRepository.findOne(layoutId);
+      const eventLayout: any = await this.eventLayoutRepository.findOne(eventId, layoutId);
       if(!eventLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event Layout'));
       
       let sectionList = eventLayout?.sectionList ?? [];
@@ -174,15 +185,15 @@ export class EventLayoutService {
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
 
       if(files.length){
-        formData = await this.imageUpdate(`uploads/layouts/${layoutId}`, files, fileNames, formData);
+        formData = await this.imageUpdate(`uploads/layouts/${eventId}/${layoutId}`, files, fileNames, formData);
       }
 
       sectionList.forEach((el)=>{
         if (rank <= el.rank) el.rank++;
       })
       sectionList.push(formData);
-
-      const result = await this.eventLayoutRepository.updateSectionList(eventLayout._id, sectionList);
+      console.log(eventId, eventLayout._id, sectionList)
+      const result = await this.eventLayoutRepository.updateSectionList(eventId, eventLayout._id, sectionList);
       if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
       await this.activityLogService.logActivity(
@@ -200,24 +211,24 @@ export class EventLayoutService {
 
   async updateSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
     try {
-      const { type, sportId, rank, layoutId, _id } = formData;
+      const { type, eventId, rank, layoutId } = formData;
       
-      // const sport = await this.eventLayoutRepository.findSport(sportId);
-      // if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      const event = await this.eventLayoutRepository.findEvent(eventId);
+      if(!event) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
 
-      const eventLayout: any = await this.eventLayoutRepository.findOne(layoutId);
+      const eventLayout: any = await this.eventLayoutRepository.findOne(eventId, layoutId);
       if(!eventLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event Layout'));
       
       let sectionList = eventLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==_id)
+      const typeIndex = sectionList.findIndex((el)=> el.type==type)
       if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Event Layout Type'));
 
       if(rank > sectionList.length+1)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
 
       if(files.length){
-        formData = await this.imageUpdate(`uploads/layouts/${layoutId}`, files, fileNames, formData);
+        formData = await this.imageUpdate(`uploads/layouts/${eventId}`, files, fileNames, formData);
       }
       const prevRank = sectionList[typeIndex].rank
             if(prevRank < rank) {
@@ -234,7 +245,7 @@ export class EventLayoutService {
       }
       Object.assign(sectionList[typeIndex], formData);
 
-      const result = await this.eventLayoutRepository.updateSectionList(eventLayout._id, sectionList);
+      const result = await this.eventLayoutRepository.updateSectionList(eventId, eventLayout._id, sectionList);
       if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
       await this.activityLogService.logActivity(
@@ -243,7 +254,7 @@ export class EventLayoutService {
  ACTIVITY.EVENT_LAYOUT_SECTION.UPDATE.description,
 );
       
-      return { message: MSG.COMMON.CREATE(`Event Layout ${type}`) };
+      return { message: MSG.COMMON.UPDATE(`Event Layout ${type}`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -263,16 +274,16 @@ export class EventLayoutService {
 
       sectionList[typeIndex].isActive = !sectionList[typeIndex].isActive;
 
-      const result = await this.eventLayoutRepository.updateSectionList(eventLayout._id, sectionList);
+      const result = await this.eventLayoutRepository.updateSectionList(eventLayout.eventId, eventLayout._id, sectionList);
       if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
-       await this.activityLogService.logActivity(
-  userId,
-  sectionList[typeIndex].isActive ? ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.action : ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.action,
- sectionList[typeIndex].isActive ? ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
-);
+        await this.activityLogService.logActivity(
+        userId,
+        sectionList[typeIndex].isActive ? ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.action : ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.action,
+       sectionList[typeIndex].isActive ? ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
+      );
       
-      return { message: MSG.COMMON.STATUS_UPDATE(`Event Layout ${sectionList[typeIndex].type}`) };
+      return { message: MSG.COMMON.STATUS_UPDATE(`Event Layout`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -299,7 +310,7 @@ export class EventLayoutService {
         }
       });
 
-      const result = await this.eventLayoutRepository.updateSectionList(eventLayout._id, sectionList);
+      const result = await this.eventLayoutRepository.updateSectionList(eventLayout.eventId, eventLayout._id, sectionList);
       if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
       await this.activityLogService.logActivity(
@@ -308,7 +319,7 @@ export class EventLayoutService {
  ACTIVITY.EVENT_LAYOUT_SECTION.DELETE.description,
 );
       
-      return { message: MSG.COMMON.DELETE(`Event Layout ${sectionList[typeIndex].type}`) };
+      return { message: MSG.COMMON.DELETE(`Event Layout`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -320,14 +331,14 @@ export class EventLayoutService {
   ): Promise<PaginatedResponseDto<EventLayoutResponseDto>> {
     try {
       const result = await this.eventLayoutRepository.getPaginated(listRequestDto);
-      if (!result) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      if (!result) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event Layout'));
       const dataList = plainToInstance(EventLayoutResponseDto, result.list);
       const metaData = getPaginationMetadata(
         result.count,
         listRequestDto.skip,
         listRequestDto.limit,
       );
-      return new PaginatedResponseDto(MSG.COMMON.FETCH_ALL('Sports'), dataList, metaData);
+      return new PaginatedResponseDto(MSG.COMMON.FETCH_ALL('Event Layout'), dataList, metaData);
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -337,7 +348,7 @@ export class EventLayoutService {
 
 
   async imageUpdate(rootPath, files, fileNames, formData){
-    const { type, heroImages, eventDetails, sponsorDetails, photos, videos, ctaBand } = formData;
+    const { type, heroImages, eventDetails, sponsorsDetails, photos, videos, ctaBand } = formData;
     let imageList: any = []
     if(type==EventSectionType.VIDEO_GALLERY){
       imageList = await this.fileUploadService.saveVideosLocally(rootPath, files, fileNames);
@@ -352,14 +363,12 @@ export class EventLayoutService {
             if(mobileImage) el.mobileImage = mobileImage.url;
           })
         } else if(type==EventSectionType.EVENT_DETAILS){
-           eventDetails.eventDays.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
-            if(desktopImage) el.imageUrl = desktopImage.url;
-          })
+          const Image = imageList.find((iml)=> iml.name==eventDetails.imageName);
+          if(Image) eventDetails.imageUrl = Image.url;
         }
         else if(type==EventSectionType.SPONSORS){
-          const Image = imageList.find((iml)=> iml.name==sponsorDetails.logoName);
-          if(Image) sponsorDetails.logoUrl = Image.url;
+          const Image = imageList.find((iml)=> iml.name==sponsorsDetails.logoName);
+          if(Image) sponsorsDetails.logoUrl = Image.url;
         }else if(type==EventSectionType.PHOTO_GALLERY){
           photos.forEach((el)=>{
             const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
