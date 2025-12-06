@@ -6,7 +6,6 @@ import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 import { FilesInterceptor } from '@nest-lab/fastify-multer';
 import { Types } from 'mongoose';
-
 import { EventsService } from '../service';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -87,7 +86,6 @@ export class EventsController {
       );
       throw new BadRequestException(errorMessages);
     }
-    // No need to parse JSON here - class-transformer will handle it
     updateRequestDto.userId = req.user.id;
     return this.service.create(updateRequestDto, files);
   }
@@ -175,7 +173,7 @@ export class EventsController {
   async getAll() {
     return this.service.getAll();
   }
-
+  
 
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Event') })
