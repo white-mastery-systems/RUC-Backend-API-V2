@@ -14,10 +14,8 @@ import {
 } from 'src/common/dtos';
 import { ACTIVITY, MSG } from 'src/common/constants';
 import { getPaginationMetadata } from 'src/utils';
-
 import { GalleryRepository } from '../repository';
 import { FileUploadService } from 'src/services';
-import { EventSectionType } from 'src/common/schemas/events-layout.schema';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { GalleryResponseDto, GalleryListRequestDto } from '../dto';
 
@@ -62,13 +60,24 @@ export class GalleryService {
     }
   }
 
-
-  async createGallery(formData: any, imagefileNames: string[], imageFiles: Express.Multer.File[], videofileNames: string[], videoFiles: Express.Multer.File[], coverImageFiles: Express.Multer.File[], userId): Promise<StringResponseDto> {
+  async createGallery(
+    formData: any,
+    imagefileNames: string[],
+    imageFiles: Express.Multer.File[],
+    videofileNames: string[],
+    videoFiles: Express.Multer.File[],
+    coverImageFiles: Express.Multer.File[],
+    userId
+  ): Promise<StringResponseDto> {
     try {
-      const { title, galleryType, imageUrls, videos } = formData;
+      const { title, galleryType } = formData;
 
       const gallery: any = await this.galleryRepository.findOneByTitle(title, galleryType);
       if (gallery) throw new ConflictException(MSG.ERROR.CONFLICT('title'));
+
+      // Initialize empty arrays for new gallery
+      formData.imageUrls = [];
+      formData.videos = [];
 
       if (imageFiles?.length || videoFiles?.length || coverImageFiles?.length) {
         const uploadPromises: Promise<any>[] = [];
@@ -102,7 +111,7 @@ export class GalleryService {
             this.fileUploadService.saveFilesLocally(
               `uploads/gallery/${galleryType}/coverImage`,
               coverImageFiles,
-              ["coverImage"]
+              ['coverImage']
             )
           );
         } else {
@@ -111,14 +120,28 @@ export class GalleryService {
 
         const [imageList = [], videoList = [], coverImage = []] = await Promise.all(uploadPromises);
 
-        // use imageList, videoList, coverImage here
-        if (imageList.length) formData.imageUrls = await this.imageUpload(imageUrls, imageList, false)
-        if (videoList.length) formData.videos = await this.imageUpload(videos, videoList, true)
-        if (coverImage.length) formData.coverImage = coverImage[0].url
+        // Map uploaded files to proper format
+        if (imageList.length) {
+          formData.imageUrls = imageList.map((file: any) => ({
+            imageUrl: file.url,
+          }));
+        }
+
+        if (videoList.length) {
+          formData.videos = videoList.map((file: any) => ({
+            videoUrl: file.url,
+            videoSource: 'file',
+            thumbnailUrl: file.path || '',
+          }));
+        }
+
+        if (coverImage.length) {
+          formData.coverImage = coverImage[0].url;
+        }
       }
 
       const result = await this.galleryRepository.createOrUpdate(formData);
-      if (!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Gallery'));
 
       await this.activityLogService.logActivity(
         userId,
@@ -126,14 +149,22 @@ export class GalleryService {
         ACTIVITY.GALLERY.CREATE.description,
       );
 
-      return { message: MSG.COMMON.CREATE(`Gallery`) };
+      return { message: MSG.COMMON.CREATE('Gallery') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
     }
   }
 
-  async updateGallery(formData: any, imagefileNames: string[], imageFiles: Express.Multer.File[], videofileNames: string[], videoFiles: Express.Multer.File[], coverImageFiles: Express.Multer.File[], userId): Promise<StringResponseDto> {
+  async updateGallery(
+    formData: any,
+    imagefileNames: string[],
+    imageFiles: Express.Multer.File[],
+    videofileNames: string[],
+    videoFiles: Express.Multer.File[],
+    coverImageFiles: Express.Multer.File[],
+    userId
+  ): Promise<StringResponseDto> {
     try {
       const { title, galleryType, imageUrls, videos, _id } = formData;
 
@@ -143,42 +174,112 @@ export class GalleryService {
       const exists: any = await this.galleryRepository.findOneByTitle(title, galleryType, _id);
       if (exists) throw new ConflictException(MSG.ERROR.CONFLICT('title'));
 
+      // Parse existing imageUrls and videos if they come as JSON strings
+      let existingImageUrls: any[] = [];
+      let existingVideos: any[] = [];
+
+      if (typeof imageUrls === 'string') {
+        try {
+          existingImageUrls = JSON.parse(imageUrls);
+        } catch {
+          existingImageUrls = [];
+        }
+      } else if (Array.isArray(imageUrls)) {
+        existingImageUrls = imageUrls;
+      }
+
+      if (typeof videos === 'string') {
+        try {
+          existingVideos = JSON.parse(videos);
+        } catch {
+          existingVideos = [];
+        }
+      } else if (Array.isArray(videos)) {
+        existingVideos = videos;
+      }
+
+      // Filter to keep only valid existing items
+      existingImageUrls = existingImageUrls.filter((item: any) => item && item.imageUrl);
+      existingVideos = existingVideos.filter((item: any) => item && item.videoUrl);
+
       if (imageFiles?.length || videoFiles?.length || coverImageFiles?.length) {
         const uploadPromises: Promise<any>[] = [];
 
         if (imageFiles?.length) {
           uploadPromises.push(
-            this.fileUploadService.saveFilesLocally(`uploads/gallery/${galleryType}/image`, imageFiles, imagefileNames)
+            this.fileUploadService.saveFilesLocally(
+              `uploads/gallery/${galleryType}/image`,
+              imageFiles,
+              imagefileNames
+            )
           );
-        } else uploadPromises.push(Promise.resolve([]));
+        } else {
+          uploadPromises.push(Promise.resolve([]));
+        }
 
         if (videoFiles?.length) {
           uploadPromises.push(
-            this.fileUploadService.saveVideosLocally(`uploads/gallery/${galleryType}/video`, videoFiles, videofileNames)
+            this.fileUploadService.saveVideosLocally(
+              `uploads/gallery/${galleryType}/video`,
+              videoFiles,
+              videofileNames
+            )
           );
-        } else uploadPromises.push(Promise.resolve([]));
+        } else {
+          uploadPromises.push(Promise.resolve([]));
+        }
 
         if (coverImageFiles?.length) {
           uploadPromises.push(
-            this.fileUploadService.saveFilesLocally(`uploads/gallery/${galleryType}/coverImage`, coverImageFiles, ['coverImage'])
+            this.fileUploadService.saveFilesLocally(
+              `uploads/gallery/${galleryType}/coverImage`,
+              coverImageFiles,
+              ['coverImage']
+            )
           );
-        } else uploadPromises.push(Promise.resolve([]));
+        } else {
+          uploadPromises.push(Promise.resolve([]));
+        }
 
         const [imageList = [], videoList = [], coverImage = []] = await Promise.all(uploadPromises);
 
-        // use imageList, videoList, coverImage here
-        if (imageList?.length) formData.imageUrls = await this.imageUpload(imageUrls, imageList, false)
-        if (videoList?.length) formData.videos = await this.imageUpload(videos, videoList, true)
-        if (coverImage?.length) formData.coverImage = coverImage[0].url
+        // Merge existing items with newly uploaded files
+        if (imageList.length) {
+          const newImages = imageList.map((file: any) => ({
+            imageUrl: file.url,
+          }));
+          formData.imageUrls = [...existingImageUrls, ...newImages];
+        } else {
+          formData.imageUrls = existingImageUrls;
+        }
+
+        if (videoList.length) {
+          const newVideos = videoList.map((file: any) => ({
+            videoUrl: file.url,
+            videoSource: 'file',
+            thumbnailUrl: file.path || '',
+          }));
+          formData.videos = [...existingVideos, ...newVideos];
+        } else {
+          formData.videos = existingVideos;
+        }
+
+        if (coverImage.length) {
+          formData.coverImage = coverImage[0].url;
+        }
+      } else {
+        // No new files uploaded, keep existing ones
+        formData.imageUrls = existingImageUrls;
+        formData.videos = existingVideos;
       }
 
       const result = await this.galleryRepository.createOrUpdate(formData);
-      if (!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Gallery'));
 
       await this.activityLogService.logActivity(
         userId,
-        ACTIVITY.GALLERY.CREATE.action,
-        ACTIVITY.GALLERY.CREATE.description,
+        ACTIVITY.GALLERY.UPDATE.action,
+        ACTIVITY.GALLERY.UPDATE.description,
       );
 
       return { message: MSG.COMMON.UPDATE('Gallery') };
@@ -205,7 +306,7 @@ export class GalleryService {
     }
   }
 
-  async statusGallery(id, userId): Promise<StringResponseDto> {
+  async statusUpdate(id, userId): Promise<StringResponseDto> {
     try {
 
       const gallery = await this.galleryRepository.findOne(id);

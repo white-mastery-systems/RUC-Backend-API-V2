@@ -1,9 +1,8 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-
 import { GalleryListRequestDto } from '../dto/request';
-import { EventsLayout, Gallery, Sports } from 'src/common/schemas';
+import { Gallery, Sports } from 'src/common/schemas';
 
 @Injectable()
 export class GalleryRepository {
@@ -71,19 +70,7 @@ export class GalleryRepository {
         { $match: query },
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },
-        { $limit: listRequestDto.limit },
-  //       {
-  //   $project: {
-  //     title: 1,
-  //     description: 1,
-  //     galleryType: 1,
-  //     coverImage: 1,
-  //     refId: 1,
-  //     date: 1,
-  //     location: 1,
-  //     subTitle: 1
-  //   },
-  // },
+        { $limit: listRequestDto.limit }
       ]);
 
       const [count, list] = await Promise.all([totalCount, List]);
@@ -92,31 +79,31 @@ export class GalleryRepository {
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  }  
-
-async findOneByTitle(title: string, galleryType: string, id?: string): Promise<Gallery | null> {
-  try {
-    const query: any = {
-      title: title.trim(),
-      galleryType,
-    };
-
-    // Exclude current document when updating
-    if (id) {
-      query._id = { $ne: new Types.ObjectId(id) };
-    }
-
-    return await this.galleryModel.findOne(query);
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
   }
-}
+
+  async findOneByTitle(title: string, galleryType: string, id?: string): Promise<Gallery | null> {
+    try {
+      const query: any = {
+        title: title.trim(),
+        galleryType,
+      };
+
+      // Exclude current document when updating
+      if (id) {
+        query._id = { $ne: new Types.ObjectId(id) };
+      }
+
+      return await this.galleryModel.findOne(query);
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
 
   async createOrUpdate(createDto): Promise<Gallery | null> {
     try {
       const { _id } = createDto
       return await this.galleryModel.findOneAndUpdate(
-        { _id: new Types.ObjectId(_id)},{ $set: createDto },{ new: true, upsert: true })
+        { _id: new Types.ObjectId(_id) }, { $set: createDto }, { new: true, upsert: true })
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
@@ -133,7 +120,7 @@ async findOneByTitle(title: string, galleryType: string, id?: string): Promise<G
 
   async statusUpdate(id: string, isActive): Promise<Gallery | null> {
     try {
-      const layout = await this.galleryModel.findOneAndUpdate({  _id: new Types.ObjectId(id) },{ $set: { isActive } }).lean().exec()
+      const layout = await this.galleryModel.findOneAndUpdate({ _id: new Types.ObjectId(id) }, { $set: { isActive } }).lean().exec()
       return layout;
     } catch (error) {
       throw new InternalServerErrorException(error.message);
