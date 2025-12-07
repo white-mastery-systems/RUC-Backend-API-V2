@@ -1,8 +1,7 @@
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
-// Subdocument Schema: PlayerFormat
-@Schema({ _id: true }) // Auto-generate ObjectId for each player format
+@Schema({ _id: true })
 export class PlayerFormat {
   @Prop({ required: true })
   formatName: string; // e.g., "5v5", "Singles", "Doubles"
@@ -12,7 +11,7 @@ export class PlayerFormat {
     enum: ['Singles', 'Team'],
     required: true,
   })
-  type: 'Singles' | 'Team'; // Restrict allowed values
+  type: 'Singles' | 'Team';
 
   @Prop({ type: Number })
   memberCount: number
@@ -30,7 +29,6 @@ export class SportsCategory extends Document {
 
   @Prop()
   description?: string;
-  // e.g., "Sports played with rackets or paddles (Tennis, Badminton, etc.)"
 
   @Prop({ type: [PlayerFormat], default: [] })
   playerFormats?: PlayerFormat[];

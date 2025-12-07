@@ -66,6 +66,7 @@ export class EventsRepository {
       if (listRequestDto.search && listRequestDto.search.trim() !== '') {
         query['$or'] = [
           { name: { $regex: listRequestDto.search, $options: 'i' } },
+          { description: { $regex: listRequestDto.search, $options: 'i' } },
         ];
       }
 

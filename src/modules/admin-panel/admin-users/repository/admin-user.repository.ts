@@ -14,7 +14,7 @@ export class AdminUserRepository {
     async findByEmail(email: string): Promise<boolean> {
         try {
             const result = await this.adminUsersModel
-                .findOne({email}, { _id: 1 })
+                .findOne({email, isDeleted: false}, { _id: 1 })
                 .lean()
                 .exec();
             return result ? true : false;

@@ -33,7 +33,7 @@ import { AuthRequest } from 'src/common/interfaces';
 @Auth()
 @Controller('admin/admin-roles')
 export class AdminRolesController {
-  constructor(private readonly service: AdminRolesService) {}
+  constructor(private readonly service: AdminRolesService) { }
 
   @Post()
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Role') })
@@ -56,7 +56,7 @@ export class AdminRolesController {
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Role') })
   @ApiPaginatedResponse(roleResponseDto, MSG.COMMON.FETCH_PAGINATED('Role'))
-  getPaginated(@Query(ValidationPipe) listRequestDto: ListRequestDto, @Request() req: AuthRequest ) {
+  getPaginated(@Query(ValidationPipe) listRequestDto: ListRequestDto, @Request() req: AuthRequest) {
     return this.service.getPaginated(listRequestDto, req.user);
   }
 
