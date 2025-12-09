@@ -7,9 +7,6 @@ export class HeroSlideImageDto {
   @IsString() desktopImage: string;
   @IsString() mobileImage: string;
 
-  @IsOptional() @IsString() desktopImageName?: string;
-  @IsOptional() @IsString() mobileImageName?: string;
-
   @IsOptional() @IsString() heading?: string;
   @IsOptional() @IsString() subheading?: string;
 

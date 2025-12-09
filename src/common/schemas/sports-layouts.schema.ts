@@ -49,9 +49,6 @@ export class HeroSlide {
 
   @Prop()
   rank: number;
-
-  @Prop({ default: true })
-  isActive: boolean;
 }
 export const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
 

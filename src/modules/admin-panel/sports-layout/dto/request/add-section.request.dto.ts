@@ -7,9 +7,6 @@ export class HeroSlideImageDto {
   @IsString() desktopImage: string;
   @IsString() mobileImage: string;
 
-  @IsOptional() @IsString() desktopImageName?: string;
-  @IsOptional() @IsString() mobileImageName?: string;
-
   @IsOptional() @IsString() heading?: string;
   @IsOptional() @IsString() subheading?: string;
 
@@ -20,8 +17,6 @@ export class HeroSlideImageDto {
   @IsOptional() @IsString() tertiaryButtonText?: string;
   @IsOptional() @IsString() tertiaryButtonLink?: string;
   @IsNumber() @Min(1) rank: number;
-
-  @IsOptional() @IsBoolean() isActive?: boolean;
 }
 
 export class CounterPayloadDto {

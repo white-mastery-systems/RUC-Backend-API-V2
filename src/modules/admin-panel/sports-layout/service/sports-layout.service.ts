@@ -36,7 +36,7 @@ export class SportsLayoutService {
   ) { }
 
 
-  async createLayout(createDto: CreateLayoutSportRequestDto, userId): Promise<StringResponseDto>{
+  async createLayout(createDto: CreateLayoutSportRequestDto, userId): Promise<StringResponseDto> {
     try {
       const { sportId, slugName } = createDto;
 
@@ -45,13 +45,13 @@ export class SportsLayoutService {
       }
 
       const sport = await this.sportsLayoutRepository.findSport(sportId);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      if (!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
 
       const sportsLayout = await this.sportsLayoutRepository.findOneBySlug(sportId, slugName);
-      if(sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
+      if (sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
 
       const result = await this.sportsLayoutRepository.createOrUpdate(createDto);
-      if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
       await this.activityLogService.logActivity(
         userId,
@@ -59,7 +59,7 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT.CREATE.description,
       );
 
-      return { message: MSG.COMMON.CREATE('Sports Layout')};
+      return { message: MSG.COMMON.CREATE('Sports Layout') };
 
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -67,7 +67,7 @@ export class SportsLayoutService {
     }
   }
 
-  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId): Promise<StringResponseDto>{
+  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId): Promise<StringResponseDto> {
     try {
       const { sportId, slugName, _id } = createDto;
 
@@ -76,21 +76,21 @@ export class SportsLayoutService {
       }
 
       const sport = await this.sportsLayoutRepository.findSport(sportId);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      if (!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
 
       const sportsLayout = await this.sportsLayoutRepository.findOneBySlug(sportId, slugName, _id);
-      if(sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
+      if (sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
 
       const result = await this.sportsLayoutRepository.createOrUpdate(createDto);
-      if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT.UPDATE.action,
-  ACTIVITY.SPORT_LAYOUT.UPDATE.description,
-);
+        userId,
+        ACTIVITY.SPORT_LAYOUT.UPDATE.action,
+        ACTIVITY.SPORT_LAYOUT.UPDATE.description,
+      );
 
-      return { message: MSG.COMMON.CREATE('Sports Layout')};
+      return { message: MSG.COMMON.UPDATE('Sports Layout') };
 
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -98,14 +98,13 @@ export class SportsLayoutService {
     }
   }
 
-  async StatusUpdateLayout(id, userId): Promise<StringResponseDto>{
+  async StatusUpdateLayout(id, userId): Promise<StringResponseDto> {
     try {
-
       const sportsLayout = await this.sportsLayoutRepository.findOneById(id);
-      if(!sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
+      if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
 
       const result = await this.sportsLayoutRepository.statusUpdate(id, !sportsLayout.isActive);
-      if(!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
       await this.activityLogService.logActivity(
         userId,
@@ -113,7 +112,7 @@ export class SportsLayoutService {
         sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.description,
       );
 
-      return { message: MSG.COMMON.STATUS_UPDATE('Sports Layout Status')};
+      return { message: MSG.COMMON.STATUS_UPDATE('Sports Layout Status') };
 
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -128,7 +127,7 @@ export class SportsLayoutService {
       await this.activityLogService.logActivity(
         userId,
         ACTIVITY.SPORT_LAYOUT.DELETE.action,
-       ACTIVITY.SPORT_LAYOUT.DELETE.description,
+        ACTIVITY.SPORT_LAYOUT.DELETE.description,
       );
       return { message: MSG.COMMON.DELETE('Sports Layout') };
     } catch (error) {
@@ -137,7 +136,7 @@ export class SportsLayoutService {
     }
   }
 
-  
+
   async getAll(): Promise<ArrayResponseDto<SportsLayoutResponseDto>> {
     try {
       const catagory = await this.sportsLayoutRepository.getAll();
@@ -168,40 +167,44 @@ export class SportsLayoutService {
 
   async createSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
     try {
-      const { type, heroImages, sportId, rank, layoutId } = formData;
-      
+      const { type, sportId, rank, layoutId } = formData;
+
       const sport = await this.sportsLayoutRepository.findSport(sportId);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      if (!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
 
       const sportsLayout: any = await this.sportsLayoutRepository.findOne(sportId, layoutId);
-      if(!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
-      
+      if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
+
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      // if(sectionList.some((el)=> el.type==type))
-      //   throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout Type'));
-
-      if(rank > sectionList.length+1)
+      if (rank > sectionList.length + 1)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
 
-      if(files.length){
-        formData = await this.imageUpdate(`uploads/layouts/${sportId}/${layoutId}`, files, fileNames, formData);
+      // Process file uploads if files exist
+      if (files?.length) {
+        formData = await this.processFileUploads(
+          `uploads/sports-layouts/${sportId}/${layoutId}`,
+          files,
+          fileNames,
+          formData,
+          type
+        );
       }
 
-      sectionList.forEach((el)=>{
+      sectionList.forEach((el) => {
         if (rank <= el.rank) el.rank++;
-      })
+      });
       sectionList.push(formData);
-      console.log(sportId, sportsLayout._id, sectionList)
+
       const result = await this.sportsLayoutRepository.updateSectionList(sportId, sportsLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.action,
- ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.description,
-);
-      
+        userId,
+        ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.action,
+        ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.description,
+      );
+
       return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -212,49 +215,54 @@ export class SportsLayoutService {
   async updateSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
     try {
       const { type, sportId, rank, layoutId } = formData;
-      
+
       const sport = await this.sportsLayoutRepository.findSport(sportId);
-      if(!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
+      if (!sport) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports'));
 
       const sportsLayout: any = await this.sportsLayoutRepository.findOne(sportId, layoutId);
-      if(!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
-      
+      if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
+
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el.type==type)
-      if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
+      const typeIndex = sectionList.findIndex((el) => el.type == type);
+      if (typeIndex == -1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
 
-      if(rank > sectionList.length+1)
+      if (rank > sectionList.length + 1)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
 
-      if(files.length){
-        formData = await this.imageUpdate(`uploads/layouts/${sportId}`, files, fileNames, formData);
+      // Process file uploads if files exist
+      if (files?.length) {
+        formData = await this.processFileUploads(
+          `uploads/sports-layouts/${sportId}/${layoutId}`,
+          files,
+          fileNames,
+          formData,
+          type
+        );
       }
-      const prevRank = sectionList[typeIndex].rank
-            if(prevRank < rank) {
-        // dec rank
+
+      const prevRank = sectionList[typeIndex].rank;
+      if (prevRank < rank) {
         sectionList.forEach((el: any) => {
-          if(prevRank < el.rank && rank >= el.rank) el.rank--;
+          if (prevRank < el.rank && rank >= el.rank) el.rank--;
         });
-      }
-      else if(prevRank > rank) {
-        // inc rank
+      } else if (prevRank > rank) {
         sectionList.forEach((el: any) => {
-          if(prevRank > el.rank && rank <= el.rank) el.rank++;
+          if (prevRank > el.rank && rank <= el.rank) el.rank++;
         });
       }
       Object.assign(sectionList[typeIndex], formData);
 
       const result = await this.sportsLayoutRepository.updateSectionList(sportId, sportsLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.action,
- ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.description,
-);
-      
-      return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
+        userId,
+        ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.action,
+        ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.description,
+      );
+
+      return { message: MSG.COMMON.UPDATE(`Sports Layout ${type}`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -263,27 +271,26 @@ export class SportsLayoutService {
 
   async StatusupdateSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
     try {
-
       const sportsLayout: any = await this.sportsLayoutRepository.findOneById(id);
-      if(!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
-      
+      if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
+
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
-      if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
+      const typeIndex = sectionList.findIndex((el) => el._id.toString() == sectionId);
+      if (typeIndex == -1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
 
       sectionList[typeIndex].isActive = !sectionList[typeIndex].isActive;
 
       const result = await this.sportsLayoutRepository.updateSectionList(sportsLayout.sportId, sportsLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-        await this.activityLogService.logActivity(
+      await this.activityLogService.logActivity(
         userId,
         sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.action : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.action,
-       sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
+        sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
       );
-      
-      return { message: MSG.COMMON.CREATE(`Sports Layout`) };
+
+      return { message: MSG.COMMON.STATUS_UPDATE(`Sports Layout Section`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -292,14 +299,13 @@ export class SportsLayoutService {
 
   async deleteSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
     try {
-
       const sportsLayout: any = await this.sportsLayoutRepository.findOneById(id);
-      if(!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
-      
+      if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
+
       let sectionList = sportsLayout?.sectionList ?? [];
 
-      const typeIndex = sectionList.findIndex((el)=> el._id.toString()==sectionId)
-      if(typeIndex==-1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
+      const typeIndex = sectionList.findIndex((el) => el._id.toString() == sectionId);
+      if (typeIndex == -1) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Layout Type'));
 
       const deletedRank = sectionList[typeIndex].rank;
       sectionList.splice(typeIndex, 1);
@@ -311,22 +317,22 @@ export class SportsLayoutService {
       });
 
       const result = await this.sportsLayoutRepository.updateSectionList(sportsLayout.sportId, sportsLayout._id, sectionList);
-      if(!result) new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
+      if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.action,
- ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description,
-);
-      
-      return { message: MSG.COMMON.CREATE(`Sports Layout`) };
+        userId,
+        ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.action,
+        ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description,
+      );
+
+      return { message: MSG.COMMON.DELETE(`Sports Layout Section`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
     }
   }
 
-    async getPaginated(
+  async getPaginated(
     listRequestDto: ListRequestDto
   ): Promise<PaginatedResponseDto<SportsLayoutResponseDto>> {
     try {
@@ -345,56 +351,250 @@ export class SportsLayoutService {
     }
   }
 
+  /**
+   * Process file uploads for different section types
+   * Maps fileNames to files and saves them with proper paths
+   * 
+   * Frontend sends: { desktopImage: "hero-desktop-1", mobileImage: "hero-mobile-1" }
+   * fileNames: ["hero-desktop-1", "hero-mobile-1"]
+   * 
+   * Output: desktopImage_09122025143025_516_1127.jpg
+   */
+  private async processFileUploads(
+    rootPath: string,
+    files: Express.Multer.File[],
+    fileNames: string[],
+    formData: any,
+    type: SectionType
+  ): Promise<any> {
+    const { heroImages, tournamentDetails, handBookDetails, photos, videos, ctaBand } = formData;
 
+    // Create a map of fileName -> file for easy lookup
+    const fileMap = new Map<string, Express.Multer.File>();
+    fileNames.forEach((name, index) => {
+      if (files[index]) {
+        fileMap.set(name, files[index]);
+      }
+    });
 
-  async imageUpdate(rootPath, files, fileNames, formData){
-    const { type, heroImages, tournamentDetails, handBookDetails, photos, videos, ctaBand } = formData;
-    let imageList: any = []
-    if(type==SectionType.VIDEO_GALLERY){
-      imageList = await this.fileUploadService.saveVideosLocally(rootPath, files, fileNames);
-    } else {
-      imageList = await this.fileUploadService.saveFilesLocally(rootPath, files, fileNames);
-    }
-        if(type==SectionType.HERO){
-          heroImages.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.desktopImageName);
-            if(desktopImage) el.desktopImage = desktopImage.url;
-            const mobileImage = imageList.find((iml)=> iml.name==el.mobileImageName);
-            if(mobileImage) el.mobileImage = mobileImage.url;
-          })
-        } else if(type==SectionType.TOURNAMENT_DETAILS){
-          const Image = imageList.find((iml)=> iml.name==tournamentDetails.imageName);
-          if(Image) tournamentDetails.imageUrl = Image.url;
-        }
-        else if(type==SectionType.HANDBOOK){
-          const handbookList = Array.isArray(handBookDetails)
-            ? handBookDetails
-            : handBookDetails
-            ? [handBookDetails]
-            : [];
+    switch (type) {
+      case SectionType.HERO:
+        if (heroImages?.length) {
+          // Collect all hero image files
+          const desktopFiles: Express.Multer.File[] = [];
+          const desktopNames: string[] = [];
+          const mobileFiles: Express.Multer.File[] = [];
+          const mobileNames: string[] = [];
 
-          handbookList.forEach((handbook) => {
-            const image = imageList.find((iml)=> iml.name==handbook.imageName);
-            if(image) handbook.imageUrl = image.url;
-            const book = imageList.find((iml)=> iml.name==handbook.handBookName);
-            if(book) handbook.handBookUrl = book.url;
+          heroImages.forEach((el: any, index: number) => {
+            // Check for desktop image - el.desktopImage contains the key like "hero-desktop-1"
+            if (el.desktopImage && fileMap.has(el.desktopImage)) {
+              desktopFiles.push(fileMap.get(el.desktopImage)!);
+              desktopNames.push(`desktopImage_${index + 1}`);
+            }
+            // Check for mobile image - el.mobileImage contains the key like "hero-mobile-1"
+            if (el.mobileImage && fileMap.has(el.mobileImage)) {
+              mobileFiles.push(fileMap.get(el.mobileImage)!);
+              mobileNames.push(`mobileImage_${index + 1}`);
+            }
           });
-          formData.handBookDetails = handbookList;
-        }else if(type==SectionType.PHOTO_GALLERY){
-          photos.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.imageName);
-            if(desktopImage) el.imageUrl = desktopImage.url;
-          })
-        }else if(type==SectionType.VIDEO_GALLERY){
-          videos.forEach((el)=>{
-            const desktopImage = imageList.find((iml)=> iml.name==el.videoName);
-            if(desktopImage) {el.videoUrl = desktopImage.url; el.thumbnailUrl = desktopImage.path;}
-          })
-        }else if(type==SectionType.CTA_BAND){
-          const Image = imageList.find((iml)=> iml.name==ctaBand.backgroundImageName);
-          if(Image) ctaBand.backgroundImage = Image.url;
-        }
 
-        return formData
+          // Upload desktop and mobile images in parallel
+          const [desktopList, mobileList] = await Promise.all([
+            desktopFiles.length
+              ? this.fileUploadService.saveFilesLocally(
+                  `${rootPath}`,
+                  desktopFiles,
+                  desktopNames
+                )
+              : Promise.resolve([]),
+            mobileFiles.length
+              ? this.fileUploadService.saveFilesLocally(
+                  `${rootPath}`,
+                  mobileFiles,
+                  mobileNames
+                )
+              : Promise.resolve([])
+          ]);
+
+          // Map uploaded files back to heroImages
+          let desktopIdx = 0;
+          let mobileIdx = 0;
+          heroImages.forEach((el: any) => {
+            if (el.desktopImage && fileMap.has(el.desktopImage)) {
+              if (desktopList[desktopIdx]) {
+                el.desktopImage = desktopList[desktopIdx].url;
+                desktopIdx++;
+              }
+            }
+            if (el.mobileImage && fileMap.has(el.mobileImage)) {
+              if (mobileList[mobileIdx]) {
+                el.mobileImage = mobileList[mobileIdx].url;
+                mobileIdx++;
+              }
+            }
+          });
+        }
+        break;
+
+      case SectionType.TOURNAMENT_DETAILS:
+        if (tournamentDetails?.imageUrl && fileMap.has(tournamentDetails.imageUrl)) {
+          const imageList = await this.fileUploadService.saveFilesLocally(
+            `${rootPath}`,
+            [fileMap.get(tournamentDetails.imageUrl)!],
+            ['tournamentImage']
+          );
+          if (imageList.length) {
+            tournamentDetails.imageUrl = imageList[0].url;
+          }
+        }
+        break;
+
+      case SectionType.HANDBOOK:
+        if (handBookDetails) {
+          const handbookList = Array.isArray(handBookDetails) ? handBookDetails : [handBookDetails];
+
+          // Collect all handbook files
+          const imageFiles: Express.Multer.File[] = [];
+          const imageNames: string[] = [];
+          const bookFiles: Express.Multer.File[] = [];
+          const bookNames: string[] = [];
+
+          handbookList.forEach((handbook: any, index: number) => {
+            if (handbook.imageUrl && fileMap.has(handbook.imageUrl)) {
+              imageFiles.push(fileMap.get(handbook.imageUrl)!);
+              imageNames.push(`handbookImage_${index + 1}`);
+            }
+            if (handbook.handBookUrl && fileMap.has(handbook.handBookUrl)) {
+              bookFiles.push(fileMap.get(handbook.handBookUrl)!);
+              bookNames.push(`handbook_${index + 1}`);
+            }
+          });
+
+          // Upload all handbook files in parallel
+          const [imageList, bookList] = await Promise.all([
+            imageFiles.length
+              ? this.fileUploadService.saveFilesLocally(
+                  `${rootPath}`,
+                  imageFiles,
+                  imageNames
+                )
+              : Promise.resolve([]),
+            bookFiles.length
+              ? this.fileUploadService.saveFilesLocally(
+                  `${rootPath}`,
+                  bookFiles,
+                  bookNames
+                )
+              : Promise.resolve([])
+          ]);
+
+          // Map uploaded files back to handBookDetails
+          let imgIdx = 0;
+          let bookIdx = 0;
+          handbookList.forEach((handbook: any) => {
+            if (handbook.imageUrl && fileMap.has(handbook.imageUrl)) {
+              if (imageList[imgIdx]) {
+                handbook.imageUrl = imageList[imgIdx].url;
+                imgIdx++;
+              }
+            }
+            if (handbook.handBookUrl && fileMap.has(handbook.handBookUrl)) {
+              if (bookList[bookIdx]) {
+                handbook.handBookUrl = bookList[bookIdx].url;
+                bookIdx++;
+              }
+            }
+          });
+
+          formData.handBookDetails = handbookList;
+        }
+        break;
+
+      case SectionType.PHOTO_GALLERY:
+        if (photos?.length) {
+          // Collect all photo files
+          const photoFiles: Express.Multer.File[] = [];
+          const photoNames: string[] = [];
+
+          photos.forEach((el: any, index: number) => {
+            if (el.imageUrl && fileMap.has(el.imageUrl)) {
+              photoFiles.push(fileMap.get(el.imageUrl)!);
+              photoNames.push(`photo_${index + 1}`);
+            }
+          });
+
+          if (photoFiles.length) {
+            const photoList = await this.fileUploadService.saveFilesLocally(
+              `${rootPath}`,
+              photoFiles,
+              photoNames
+            );
+
+            // Map uploaded files back to photos
+            let photoIdx = 0;
+            photos.forEach((el: any) => {
+              if (el.imageUrl && fileMap.has(el.imageUrl)) {
+                if (photoList[photoIdx]) {
+                  el.imageUrl = photoList[photoIdx].url;
+                  photoIdx++;
+                }
+              }
+            });
+          }
+        }
+        break;
+
+      case SectionType.VIDEO_GALLERY:
+        if (videos?.length) {
+          // Collect all video files
+          const videoFiles: Express.Multer.File[] = [];
+          const videoNames: string[] = [];
+
+          videos.forEach((el: any, index: number) => {
+            if (el.videoUrl && fileMap.has(el.videoUrl)) {
+              videoFiles.push(fileMap.get(el.videoUrl)!);
+              videoNames.push(`video_${index + 1}`);
+            }
+          });
+
+          if (videoFiles.length) {
+            const videoList = await this.fileUploadService.saveVideosLocally(
+              `${rootPath}`,
+              videoFiles,
+              videoNames
+            );
+
+            // Map uploaded files back to videos
+            // videoList returns: { name, url (video path), path (thumbnail path), size, type }
+            let videoIdx = 0;
+            videos.forEach((el: any) => {
+              if (el.videoUrl && fileMap.has(el.videoUrl)) {
+                if (videoList[videoIdx]) {
+                  el.videoUrl = videoList[videoIdx].url;
+                  el.thumbnailUrl = videoList[videoIdx].path;
+                  videoIdx++;
+                }
+              }
+            });
+          }
+        }
+        break;
+
+      case SectionType.CTA_BAND:
+        if (ctaBand?.backgroundImage && fileMap.has(ctaBand.backgroundImage)) {
+          const imageList = await this.fileUploadService.saveFilesLocally(
+            `${rootPath}`,
+            [fileMap.get(ctaBand.backgroundImage)!],
+            ['backgroundImage']
+          );
+          if (imageList.length) {
+            ctaBand.backgroundImage = imageList[0].url;
+          }
+        }
+        break;
+    }
+
+    return formData;
   }
 }
