@@ -1,6 +1,11 @@
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
+
+export enum sportType {
+    VERSUS = 'versus',
+    SCORE = 'score',
+}
 @Schema({
   collection: 'sports',
   timestamps: true,
@@ -25,6 +30,13 @@ export class Sports extends Document {
 
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
+
+  @Prop({
+    type: String,
+    enum: Object.values(sportType),
+    required: true
+  })
+  sportType: sportType;
 }
 
 export const SportsSchema = SchemaFactory.createForClass(Sports);

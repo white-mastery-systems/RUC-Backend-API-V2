@@ -10,10 +10,31 @@ import {
   IsNumber,
   Min,
   Max,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { RegistrationStatus, TournamentStatus } from 'src/common/schemas';
+import { FormatStage, TournamentStructureType } from 'src/common/schemas/tournament/tournaments.schema';
 
+
+class StageDetailsDto {
+  @ApiProperty({ enum: TournamentStructureType})
+  @IsEnum(TournamentStructureType)
+  tournamentStructure: TournamentStructureType;
+
+  @ApiProperty({ description: 'Number of legs', minimum: 1, maximum: 2 })
+  @ValidateIf(o => o.tournamentStructure === TournamentStructureType.ROUND_ROBIN)
+  @IsNumber()
+  @Min(1)
+  @Max(2)
+  numberofLegs: number;
+
+  @ApiProperty({ description: 'Group number', minimum: 1 })
+  @ValidateIf(o => o.tournamentStructure === TournamentStructureType.ROUND_ROBIN)
+  @IsNumber()
+  @Min(1)
+  group: number;
+}
 class ParticipantCategoryDto {
   @ApiProperty({ description: 'Player format ID' })
   @IsMongoId()
@@ -151,9 +172,10 @@ export class CreateTournamentDto {
   @IsMongoId()
   sportsId: string;
 
-  @ApiProperty()
-  @IsMongoId()
-  tournamentStructureId: string;
+  // @ApiProperty({ type: [String], description: 'Array of tournament StructureId MongoDB ObjectIds' })
+  // @IsArray()
+  // @IsMongoId({ each: true })
+  // tournamentStructureId: string[];
 
   @ApiProperty({ type: [String], description: 'Array of participant category MongoDB ObjectIds' })
   @IsArray()
@@ -206,6 +228,16 @@ export class CreateTournamentDto {
   @IsEnum(RegistrationStatus)
   registrationStatus: RegistrationStatus;
 
+  @ApiProperty({ enum: FormatStage, default: FormatStage.SINGLE })
+  @IsEnum(FormatStage)
+  stage: FormatStage;
+
+  @ApiProperty({ type: [StageDetailsDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StageDetailsDto)
+  stageDetails: StageDetailsDto[];
+
   @ApiProperty()
   @IsNumber()
   @Min(0)
@@ -213,8 +245,14 @@ export class CreateTournamentDto {
   progress: number;
 
   @ApiProperty()
+  @IsNumber()
+  @Min(2)
+  participantCount: number;
+
+  @ApiProperty()
   @IsBoolean()
   isActive: boolean;
 
   sponsorsLogoName: string[]
+  sportType: string;
 }

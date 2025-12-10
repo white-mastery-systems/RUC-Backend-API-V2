@@ -43,6 +43,7 @@ import { SSEService } from 'src/modules/common/sse/service';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { TournamentParticipantRepository } from '../repository/tournament-participant.repository';
 import { pid } from 'process';
+import { FormatStage } from 'src/common/schemas/tournament/tournaments.schema';
 
 @Injectable()
 export class TournamentService {
@@ -65,12 +66,20 @@ export class TournamentService {
       name,
       sportsId,
       sportsCategoryId,
-      tournamentStructureId,
+      // tournamentStructureId,
       participantCategoryId,
+      stage,
+      stageDetails
     } = createTournamentDto;
     const isExists = await this.tournamentRepository.findByName('', name);
     if (isExists?.length)
       throw new ConflictException(MSG.ERROR.CONFLICT('Tournament '));
+
+
+    const len = stageDetails?.length ?? 0;
+    if (
+      (stage === FormatStage.SINGLE && len !== 1) ||(stage === FormatStage.MULTIPLE && len !== 2)) {
+        throw new InternalServerErrorException(MSG.ERROR.INVALID('Stage and Structure Id'));}
 
     const sportsPromise = await this.sportsRepository.findOne(sportsId);
 
@@ -90,15 +99,17 @@ export class TournamentService {
         MSG.ERROR.NOT_FOUND('Invalid Sport Category'),
       );
 
-    if (
-      !sportsExists.tournamentFormats?.some(
-        (el) => el._id.toString() == tournamentStructureId,
-      )
-    ) {
-      throw new ConflictException(
-        MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
-      );
-    }
+//     if (
+//   !sportsExists.tournamentFormats?.some(el =>
+//     stageDetails
+//       .map(s => s.tournamentStructureId.toString())
+//       .includes(el._id.toString())
+//   )
+// ) {
+//   throw new ConflictException(
+//     MSG.ERROR.NOT_FOUND('Invalid tournament Structure in stageDetails'),
+//   );
+// }
 
     const isValid = participantCategoryId.every((pc: any) =>
       category?.playerFormats?.some(
@@ -110,6 +121,8 @@ export class TournamentService {
         MSG.ERROR.INVALID('Invalid participant category IDs'),
       );
     }
+
+    createTournamentDto.sportType = sportsExists.sportType;
 
     const tournament =
       await this.tournamentRepository.create(createTournamentDto);
