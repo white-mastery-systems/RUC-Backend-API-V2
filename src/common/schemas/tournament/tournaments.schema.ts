@@ -1,5 +1,14 @@
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { sportType } from '../sports.schema';
+
+
+export enum TournamentStructureType {
+  SINGLE_ELIMINATION = 'single_elimination',
+  DOUBLE_ELIMINATION = 'double_elimination',
+  ROUND_ROBIN = 'round_robin',
+  LEADERBOARD = 'leaderboard',
+}
 
 // Enums for better type safety
 export enum TournamentStatus {
@@ -16,6 +25,11 @@ export enum RegistrationStatus {
     CLOSED = 'Closed',
     FULL = 'Full',
     UPCOMING = 'Upcoming',
+}
+
+export enum FormatStage {
+    SINGLE = 'single',
+    MULTIPLE = 'multiple',
 }
 
 @Schema({ _id: true })
@@ -167,6 +181,24 @@ export class TournamentRules {
 }
 
 
+@Schema()
+export class StageDetails {
+
+    @Prop({
+        type: String,
+        enum: Object.values(TournamentStructureType),
+        default: FormatStage.SINGLE,
+    })
+    tournamentStructure: TournamentStructureType;
+
+    @Prop({ type: Number, default: 1, min: 1, max: 2 })
+    numberofLegs: number;
+
+    @Prop({ type: Number, default: 1 })
+    group: number;
+}
+export const StageDetailsSchema = SchemaFactory.createForClass(StageDetails);
+
 
 
 // Main Tournament Schema
@@ -195,10 +227,6 @@ export class Tournament extends Document {
 
     @Prop({ type: Types.ObjectId, ref: 'Sports', required: true, index: true })
     sportsId: Types.ObjectId;
-
-    // Tournament format comes from the selected sport's available formats
-    @Prop({ type: Types.ObjectId, ref: 'TournamentStructure', required: true })
-    tournamentStructureId: Types.ObjectId; // Selected from Sports.tournamentFormats[]
 
     @Prop({ type: [Types.ObjectId], required: true })
     participantCategoryId: Types.ObjectId[];
@@ -260,6 +288,9 @@ export class Tournament extends Document {
     @Prop({ type: Number, default: 0, min: 0, max: 100 })
     progress: number;
 
+    @Prop({ type: Number, default: 2, min: 2 })
+    participantCount: number;
+
     // System fields
     @Prop({ type: Boolean, default: true })
     isActive: boolean;
@@ -267,6 +298,22 @@ export class Tournament extends Document {
     @Prop({ type: Boolean, default: false })
     isDeleted: boolean;
 
+    @Prop({
+        type: String,
+        enum: Object.values(FormatStage),
+        default: FormatStage.SINGLE,
+    })
+    stage: FormatStage;
+
+    @Prop({ type: [StageDetails], default: [] })
+    stageDetails: StageDetails[]
+
+    @Prop({
+        type: String,
+        enum: Object.values(sportType),
+        required: true
+    })
+    sportType: sportType;
 }
 
 export const TournamentSchema = SchemaFactory.createForClass(Tournament);

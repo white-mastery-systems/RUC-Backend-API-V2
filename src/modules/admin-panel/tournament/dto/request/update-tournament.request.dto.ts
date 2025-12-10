@@ -1,24 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsEnum, IsMongoId, IsNotEmpty, IsNumber, IsString, Max, Min, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsEnum, IsMongoId, IsNotEmpty, IsNumber, IsString, Max, Min, ValidateIf, ValidateNested } from 'class-validator';
 import { RegistrationStatus, TournamentStatus } from 'src/common/schemas';
+import { FormatStage, TournamentStructureType } from 'src/common/schemas/tournament/tournaments.schema';
 
-@Exclude()
-class ParticipantCategoryDto {
-  @Expose()
-  @ApiProperty({ description: 'Player format ID' })
-  @IsMongoId()
-  FormatId: string;
 
-  // @ApiProperty({ description: 'Name', example: "Men's Singles" })
-  // @IsString()
-  // name: string;
-  
-  @Expose()
-  @ApiProperty({ description: 'Number of rounds', example: 3 })
-  @IsNumber()
-  rounds: number;
-}
+
 
 @Exclude()
 class SubLocationDto {
@@ -86,7 +73,6 @@ class ScheduleInfoDto {
   scheduleFileUrl: string;
 }
 
-
 @Exclude()
 class RegistrationSettingsDto {
   @Expose()
@@ -138,21 +124,37 @@ class TournamentRulesDto {
   rulebookUrl: string;
 }
 
-class SponsorInfoDto {
-  @ApiProperty()
-  name: string;
+/* ---------------- Stage Details DTO ---------------- */
 
-  @ApiProperty()
-  logo: string;
+@Exclude()
+class StageDetailsDto {
+  @Expose()
+  @ApiProperty({ enum: TournamentStructureType })
+  @IsEnum(TournamentStructureType)
+  tournamentStructure: TournamentStructureType;
 
-  @ApiProperty()
-  website: string;
+  @Expose()
+  @ApiProperty({ description: "Number of legs", minimum: 1, maximum: 2 })
+  @ValidateIf(o => o.tournamentStructure === TournamentStructureType.ROUND_ROBIN)
+  @IsNumber()
+  @Min(1)
+  @Max(2)
+  numberofLegs: number;
+
+  @Expose()
+  @ApiProperty({ description: "Group count", minimum: 1 })
+  @ValidateIf(o => o.tournamentStructure === TournamentStructureType.ROUND_ROBIN)
+  @IsNumber()
+  @Min(1)
+  group: number;
 }
+
+/* ---------------- Main UpdateTournamentDto ---------------- */
 
 @Exclude()
 export class UpdateTournamentDto {
   @Expose()
-  @ApiProperty({ description: 'Player format ID' })
+  @ApiProperty({ description: "Tournament ID" })
   @IsMongoId()
   _id: string;
 
@@ -185,12 +187,7 @@ export class UpdateTournamentDto {
   sportsId: string;
 
   @Expose()
-  @ApiProperty()
-  @IsMongoId()
-  tournamentStructureId: string;
-
-  @Expose()
-  @ApiProperty({ type: [String], description: 'Array of participant category MongoDB ObjectIds' })
+  @ApiProperty({ type: [String] })
   @IsArray()
   @IsMongoId({ each: true })
   participantCategoryId: string[];
@@ -220,7 +217,6 @@ export class UpdateTournamentDto {
   @Type(() => ScheduleInfoDto)
   schedule: ScheduleInfoDto;
 
-  
   @Expose()
   @ApiProperty({ type: RegistrationSettingsDto })
   @ValidateNested()
@@ -239,17 +235,22 @@ export class UpdateTournamentDto {
   @Type(() => TournamentRulesDto)
   rules: TournamentRulesDto;
 
-  // @ApiProperty({ type: [SponsorInfoDto] })
-  // sponsors: SponsorInfoDto[];
-
-  // @ApiProperty({ enum: TournamentStatus, default: TournamentStatus.ACTIVE })
-  // @IsEnum(TournamentStatus)
-  // status: TournamentStatus;
-
   @Expose()
-  @ApiProperty({ enum: RegistrationStatus, default: RegistrationStatus.OPEN })
+  @ApiProperty({ enum: RegistrationStatus })
   @IsEnum(RegistrationStatus)
   registrationStatus: RegistrationStatus;
+
+  @Expose()
+  @ApiProperty({ enum: FormatStage })
+  @IsEnum(FormatStage)
+  stage: FormatStage;
+
+  @Expose()
+  @ApiProperty({ type: [StageDetailsDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StageDetailsDto)
+  stageDetails: StageDetailsDto[];
 
   @Expose()
   @ApiProperty()
@@ -263,9 +264,18 @@ export class UpdateTournamentDto {
   @IsBoolean()
   isActive: boolean;
 
-  sponsorsLogoName: string[]
-}
+  @Expose()
+  @ApiProperty()
+  @IsNumber()
+  @Min(2)
+  participantCount: number;
 
+  @Expose()
+  @ApiProperty()
+  sportType: string;
+
+  sponsorsLogoName: string[];
+}
 
 
 export class UpdateTournamentStatusDto {
