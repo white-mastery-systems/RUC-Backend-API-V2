@@ -73,12 +73,12 @@ export class TournamentRepository {
   ): Promise<{ count: number; list: Tournament[] }> {
     try {
       const query: any = {
-        isDeleted: false,
+        isDeleted: false
       };
 
-      if (listRequestDto.listType != 'all') {
-        query.galleryType = listRequestDto.listType;
-      } 
+      // if (listRequestDto.listType != 'all') {
+      //   query.galleryType = listRequestDto.listType;
+      // } 
 
       if (listRequestDto.search && listRequestDto.search.trim() !== '') {
         query['$or'] = [
@@ -101,6 +101,8 @@ export class TournamentRepository {
           };
         }
       }
+
+      console.log("query", query)
 
       const List = this.tournamentModel.aggregate([
         { $match: query },

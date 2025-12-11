@@ -24,7 +24,7 @@ export class RegisterRepository {
       return await this.tournamentModel.findOne(
         { _id: new Types.ObjectId(id), 
           isDeleted: false, 
-          status: TournamentStatus.DRAFT, 
+          status: TournamentStatus.ACTIVE, 
           registrationStatus: RegistrationStatus.OPEN 
         }).lean().exec()
     } catch (error) {
@@ -85,7 +85,7 @@ export class RegisterRepository {
       return await this.tournamentModel.findOneAndUpdate(
         { _id,
           isDeleted: false, 
-          status: TournamentStatus.DRAFT, 
+          status: TournamentStatus.ACTIVE, 
           registrationStatus: RegistrationStatus.OPEN 
         },{ $set: { participantCategories } }).lean().exec()
     } catch (error) {

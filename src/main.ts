@@ -17,7 +17,6 @@ import { AuthModule } from './modules/auth/auth.module';
 
 //admin modules
 import { AdminUsersModule } from './modules/admin-panel/admin-users/admin-users.module';
-import { DashboardModule } from './modules/admin-panel/dashboard/dashboard.module';
 import { EventLayoutModule } from './modules/admin-panel/event-layout/event-layout.module';
 import { EventsModule } from './modules/admin-panel/events/events.module';
 import { GalleryModule } from './modules/admin-panel/gallery/gallery.module';
@@ -149,7 +148,7 @@ async function bootstrap() {
     .addBearerAuth() // This will add the authorization header for JWT
     .build();
   const adminPortalDocument = SwaggerModule.createDocument(app, adminPortalConfig, {
-    include: [AdminUsersModule, DashboardModule, EventLayoutModule, EventsModule, GalleryModule, HomeLayoutModule, NewsModule, PlayerManagementModule, SportsCategoryModule, SportsModule, SportsLayoutModule, TournamentModule, TournamentStructureModule],
+    include: [AdminUsersModule, EventLayoutModule, EventsModule, GalleryModule, HomeLayoutModule, NewsModule, PlayerManagementModule, SportsCategoryModule, SportsModule, SportsLayoutModule, TournamentModule, TournamentStructureModule],
   });
   SwaggerModule.setup('api-docs/admin', app, adminPortalDocument);
 

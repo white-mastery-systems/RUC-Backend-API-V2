@@ -46,6 +46,7 @@ export class SponsorImage {
     @Prop()
     status: boolean;
 }
+
 @Schema({ _id: false })
 export class SponsorInfo {
   @Prop({ type: String })

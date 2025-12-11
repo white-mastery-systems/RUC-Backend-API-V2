@@ -521,6 +521,7 @@ export class EventLayoutService {
       formData.ctaBand = ctaBand;
       return formData;
     }
+    
 
     return formData;
   }

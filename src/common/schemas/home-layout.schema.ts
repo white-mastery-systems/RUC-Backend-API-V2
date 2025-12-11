@@ -4,11 +4,130 @@ import { Types, Document } from "mongoose";
 export enum HomeSectionType {
   HERO = 'hero',
   ABOUT = 'about',
+  POSTER_CARDS = 'poster_cards',
   CTA = 'cta',
   NEWSEVENTS = 'news_events',
   PHOTO_GALLERY = 'photo_gallery',
   VIDEO_GALLERY = 'video_gallery',
 }
+
+//hero section
+@Schema({ _id: true })
+export class HeroSlide {
+
+  @Prop({ type: String, required: true })
+  desktopImage: string;
+
+  @Prop({ type: String, required: true })
+  mobileImage: string;
+
+  @Prop({ type: String })
+  heading?: string;
+
+  @Prop({ type: String })
+  subheading?: string;
+
+  @Prop({ type: String })
+  primaryButtonText: string;
+
+  @Prop({ type: String })
+  primaryButtonLink: string;
+
+  @Prop({ type: String })
+  secondaryButtonText: string;
+
+  @Prop({ type: String })
+  secondaryButtonLink: string;
+
+  @Prop({ type: String })
+  tertiaryButtonText: string;
+
+  @Prop({ type: String })
+  tertiaryButtonLink: string;
+
+  @Prop({ type: Number })
+  rank: number;
+}
+const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
+
+
+//about section
+@Schema({ _id: false })
+export class AboutSection {
+  @Prop({ type: String })
+  description?: string;
+
+  @Prop({ type: String })
+  primaryButtonText: string;
+
+  @Prop({ type: String })
+  primaryButtonLink: string;
+
+  @Prop({ type: String })
+  secondaryButtonText: string;
+
+  @Prop({ type: String })
+  secondaryButtonLink: string;
+
+  @Prop([
+    {
+      imageUrl: { type: String, required: true },
+    },
+  ])
+  images: { imageUrl: string }[];
+}
+const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
+
+//poster cards section
+@Schema({ _id: false })
+export class PosterCardItem {
+  @Prop({ type: String })
+  title: string;
+
+  @Prop({ type: String })
+  description: string;
+
+  @Prop({ type: String })
+  dateTime: string;  // Example: "03 September 2025 - 10:00 AM"
+
+  @Prop({ type: String })
+  imageUrl: string;
+
+  @Prop({ type: Number })
+  rank: number;
+}
+
+export const PosterCardItemSchema = SchemaFactory.createForClass(PosterCardItem);
+
+
+//cta section
+@Schema({ timestamps: false })
+export class ctaLayout extends Document {
+  @Prop({
+    type: {
+      label: String,
+      link: String
+    }
+  })
+  mainButton: Record<string, any>;
+
+  @Prop({
+    type: [
+      {
+        title: String,
+        description: String,
+        buttonLabel: String,
+        buttonLink: String
+      }
+    ]
+  })
+  cards: Array<Record<string, any>>;
+
+  @Prop()
+  backgroundImage: string;
+}
+const ctaLayoutSchema = SchemaFactory.createForClass(ctaLayout);
+
 
 @Schema({ _id: false })
 export class PhotoItem {
@@ -47,108 +166,7 @@ export class VideoItem {
 const VideoItemSchema = SchemaFactory.createForClass(VideoItem);
 
 
-@Schema({ _id: false })
-export class HeroSlide {
 
-  @Prop({ type: String, required: true })
-  desktopImage: string;
-
-  @Prop({ type: String, required: true })
-  mobileImage: string;
-
-  @Prop({ type: String })
-  heading?: string;
-
-  @Prop({ type: String })
-  subheading?: string;
-
-  @Prop({ type: String })
-  primaryButtonText: string;
-
-  @Prop({ type: String })
-  primaryButtonLink: string;
-
-  @Prop({ type: String })
-  secondaryButtonText: string;
-
-  @Prop({ type: String })
-  secondaryButtonLink: string;
-
-  @Prop({ type: String })
-  tertiaryButtonText: string;
-
-  @Prop({ type: String })
-  tertiaryButtonLink: string;
-
-  @Prop({ type: Number })
-  rank: number;
-
-  @Prop({ type: Boolean, default: true })
-  isActive: boolean;
-}
-const HeroSlideSchema = SchemaFactory.createForClass(HeroSlide);
-
-
-@Schema({ _id: false })
-export class AboutPhotoItem {
-  @Prop({ type: String, required: true })
-  imageUrl: string;
-}
-const AboutPhotoItemSchema = SchemaFactory.createForClass(AboutPhotoItem);
-
-
-@Schema({ _id: false })
-export class AboutSection {
-
-  @Prop({ type: String })
-  description?: string;
-
-  @Prop({ type: String })
-  primaryButtonText: string;
-
-  @Prop({ type: String })
-  primaryButtonLink: string;
-
-  @Prop({ type: String })
-  secondaryButtonText: string;
-
-  @Prop({ type: String })
-  secondaryButtonLink: string;
-
-  @Prop({ type: [AboutPhotoItemSchema] })
-  images: AboutPhotoItem[];
-
-}
-const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
-
-
-@Schema({ timestamps: false })
-export class ctaLayout extends Document {
-  @Prop({
-    type: {
-      label: String,
-      link: String
-    }
-  })
-  mainButton: Record<string, any>;
-
-  @Prop({
-    type: [
-      {
-        title: String,
-        description: String,
-        buttonLabel: String,
-        buttonLink: String
-      }
-    ]
-  })
-  cards: Array<Record<string, any>>;
-
-  @Prop()
-  backgroundImage: string;
-}
-
-export const ctaLayoutSchema = SchemaFactory.createForClass(ctaLayout);
 
 
 @Schema({ _id: true })
@@ -174,6 +192,9 @@ class sectionList {
 
   @Prop({ type: () => AboutSectionSchema })
   aboutDetails: AboutSection;
+
+  @Prop({ type: [PosterCardItemSchema] })
+  posterCards: PosterCardItem[];
 
   @Prop({ type: () => ctaLayoutSchema })
   ctaDetails: ctaLayout;

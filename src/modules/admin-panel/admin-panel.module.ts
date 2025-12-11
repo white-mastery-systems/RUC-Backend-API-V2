@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { AdminUsersModule } from './admin-users/admin-users.module';
-import { DashboardModule } from './dashboard/dashboard.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SportsCategoryModule } from './sport-category/sport-category.module';
 import { TournamentStructureModule } from './tournament-structure/tournament-structure.module';
@@ -16,6 +15,6 @@ import { HomeLayoutModule } from './home-layout/home-layout.module';
 import { NewsModule } from './news/news.module';
 
 @Module({
-  imports: [EventsModule, GalleryModule, AdminUsersModule, DashboardModule, SportsCategoryModule, TournamentStructureModule, SportsModule, TournamentModule, PlayerManagementModule, SportsLayoutModule, EventLayoutModule, HomeLayoutModule, NewsModule, ScheduleModule.forRoot()]
+  imports: [EventsModule, GalleryModule, AdminUsersModule, SportsCategoryModule, TournamentStructureModule, SportsModule, TournamentModule, PlayerManagementModule, SportsLayoutModule, EventLayoutModule, HomeLayoutModule, NewsModule, ScheduleModule.forRoot()]
 })
 export class AdminPanelModule {}

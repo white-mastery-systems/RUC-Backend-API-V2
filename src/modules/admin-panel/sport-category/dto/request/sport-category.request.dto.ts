@@ -1,12 +1,13 @@
-import { 
-  IsString, 
-  IsNotEmpty, 
-  IsBoolean, 
-  IsOptional, 
-  IsArray, 
+import {
+  IsString,
+  IsNotEmpty,
+  IsBoolean,
+  IsOptional,
+  IsArray,
   ArrayUnique,
   ValidateNested,
-  IsEnum
+  IsEnum,
+  IsNumber
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -18,6 +19,12 @@ export class PlayerFormatDto {
   @IsString()
   @IsNotEmpty()
   formatName: string;
+
+  @ApiProperty({ description: 'Player Count', example: 10 })
+  @IsNumber()
+  @IsNotEmpty()
+  @Transform(({ value }) => Number(value))
+  memberCount: number;
 
   @ApiProperty({ description: 'Format type', enum: ['Singles', 'Team'], example: 'Team' })
   @IsEnum(['Singles', 'Team'])
@@ -84,7 +91,7 @@ export class CreateSportsCategoryDto {
 
 // Update DTO
 export class UpdateSportsCategoryDto extends CreateSportsCategoryDto {
-    @IsMongoId({ message: 'Invalid id' })
+  @IsMongoId({ message: 'Invalid id' })
   @IsNotEmpty()
   @Transform(({ value }) => value.toString())
   @ApiProperty({
@@ -98,7 +105,7 @@ export class UpdateSportsCategoryDto extends CreateSportsCategoryDto {
 
 // Update Status DTO
 export class UpdateSportsCategoryStatusDto {
-    
+
   @IsNotEmpty()
   @Transform(({ value }) => value.toString())
   @IsMongoId({ message: 'Invalid id' })
@@ -108,7 +115,7 @@ export class UpdateSportsCategoryStatusDto {
   })
   _id: string;
 
-    @ApiProperty({ description: 'Active status of category', example: true, default: true })
+  @ApiProperty({ description: 'Active status of category', example: true, default: true })
   @IsBoolean()
   @IsOptional()
   @Transform(({ value }) => {

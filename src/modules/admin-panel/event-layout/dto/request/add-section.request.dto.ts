@@ -88,6 +88,23 @@ export class CtaBandPayloadDto {
   @IsOptional() @IsString() secondaryButtonLink?: string;
 }
 
+export class PosterCardItemDto {
+  @IsString()
+  title: string;
+
+  @IsString()
+  description: string;
+
+  @IsString()
+  dateTime: string;
+
+  @IsString()
+  imageUrl: string;
+
+  @IsNumber()
+  rank: number;
+}
+
 export class BaseSectionDto {
   @IsMongoId()
   eventId: string;
@@ -133,6 +150,12 @@ export class SaveLayoutSectionDto extends BaseSectionDto {
   @ValidateNested()
   @Type(() => CounterPayloadDto)
   counterDetails?: CounterPayloadDto;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PosterCardItemDto)
+  posterCards?: PosterCardItemDto[];
 
   @IsOptional()
   @ValidateNested()

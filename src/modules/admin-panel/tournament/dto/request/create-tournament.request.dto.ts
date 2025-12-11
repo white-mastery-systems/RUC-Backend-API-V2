@@ -13,12 +13,12 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { RegistrationStatus, TournamentStatus } from 'src/common/schemas';
+import { RegistrationStatus } from 'src/common/schemas';
 import { FormatStage, TournamentStructureType } from 'src/common/schemas/tournament/tournaments.schema';
 
 
 class StageDetailsDto {
-  @ApiProperty({ enum: TournamentStructureType})
+  @ApiProperty({ enum: TournamentStructureType })
   @IsEnum(TournamentStructureType)
   tournamentStructure: TournamentStructureType;
 
@@ -34,19 +34,6 @@ class StageDetailsDto {
   @IsNumber()
   @Min(1)
   group: number;
-}
-class ParticipantCategoryDto {
-  @ApiProperty({ description: 'Player format ID' })
-  @IsMongoId()
-  FormatId: string;
-
-  // @ApiProperty({ description: 'Name', example: "Men's Singles" })
-  // @IsString()
-  // name: string;
-
-  @ApiProperty({ description: 'Number of rounds', example: 3 })
-  @IsNumber()
-  rounds: number;
 }
 
 class SubLocationDto {
@@ -138,17 +125,6 @@ class TournamentRulesDto {
   rulebookUrl: string;
 }
 
-class SponsorInfoDto {
-  @ApiProperty()
-  name: string;
-
-  @ApiProperty()
-  logo: string;
-
-  @ApiProperty()
-  website: string;
-}
-
 export class CreateTournamentDto {
   @ApiProperty()
   @IsString()
@@ -171,11 +147,6 @@ export class CreateTournamentDto {
   @ApiProperty()
   @IsMongoId()
   sportsId: string;
-
-  // @ApiProperty({ type: [String], description: 'Array of tournament StructureId MongoDB ObjectIds' })
-  // @IsArray()
-  // @IsMongoId({ each: true })
-  // tournamentStructureId: string[];
 
   @ApiProperty({ type: [String], description: 'Array of participant category MongoDB ObjectIds' })
   @IsArray()
@@ -216,13 +187,6 @@ export class CreateTournamentDto {
   @ValidateNested()
   @Type(() => TournamentRulesDto)
   rules: TournamentRulesDto;
-
-  // @ApiProperty({ type: [SponsorInfoDto] })
-  // sponsors: SponsorInfoDto[];
-
-  // @ApiProperty({ enum: TournamentStatus, default: TournamentStatus.ACTIVE })
-  // @IsEnum(TournamentStatus)
-  // status: TournamentStatus;
 
   @ApiProperty({ enum: RegistrationStatus, default: RegistrationStatus.OPEN })
   @IsEnum(RegistrationStatus)

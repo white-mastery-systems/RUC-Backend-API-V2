@@ -10,6 +10,7 @@ export enum EventSectionType {
   PHOTO_GALLERY = 'photo_gallery',
   VIDEO_GALLERY = 'video_gallery',
   CTA_BAND = 'cta_band',
+  POSTER_CARDS = 'poster_cards'
 }
 
 //hero slider section
@@ -78,6 +79,28 @@ export class CounterSection {
   secondaryButtonLink: string;
 }
 export const CounterSectionSchema = SchemaFactory.createForClass(CounterSection);
+
+
+//poster cards section
+@Schema({ _id: false })
+export class PosterCardItem {
+  @Prop({ type: String })
+  title: string;
+
+  @Prop({ type: String })
+  description: string;
+
+  @Prop({ type: String })
+  dateTime: string;  // Example: "03 September 2025 - 10:00 AM"
+
+  @Prop({ type: String })
+  imageUrl: string;
+
+  @Prop({ type: Number })
+  rank: number;
+}
+
+export const PosterCardItemSchema = SchemaFactory.createForClass(PosterCardItem);
 
 //event details section
 @Schema({ _id: false })
@@ -223,6 +246,9 @@ export class LayoutsectionList {
 
   @Prop({ type: CounterSectionSchema })
   counterDetails: CounterSection;
+
+  @Prop({ type: [PosterCardItemSchema] })
+  posterCards: PosterCardItem[];
 
   @Prop({ type: EventDetailsSchema })
   eventDetails: EventDetails;

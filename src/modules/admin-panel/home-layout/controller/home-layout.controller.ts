@@ -11,12 +11,12 @@ import {
   ValidationPipe,
   BadRequestException,
   UploadedFiles,
-  UseInterceptors,
+  UseInterceptors, HttpException
 } from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiOperation, ApiExcludeEndpoint } from '@nestjs/swagger';
 import { Auth } from 'src/common/decorators';
-import { MSG, TITLE } from 'src/common/constants';
-import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
+import { TITLE } from 'src/common/constants';
+import { IsMongoIdDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
 import { HomeLayoutService } from '../service';
 import {
@@ -33,9 +33,9 @@ import { extractValidationMessages } from 'src/utils';
 @Auth()
 @Controller('admin/home-layout')
 export class HomeLayoutController {
-  constructor(private readonly service: HomeLayoutService) {}
+  constructor(private readonly service: HomeLayoutService) { }
 
-  // ------------------ LAYOUT CRUD ------------------
+
   @Get()
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ALL('Home Layout') })
   getAll() {
@@ -108,7 +108,12 @@ export class HomeLayoutController {
     return this.handleSaveSection(req, formData, files, true);
   }
 
-  private async handleSaveSection(req: AuthRequest, formData: any, files: Express.Multer.File[], isEdit: boolean) {
+  private async handleSaveSection(
+    req: AuthRequest,
+    formData: any,
+    files: any[],
+    isEdit: boolean
+  ) {
     try {
       if (!formData.data || typeof formData.data !== 'string') {
         throw new BadRequestException('Invalid request payload');
@@ -117,19 +122,26 @@ export class HomeLayoutController {
       formData.data = JSON.parse(formData.data);
       const dto = plainToInstance(SaveHomeLayoutSectionDto, formData.data);
 
+      // ensure userId is set BEFORE validation
+      (dto as any).userId = req.user.id;
+
       const errors = await validate(dto);
       if (errors.length) throw new BadRequestException(extractValidationMessages(errors).join(', '));
 
       const fileNames = formData.fileNames ? JSON.parse(formData.fileNames) : [];
-      formData.data.userId = req.user.id;
+
+      // small check: ensure files is array
+      files = files ?? [];
 
       return isEdit
         ? this.service.updateSection(dto, fileNames, files, req.user.id)
         : this.service.createSection(dto, fileNames, files, req.user.id);
     } catch (error) {
+      if (error instanceof HttpException) throw error;
       throw new BadRequestException(error.message);
     }
   }
+
 
   // ------------------ SECTION STATUS & DELETE ------------------
   @Patch('section/:id/:sectionId')
