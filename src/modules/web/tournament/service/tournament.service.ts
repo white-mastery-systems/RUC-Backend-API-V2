@@ -129,9 +129,9 @@ export class TournamentService {
             if(roel.participant1){
             const participant = cateDetails.participant.find((el)=> el._id.toString()==roel.participant1);
             const participantDoc = playerList.filter((pl: any) =>participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el)=> el.firstName+ " "+el.middleName+" "+el.lastName).join('/')
+            roel.participant1Name = participantDoc.map((el: any)=> el.firstName+ " "+el.middleName+" "+el.lastName).join('/')
             roel.p1list = roel.p1Details.playerId.map((el)=>{
-              const onePlayer = participantDoc.find((pl:any)=> el==pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl:any)=> el==pl._id.toString())
               if(onePlayer)
                  return { id: el, name: onePlayer.firstName+ " "+onePlayer.middleName+" "+onePlayer.lastName, passportPhoto: onePlayer.passportPhoto,gender: onePlayer.gender }
             })
@@ -139,9 +139,9 @@ export class TournamentService {
           if(roel.participant2){
             const participant = cateDetails.participant.find((el)=> el._id.toString()==roel.participant2);
             const participantDoc = playerList.filter((pl: any) =>participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el)=> el.firstName+ " "+el.middleName+" "+el.lastName).join('/')
+            roel.participant2Name = participantDoc.map((el: any)=> el.firstName+ " "+el.middleName+" "+el.lastName).join('/')
             roel.p2list = roel.p2Details.playerId.map((el)=>{
-              const onePlayer = participantDoc.find((pl:any)=> el==pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl:any)=> el==pl._id.toString())
               if(onePlayer)
                  return { id: el, name: onePlayer.firstName+ " "+onePlayer.middleName+" "+onePlayer.lastName, passportPhoto: onePlayer.passportPhoto,gender: onePlayer.gender }
             })
@@ -274,7 +274,7 @@ const roundList = matchList?.flatMap(ma =>
         if(lima.participant1.playerId){
           lima.participant1.playerlist = []
           lima.participant1.playerId.map((el)=>{
-            const pdoc = playerList.find((pl:any)=> pl._id.toString() == el.toString())
+            const pdoc :any= playerList.find((pl:any)=> pl._id.toString() == el.toString())
             if(pdoc){
               lima.participant1.playerlist.push({ _id: pdoc._id, name: pdoc.firstName+" "+pdoc.middleName+" "+pdoc.lastName, profile: pdoc.passportPhoto });
             }
@@ -283,7 +283,7 @@ const roundList = matchList?.flatMap(ma =>
         if(lima.participant2.playerId){
           lima.participant2.playerlist = []
           lima.participant2.playerId.map((el)=>{
-            const pdoc = playerList.find((pl:any)=> pl._id.toString() == el.toString())
+            const pdoc: any = playerList.find((pl:any)=> pl._id.toString() == el.toString())
             if(pdoc){
               lima.participant2.playerlist.push({ _id: pdoc._id, name: pdoc.firstName+" "+pdoc.middleName+" "+pdoc.lastName, profile: pdoc.passportPhoto });
             }

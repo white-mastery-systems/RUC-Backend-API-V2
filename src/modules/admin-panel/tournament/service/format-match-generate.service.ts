@@ -1,223 +1,231 @@
 import { Injectable } from '@nestjs/common';
-import { Types } from 'mongoose';
-import { Match } from 'src/common/schemas/tournament/match.schema';
 
 @Injectable()
-export class MatchRoundsService {
-  /**
-   * Generate rounds based on tournament format
-   */
-  generateRounds(format: string, participants: Types.ObjectId[], tournamentId: Types.ObjectId, sportId: Types.ObjectId, participantCategoryId: Types.ObjectId) {
-    switch (format.toLowerCase()) {
-      case 'single elimination':
-        return this.generateSingleElimination(participants, tournamentId, sportId, participantCategoryId);
-      case 'double elimination':
-        return this.generateDoubleElimination(participants, tournamentId, sportId, participantCategoryId);
-      case 'round robin':
-        return this.generateRoundRobin(participants, tournamentId, sportId, participantCategoryId);
-      case 'group stage + knockout':
-        return this.generateGroupStageKnockout(participants, tournamentId, sportId, participantCategoryId);
-      case 'swiss system':
-        return this.generateSwissSystem(participants, tournamentId, sportId, participantCategoryId);
-      case 'league format':
-        return this.generateLeagueFormat(participants, tournamentId, sportId, participantCategoryId);
-      case 'leaderboard format':
-        return this.generateLeaderboardFormat(participants, tournamentId, sportId, participantCategoryId);
-      case 'heats / qualifiers':
-        return this.generateHeatsFormat(participants, tournamentId, sportId, participantCategoryId);
-      case 'time trials':
-        return this.generateTimeTrials(participants, tournamentId, sportId, participantCategoryId);
-      case 'points race / series':
-        return this.generatePointsSeries(participants, tournamentId, sportId, participantCategoryId);
-      case 'team league + playoffs':
-        return this.generateLeaguePlayoffs(participants, tournamentId, sportId, participantCategoryId);
-      case 'heats + finals':
-        return this.generateHeatsFinals(participants, tournamentId, sportId, participantCategoryId);
-      default:
-        throw new Error('Invalid format');
+export class MatchGeneratorService {
+
+  /** Normalize participants to 4 / 8 / 16 / 32 by adding BYEs */
+  normalizeParticipantsForDE(participants: any[]) {
+    const valid = [4, 8, 16, 32];
+    let target = valid.find(v => v >= participants.length);
+
+    if (!target) target = 32;
+
+    const missing = target - participants.length;
+
+    for (let i = 0; i < missing; i++) {
+      participants.push({ _id: null, isBye: true }); // AUTO BYE
     }
+
+    return participants;
   }
 
-  /** ---------------- 🏆 1. Single Elimination ---------------- */
-  private generateSingleElimination(participants: Types.ObjectId[], tournamentId, sportId, participantCategoryId) {
-    const matches: Partial<Match>[] = [];
-    let roundIdx = 1;
-    let roundParticipants = [...participants];
-    while (roundParticipants.length > 1) {
-      const roundMatches: Partial<Match>[] = [];
-      for (let i = 0; i < roundParticipants.length; i += 2) {
-        roundMatches.push({
-          tournamentId,
-          sportId,
-          participantCategoryId,
-          roundIdx,
-          roundName: this.getRoundName(roundIdx, roundParticipants.length),
-          matchIndex: i / 2 + 1,
-          participant1: roundParticipants[i],
-          participant2: roundParticipants[i + 1],
-          status: 'scheduled',
-        });
-      }
-      matches.push(...roundMatches);
-      roundParticipants = roundMatches.map(() => new Types.ObjectId()); // simulate winners
-      roundIdx++;
-    }
-    return matches;
-  }
+  /** =====================================================
+   *  MAIN ENTRY
+   * ===================================================== */
+  async generateTournamentMatches(stageDetails, participants, payload) {
 
-  /** ---------------- 🏆 2. Double Elimination ---------------- */
-  private generateDoubleElimination(participants: Types.ObjectId[], tournamentId, sportId, participantCategoryId) {
-    // Simplified version with winners/losers brackets
-    const winnerBracket = this.generateSingleElimination(participants, tournamentId, sportId, participantCategoryId);
-    const loserBracket = winnerBracket.map(m => ({ ...m, roundName: `Losers ${m.roundName}` }));
-    return [...winnerBracket, ...loserBracket];
-  }
-
-  /** ---------------- ⚽ 3. Round Robin ---------------- */
-  private generateRoundRobin(participants: Types.ObjectId[], tournamentId, sportId, participantCategoryId) {
-    const matches: Partial<Match>[] = [];
-    let roundIdx = 1;
-    for (let i = 0; i < participants.length - 1; i++) {
-      for (let j = i + 1; j < participants.length; j++) {
-        matches.push({
-          tournamentId,
-          sportId,
-          participantCategoryId,
-          roundIdx,
-          roundName: `Round ${roundIdx}`,
-          matchIndex: matches.length + 1,
-          participant1: participants[i],
-          participant2: participants[j],
-          status: 'scheduled',
-        });
-      }
-      roundIdx++;
-    }
-    return matches;
-  }
-
-  /** ---------------- ⚽ 4. Group Stage + Knockout ---------------- */
-  private generateGroupStageKnockout(participants: Types.ObjectId[], tournamentId, sportId, participantCategoryId) {
-    const groupSize = 4;
-    const groups = this.chunkArray(participants, groupSize);
-    const groupMatches = groups.flatMap((group, idx) =>
-      this.generateRoundRobin(group, tournamentId, sportId, participantCategoryId)
-        .map(m => ({ ...m, roundName: `Group ${idx + 1}` })),
+    participants = participants.map(p =>
+      typeof p === "number" ? { _id: p } : p
     );
-    const topTeams = groups.map(() => new Types.ObjectId()); // simulate qualified
-    const knockoutMatches = this.generateSingleElimination(topTeams, tournamentId, sportId, participantCategoryId);
-    return [...groupMatches, ...knockoutMatches];
-  }
 
-  /** ---------------- ⚙️ 5. Swiss System ---------------- */
-  private generateSwissSystem(participants: Types.ObjectId[], tournamentId, sportId, participantCategoryId) {
-    const rounds = Math.ceil(Math.log2(participants.length)) + 1;
-    const matches: Partial<Match>[] = [];
-    for (let i = 1; i <= rounds; i++) {
-      const shuffled = [...participants].sort(() => Math.random() - 0.5);
-      for (let j = 0; j < shuffled.length; j += 2) {
-        matches.push({
-          tournamentId,
-          sportId,
-          participantCategoryId,
-          roundIdx: i,
-          roundName: `Round ${i}`,
-          matchIndex: j / 2 + 1,
-          participant1: shuffled[j],
-          participant2: shuffled[j + 1],
-          status: 'scheduled',
-        });
+    const allMatches: any[] = [];
+
+    let stageParticipants = participants;
+    let matchIndex = 1;
+
+    for (let stage of stageDetails) {
+
+      // ROUND ROBIN
+      if (stage.tournamentStructure === "round_robin") {
+        const result = this.generateRoundRobinStage(stage, stageParticipants, payload, matchIndex);
+        allMatches.push(...result.matches);
+        matchIndex += result.matches.length;
+
+        stageParticipants = result.qualifiers; // ALL qualify
+      }
+
+      // SINGLE ELIMINATION
+      if (stage.tournamentStructure === "single_elimination") {
+        const result = this.generateSingleEliminationStage(stageParticipants, payload, matchIndex);
+        allMatches.push(...result.matches);
+        matchIndex += result.matches.length;
+      }
+
+      // DOUBLE ELIMINATION (now supports ANY count)
+      if (stage.tournamentStructure === "double_elimination") {
+
+        // 🔥 FIX: Normalize participant list
+        stageParticipants = this.normalizeParticipantsForDE(stageParticipants);
+
+        const result = this.generateDoubleEliminationStage(stageParticipants, payload, matchIndex);
+        allMatches.push(...result.matches);
+        matchIndex += result.matches.length;
       }
     }
-    return matches;
+
+    return allMatches;
   }
 
-  /** ---------------- ⚽ 6. League Format ---------------- */
-  private generateLeagueFormat(participants, tournamentId, sportId, participantCategoryId) {
-    return this.generateRoundRobin(participants, tournamentId, sportId, participantCategoryId);
+  /** =====================================================
+   *  ROUND ROBIN
+   * ===================================================== */
+  generateRoundRobinStage(stage, participants, payload, startIndex) {
+    const matches: any[] = [];
+    const { group, numberofLegs } = stage;
+
+    const perGroup = Math.ceil(participants.length / group);
+
+    let matchIndex = startIndex;
+    let roundIdx = 1;
+
+    const qualifiers: any[] = [];
+
+    for (let g = 0; g < group; g++) {
+
+      const groupPlayers = participants.slice(g * perGroup, (g + 1) * perGroup);
+
+      const pairs: any[] = [];
+      for (let i = 0; i < groupPlayers.length; i++) {
+        for (let j = i + 1; j < groupPlayers.length; j++) {
+          pairs.push([groupPlayers[i], groupPlayers[j]]);
+        }
+      }
+
+      for (let leg = 1; leg <= numberofLegs; leg++) {
+        for (const [p1, p2] of pairs) {
+          matches.push({
+            participantCategoryId: payload.participantCategoryId,
+            sportId: payload.sportId,
+            tournamentId: payload.tournamentId,
+
+            roundIdx,
+            roundName: `Group ${g + 1} • Leg ${leg}`,
+            matchIndex: matchIndex++,
+
+            participant1: p1._id,
+            participant2: p2._id,
+            status: "scheduled",
+            participant: []
+          });
+        }
+        roundIdx++;
+      }
+
+      qualifiers.push(...groupPlayers);
+    }
+
+    return { matches, qualifiers };
   }
 
-  /** ---------------- 🏁 7. Leaderboard Format ---------------- */
-  private generateLeaderboardFormat(participants, tournamentId, sportId, participantCategoryId) {
-    return participants.map((p, i) => ({
-      tournamentId,
-      sportId,
-      participantCategoryId,
-      roundIdx: 1,
-      roundName: 'Leaderboard',
-      matchIndex: i + 1,
-      participant1: p,
-      status: 'scheduled',
-    }));
-  }
+  /** =====================================================
+   *  SINGLE ELIMINATION
+   * ===================================================== */
+  generateSingleEliminationStage(participants, payload, startIndex) {
+    const matches: any[] = [];
+    let matchIndex = startIndex;
 
-  /** ---------------- 🔥 8. Heats / Qualifiers ---------------- */
-  private generateHeatsFormat(participants, tournamentId, sportId, participantCategoryId) {
-    const heatSize = 4;
-    const heats = this.chunkArray(participants, heatSize);
-    return heats.flatMap((heat, idx) =>
-      heat.map((p, i) => ({
-        tournamentId,
-        sportId,
-        participantCategoryId,
+    for (let i = 0; i < participants.length; i += 2) {
+      matches.push({
+        participantCategoryId: payload.participantCategoryId,
+        sportId: payload.sportId,
+        tournamentId: payload.tournamentId,
+
         roundIdx: 1,
-        roundName: `Heat ${idx + 1}`,
-        matchIndex: i + 1,
-        participant1: p,
-        status: 'scheduled',
-      })),
-    );
+        roundName: "Knockout Round",
+        matchIndex: matchIndex++,
+
+        participant1: participants[i]?._id || null,
+        participant2: participants[i + 1]?._id || null,
+
+        status: "scheduled",
+        participant: []
+      });
+    }
+
+    return { matches };
   }
 
-  /** ---------------- ⏱️ 9. Time Trials ---------------- */
-  private generateTimeTrials(participants, tournamentId, sportId, participantCategoryId) {
-    return participants.map((p, i) => ({
-      tournamentId,
-      sportId,
-      participantCategoryId,
-      roundIdx: 1,
-      roundName: 'Time Trial',
-      matchIndex: i + 1,
-      participant1: p,
-      status: 'scheduled',
-    }));
-  }
+  /** =====================================================
+   *  DOUBLE ELIMINATION (NOW WORKS FOR ANY PLAYER COUNT)
+   * ===================================================== */
+  generateDoubleEliminationStage(participants, payload, startIndex) {
+    const matches: any[] = [];
+    let matchIndex = startIndex;
 
-  /** ---------------- 🪙 10. Points Race / Series ---------------- */
-  private generatePointsSeries(participants, tournamentId, sportId, participantCategoryId) {
-    return this.generateRoundRobin(participants, tournamentId, sportId, participantCategoryId);
-  }
+    const total = participants.length;
 
-  /** ---------------- ⚾ 11. Team League + Playoffs ---------------- */
-  private generateLeaguePlayoffs(participants, tournamentId, sportId, participantCategoryId) {
-    const leagueMatches = this.generateRoundRobin(participants, tournamentId, sportId, participantCategoryId);
-    const playoffs = this.generateSingleElimination(participants.slice(0, 4), tournamentId, sportId, participantCategoryId);
-    return [...leagueMatches, ...playoffs];
-  }
+    /** WINNER BRACKET */
+    const WB = [total / 2, total / 4, 1];
+    let p = participants;
+    let roundIdx = 1;
 
-  /** ---------------- 🥇 12. Heats + Finals ---------------- */
-  private generateHeatsFinals(participants, tournamentId, sportId, participantCategoryId) {
-    const heats = this.generateHeatsFormat(participants, tournamentId, sportId, participantCategoryId);
-    const finalists = heats.slice(0, 4).map(() => new Types.ObjectId());
-    const finals = this.generateSingleElimination(finalists, tournamentId, sportId, participantCategoryId);
-    return [...heats, ...finals];
-  }
+    for (let count of WB) {
+      for (let i = 0; i < count; i++) {
+        matches.push({
+          participantCategoryId: payload.participantCategoryId,
+          sportId: payload.sportId,
+          tournamentId: payload.tournamentId,
 
-  /** Utility: split array into groups */
-  private chunkArray(arr: any[], size: number) {
-    const res: any = [];
-    for (let i = 0; i < arr.length; i += size) res.push(arr.slice(i, i + size));
-    return res;
-  }
+          roundIdx,
+          roundName: `Winner Bracket - Round ${roundIdx}`,
+          matchIndex: matchIndex++,
 
-  /** Utility: round name by count */
-  private getRoundName(roundIdx: number, size: number) {
-    const names = {
-      2: 'Final',
-      4: 'Semi Final',
-      8: 'Quarter Final',
-      16: 'Round of 16',
+          participant1: p[i * 2]?._id || null,
+          participant2: p[i * 2 + 1]?._id || null,
+          status: "scheduled",
+          participant: [],
+          bracket: "WB"
+        });
+      }
+      p = new Array(count).fill(null);
+      roundIdx++;
+    }
+
+    /** LOSER BRACKET */
+    const LB_MAP = {
+      4:  [1,1],
+      8:  [2,2,1,1],
+      16: [4,4,2,2,1,1],
+      32: [8,8,4,4,2,2,1,1]
     };
-    return names[size] || `Round ${roundIdx}`;
+
+    let lbIdx = 1;
+
+    for (let count of LB_MAP[total]) {
+      for (let i = 0; i < count; i++) {
+        matches.push({
+          participantCategoryId: payload.participantCategoryId,
+          sportId: payload.sportId,
+          tournamentId: payload.tournamentId,
+
+          roundIdx: lbIdx,
+          roundName: `Loser Bracket - Round ${lbIdx}`,
+          matchIndex: matchIndex++,
+          participant1: null,
+          participant2: null,
+          status: "scheduled",
+          participant: [],
+          bracket: "LB"
+        });
+      }
+      lbIdx++;
+    }
+
+    /** FINAL */
+    matches.push({
+      participantCategoryId: payload.participantCategoryId,
+      sportId: payload.sportId,
+      tournamentId: payload.tournamentId,
+      roundIdx: 100,
+      roundName: "Grand Final",
+      matchIndex: matchIndex++,
+      participant1: null,
+      participant2: null,
+      status: "scheduled",
+      participant: [],
+      bracket: "FINAL"
+    });
+
+    return { matches };
   }
 }

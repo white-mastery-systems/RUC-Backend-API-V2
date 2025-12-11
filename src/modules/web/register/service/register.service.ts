@@ -117,7 +117,7 @@ let participantIds: any = []
     participantList = [ ...(participantList?.length ? participantList: []), ...participantDoc]
     let partIds: any = []
     participant.map((pa)=>{
-      const newpa = participantList?.find((el)=>el.email==pa.email);
+      const newpa = participantList?.find((el: any)=>el.email==pa.email);
       if(newpa){
         pa._id = newpa._id;
         partIds.push(pa._id.toString())

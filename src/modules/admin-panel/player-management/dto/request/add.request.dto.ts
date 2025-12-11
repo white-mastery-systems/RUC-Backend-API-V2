@@ -9,6 +9,7 @@ import {
   IsBoolean,
   IsDateString,
   ArrayNotEmpty,
+  IsOptional,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -189,4 +190,8 @@ export class RegistrationDto {
   @ValidateNested({ each: true })
   @Type(() => ParticipantDto)
   participant: ParticipantDto[];
+
+  @ApiProperty({ type: [ParticipantDto] })
+  @IsOptional()
+  fileNames: string[]
 }

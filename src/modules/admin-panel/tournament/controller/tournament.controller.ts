@@ -261,6 +261,22 @@ export class TournamentController {
     return this.tournamentService.playerSelect(updatePlayerSelectDto);
   }
 
+
+  @Post('generate-match')
+  @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Player') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.STATUS_UPDATE('Player'),
+    type: StringResponseDto,
+  })
+  generateMatch(
+    @Request() req: AuthRequest,
+    // @Body(ValidationPipe)
+    // updatePlayerSelectDto: UpdatePlayerSelectDto,
+  ) {
+    return this.tournamentService.generateMatch();
+  }
+
   @Post('add-match')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Add Match') })
   @ApiResponse({

@@ -5,6 +5,7 @@ import { PlayerManagementService } from './service';
 import { PlayerManagementRepository } from './repository';
 import { Participant, ParticipantSchema, Sports, SportsCategory, SportsCategorySchema, SportsSchema, Tournament, TournamentSchema } from 'src/common/schemas';
 import { FileUploadService } from 'src/services';
+import { tournamentParticipant, tournamentParticipantSchema } from 'src/common/schemas/tournament/tournament-participant.schema';
 
 @Global()
 @Module({
@@ -12,7 +13,8 @@ import { FileUploadService } from 'src/services';
     { name: Tournament.name, schema: TournamentSchema },
     { name: Sports.name, schema: SportsSchema },
     { name: SportsCategory.name, schema: SportsCategorySchema },
-    { name: Participant.name, schema: ParticipantSchema }
+    { name: Participant.name, schema: ParticipantSchema },
+    { name: tournamentParticipant.name, schema: tournamentParticipantSchema }
   ])],
   controllers: [PlayerManagementController],
   providers: [PlayerManagementService, PlayerManagementRepository, FileUploadService],

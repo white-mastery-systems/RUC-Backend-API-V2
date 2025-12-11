@@ -10,6 +10,7 @@ import { CommonModule } from 'src/modules/common/common.module';
 import { tournamentParticipant, tournamentParticipantSchema } from 'src/common/schemas/tournament/tournament-participant.schema';
 import { TournamentParticipantRepository } from './repository/tournament-participant.repository';
 import { Tournament, TournamentSchema } from 'src/common/schemas/tournament/tournaments.schema';
+import { MatchGeneratorService } from './service/match-generate.service';
 
 @Global()
 @Module({
@@ -22,7 +23,7 @@ import { Tournament, TournamentSchema } from 'src/common/schemas/tournament/tour
     { name: tournamentParticipant.name, schema: tournamentParticipantSchema }
   ])],
   controllers: [TournamentController],
-  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService],
+  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService, MatchGeneratorService],
   exports: [TournamentService, TournamentRepository, TournamentParticipantRepository],
 })
 export class TournamentModule {}

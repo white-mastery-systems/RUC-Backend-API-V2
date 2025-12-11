@@ -44,6 +44,7 @@ import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { TournamentParticipantRepository } from '../repository/tournament-participant.repository';
 import { pid } from 'process';
 import { FormatStage } from 'src/common/schemas/tournament/tournaments.schema';
+import { MatchGeneratorService } from './match-generate.service';
 
 @Injectable()
 export class TournamentService {
@@ -54,7 +55,8 @@ export class TournamentService {
     private readonly sportsCategoryRepository: SportsCategoryRepository,
     private readonly fileUploadService: FileUploadService,
     private readonly sSEService: SSEService,
-    private readonly activityLogService: ActivityLogService
+    private readonly activityLogService: ActivityLogService,
+     private readonly matchGeneratorService: MatchGeneratorService
   ) { }
 
   async create(
@@ -411,6 +413,45 @@ export class TournamentService {
     }
   }
 
+  async generateMatch(): Promise<StringResponseDto> {
+     try {
+      const match = await this.matchGeneratorService.generateTournamentMatches(
+[
+  { tournamentStructure: "round_robin", group: 2, numberofLegs: 2 },
+  { tournamentStructure: "double_elimination" }
+],
+[
+  { _id: 1 },{ _id: 2 },{ _id: 3 },{ _id: 4 },
+  { _id: 5 },{ _id: 6 },{ _id: 7 },
+  { _id: 8 },
+  // { _id: 9 }
+],
+{
+  participantCategoryId: "65f1a0b1234abcd5678ef901",
+  sportId: "65f1a0b99999abcd5678ef902",
+  tournamentId: "65f1a0bb8888abcd5678ef903"
+});
+// const match = await this.matchGeneratorService.generateTournamentMatches(
+// [
+//   { tournamentStructure: "double_elimination" }
+// ],
+// [
+//   { _id: 1 },{ _id: 2 },{ _id: 3 },{ _id: 4 },
+//   { _id: 5 },{ _id: 6 },{ _id: 7 }
+//   // ,{ _id: 7 },{ _id: 8 },{ _id: 9 }
+// ],
+// {
+//   participantCategoryId: "65f1a0b1234abcd5678ef901",
+//   sportId: "65f1a0b99999abcd5678ef902",
+//   tournamentId: "65f1a0bb8888abcd5678ef903"
+// });  
+console.log("matchmatch",match.length)
+      return { message: MSG.COMMON.DELETE('match generate ') };
+        } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
   async playerSelect(
     updatePlayerSelectDto: UpdatePlayerSelectDto,
   ): Promise<StringResponseDto> {
@@ -469,7 +510,7 @@ export class TournamentService {
           );
 
           pa.playerName = partDoc
-            .map((el) =>
+            .map((el: any) =>
               [el.firstName, el.middleName, el.lastName]
                 .filter(Boolean)
                 .join(' '),
@@ -1422,7 +1463,7 @@ export class TournamentService {
       const getNames = (ids: string[]) =>
         playerDocs
           .filter((player: any) => ids.includes(player._id.toString()))
-          .map(player => player.firstName + " " + player.middleName + " " + player.lastName)
+          .map((player: any) => player.firstName + " " + player.middleName + " " + player.lastName)
           .join('/');
 
       const p1Names = getNames(roundMatch.match?.p1Details?.playerId.map((el) => el.toString()) || []);
@@ -1530,9 +1571,9 @@ export class TournamentService {
           if (roel.participant1) {
             const participant = cateDetails.participant.find((el: any) => el._id.toString() == roel.participant1);
             const participantDoc = playerList.filter((pl: any) => participant?.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant1Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p1list = roel.p1Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1540,9 +1581,9 @@ export class TournamentService {
           if (roel.participant2) {
             const participant = cateDetails.participant.find((el: any) => el._id.toString() == roel.participant2);
             const participantDoc = playerList.filter((pl: any) => participant?.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant2Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p2list = roel.p2Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1626,9 +1667,9 @@ export class TournamentService {
           if (roel.participant1) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant1);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant1Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p1list = roel.p1Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1636,9 +1677,9 @@ export class TournamentService {
           if (roel.participant2) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant2);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant2Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p2list = roel.p2Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1708,9 +1749,9 @@ export class TournamentService {
           if (roel.participant1) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant1);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant1Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p1list = roel.p1Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1718,9 +1759,9 @@ export class TournamentService {
           if (roel.participant2) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant2);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant2Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p2list = roel.p2Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })

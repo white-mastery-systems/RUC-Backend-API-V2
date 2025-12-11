@@ -13,7 +13,31 @@ export class pDetails {
   @Prop({ type: String })
   teamName: string;
 }
- const pDetailsSchema = SchemaFactory.createForClass(pDetails);
+const pDetailsSchema = SchemaFactory.createForClass(pDetails);
+
+@Schema()
+export class ScoreParticipant {
+  @Prop({ type: Types.ObjectId, ref: 'Participant', required: true })
+  participantId: Types.ObjectId;
+
+  @Prop({ type: pDetailsSchema })  // optional team details
+  details?: pDetails;
+
+  @Prop({ type: Number })
+  score?: number;        // points
+
+  @Prop({ type: Number })
+  time?: number;         // seconds (race)
+
+  @Prop({ type: Number })
+  distance?: number;     // meters (long jump)
+
+  @Prop({ type: Number })
+  rank?: number;         // final position
+}
+
+export const ScoreParticipantSchema =
+  SchemaFactory.createForClass(ScoreParticipant);
 
 @Schema({collection: 'match-round',
   timestamps: true,
@@ -107,4 +131,11 @@ export class Match {
 
   @Prop({ type: String })
   server?: string;
+
+  // 🏃 Score-based participants (for matchType="score")
+  @Prop({
+    type: [ScoreParticipantSchema],
+    default: []
+  })
+  participant: ScoreParticipant[];
 }
