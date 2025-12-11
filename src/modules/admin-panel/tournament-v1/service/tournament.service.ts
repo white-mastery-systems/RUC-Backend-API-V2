@@ -461,7 +461,7 @@ export class TournamentService {
           );
 
           pa.playerName = partDoc
-            .map((el) =>
+            .map((el: any) =>
               [el.firstName, el.middleName, el.lastName]
                 .filter(Boolean)
                 .join(' '),
@@ -1406,7 +1406,7 @@ export class TournamentService {
       const getNames = (ids: string[]) =>
         playerDocs
           .filter((player: any) => ids.includes(player._id.toString()))
-          .map(player => player.firstName + " " + player.middleName + " " + player.lastName)
+          .map((player: any) => player.firstName + " " + player.middleName + " " + player.lastName)
           .join('/');
 
       const p1Names = getNames(roundMatch.match?.p1Details?.playerId.map((el) => el.toString()) || []);
@@ -1514,9 +1514,9 @@ export class TournamentService {
           if (roel.participant1) {
             const participant = cateDetails.participant.find((el: any) => el._id.toString() == roel.participant1);
             const participantDoc = playerList.filter((pl: any) => participant?.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant1Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p1list = roel.p1Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1524,9 +1524,9 @@ export class TournamentService {
           if (roel.participant2) {
             const participant = cateDetails.participant.find((el: any) => el._id.toString() == roel.participant2);
             const participantDoc = playerList.filter((pl: any) => participant?.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
-            roel.p2list = roel.p2Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+            roel.participant2Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.p2list = roel.p2Details.playerId.map((el: any) => {
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1610,9 +1610,9 @@ export class TournamentService {
           if (roel.participant1) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant1);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant1Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p1list = roel.p1Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1620,9 +1620,9 @@ export class TournamentService {
           if (roel.participant2) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant2);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.participant2Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
             roel.p2list = roel.p2Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1690,11 +1690,11 @@ export class TournamentService {
         if (cateDetails) {
           roel.playerFormatName = sportsCategory.playerFormats?.find((el: any) => el._id == roel.playerFormatId)?.formatName ?? ''
           if (roel.participant1) {
-            const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant1);
+            const participant = cateDetails.participant.find((el: any) => el._id.toString() == roel.participant1);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant1Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
-            roel.p1list = roel.p1Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+            roel.participant1Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.p1list = roel.p1Details.playerId.map((el: any) => {
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })
@@ -1702,9 +1702,9 @@ export class TournamentService {
           if (roel.participant2) {
             const participant = cateDetails.participant.find((el) => el._id.toString() == roel.participant2);
             const participantDoc = playerList.filter((pl: any) => participant.ids.some((id) => id.toString() === pl._id.toString()));
-            roel.participant2Name = participantDoc.map((el) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
-            roel.p2list = roel.p2Details.playerId.map((el) => {
-              const onePlayer = participantDoc.find((pl: any) => el == pl._id.toString())
+            roel.participant2Name = participantDoc.map((el: any) => el.firstName + " " + el.middleName + " " + el.lastName).join('/')
+            roel.p2list = roel.p2Details.playerId.map((el: any) => {
+              const onePlayer: any = participantDoc.find((pl: any) => el == pl._id.toString())
               if (onePlayer)
                 return { id: el, name: onePlayer.firstName + " " + onePlayer.middleName + " " + onePlayer.lastName }
             })

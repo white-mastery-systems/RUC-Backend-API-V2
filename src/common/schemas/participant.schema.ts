@@ -10,10 +10,10 @@ export class Agreements {
   @Prop() declareAccurate: boolean;
 }
 
-export const AgreementsSchema = SchemaFactory.createForClass(Agreements);
+const AgreementsSchema = SchemaFactory.createForClass(Agreements);
 
-@Schema()
-export class Participant extends Document {
+@Schema({_id: true})
+ class ParticipantList {
   @Prop() firstName: string;
   @Prop() middleName: string;
   @Prop() lastName: string;
@@ -53,14 +53,24 @@ export class Participant extends Document {
 
   @Prop() tournamentName: string;
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Tournament' }] }) tournamentId: Types.ObjectId[];
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Format Id' }] }) formatId: Types.ObjectId[];
 
   @Prop({ type: Boolean, default: true })
   isActive: boolean;
 
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
+
+  @Prop({ type: [Types.ObjectId], ref: 'Tournament' }) categoriesId: Types.ObjectId[];
+  
+}
+const ParticipantListSchema = SchemaFactory.createForClass(ParticipantList);
+
+@Schema()
+export class Participant extends Document {
+
+  @Prop({ type: Types.ObjectId, ref: 'Tournament' }) tournamentId: Types.ObjectId;
+
+  @Prop({ type: [ParticipantListSchema]  }) participantList: [ParticipantList];
 }
 
 export const ParticipantSchema = SchemaFactory.createForClass(Participant);
