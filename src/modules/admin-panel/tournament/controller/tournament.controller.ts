@@ -41,6 +41,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { Public } from 'src/common/decorators';
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
+import { GenerateMatchDto } from '../dto/request/generate-match.request.dto';
 
 @Auth()
 @Controller('admin/tournament')
@@ -271,10 +272,10 @@ export class TournamentController {
   })
   generateMatch(
     @Request() req: AuthRequest,
-    // @Body(ValidationPipe)
-    // updatePlayerSelectDto: UpdatePlayerSelectDto,
+    @Body(ValidationPipe)
+    generateMatchDto: GenerateMatchDto,
   ) {
-    return this.tournamentService.generateMatch();
+    return this.tournamentService.generateMatch(generateMatchDto, req.user);
   }
 
   @Post('add-match')
