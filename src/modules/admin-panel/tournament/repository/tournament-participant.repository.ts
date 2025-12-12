@@ -70,7 +70,7 @@ export class TournamentParticipantRepository {
 
   async findByCategory(tournaId, categoryId): Promise<tournamentParticipant |  null>{
     try {
-      return await this.tournamentParticipantModel.findOne({ tournamentId: new Types.ObjectId(tournaId), participantCategoryId: new Types.ObjectId(categoryId) })
+      return await this.tournamentParticipantModel.findOne({ tournamentId: new Types.ObjectId(tournaId), participantCategoryId: new Types.ObjectId(categoryId) }).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }

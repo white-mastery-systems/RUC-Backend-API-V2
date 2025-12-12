@@ -19,7 +19,7 @@ export class MatchRepository {
 
     async findByCategory(tournaId, categoryd): Promise<any> {
       try {
-          return await this.matcheModel.find({ tournamentId: new Types.ObjectId(tournaId), participantCategoryId: new Types.ObjectId(categoryd)});
+          return await this.matcheModel.find({ tournamentId: new Types.ObjectId(tournaId), participantCategoryId: new Types.ObjectId(categoryd)}).lean().exec();
         } catch (error) {
           throw new InternalServerErrorException(error.message);
         }
@@ -33,12 +33,22 @@ export class MatchRepository {
         }
     }
 
-    async checkP1P2(id, p1, p2, roundIndex, matchIndex): Promise<any> {
+    async checkP1P2(p1, p2, roundIdx): Promise<any> {
       try {
           return await this.matcheModel.find(
-            { _id: new Types.ObjectId(id), participant1: new Types.ObjectId(p1), participant2: new Types.ObjectId(p2),
-              roundIndex, matchIndex
+            { participant1: p1, participant2: p2,
+              roundIdx
              },
+          );
+        } catch (error) {
+          throw new InternalServerErrorException(error.message);
+        }
+    }
+
+    async updateMatch(match): Promise<any> {
+      try {
+          return await this.matcheModel.findOneAndUpdate(
+            { _id: new Types.ObjectId(match._id)}, { $set: match }, { new: true }
           );
         } catch (error) {
           throw new InternalServerErrorException(error.message);
