@@ -11,19 +11,22 @@ import { tournamentParticipant, tournamentParticipantSchema } from 'src/common/s
 import { TournamentParticipantRepository } from './repository/tournament-participant.repository';
 import { Tournament, TournamentSchema } from 'src/common/schemas/tournament/tournaments.schema';
 import { MatchGeneratorService } from './service/match-generate.service';
+import { MatchRepository } from './repository/match.repository';
+import { Match, MatchSchema } from 'src/common/schemas/tournament/match.schema';
 
 @Global()
 @Module({
   imports: [CommonModule, MongooseModule.forFeature([
     { name: Tournament.name, schema: TournamentSchema },
     { name: Matches.name, schema: MatchesSchema },
+    { name: Match.name, schema: MatchSchema },
     { name: LiveMatches.name, schema: LiveMatchesSchema },
     { name: Participant.name, schema: ParticipantSchema },
     { name: Settings.name, schema: SettingsSchema },
     { name: tournamentParticipant.name, schema: tournamentParticipantSchema }
   ])],
   controllers: [TournamentController],
-  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService, MatchGeneratorService],
+  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService, MatchGeneratorService, MatchRepository],
   exports: [TournamentService, TournamentRepository, TournamentParticipantRepository],
 })
 export class TournamentModule {}

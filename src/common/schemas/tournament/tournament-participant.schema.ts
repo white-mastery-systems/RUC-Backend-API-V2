@@ -48,6 +48,9 @@ export class tournamentParticipant extends Document {
   @Prop({type: [ParticipantList] , default: [] })
   participant: ParticipantList[]
 
+  @Prop({type: Number })
+  playerCount: number;
+
 }
 
 export const tournamentParticipantSchema = SchemaFactory.createForClass(tournamentParticipant);

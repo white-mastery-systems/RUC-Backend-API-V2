@@ -15,29 +15,29 @@ export class pDetails {
 }
 const pDetailsSchema = SchemaFactory.createForClass(pDetails);
 
-@Schema()
-export class ScoreParticipant {
-  @Prop({ type: Types.ObjectId, ref: 'Participant', required: true })
-  participantId: Types.ObjectId;
+// @Schema()
+// export class ScoreParticipant {
+//   @Prop({ type: Types.ObjectId, ref: 'Participant', required: true })
+//   participantId: Types.ObjectId;
 
-  @Prop({ type: pDetailsSchema })  // optional team details
-  details?: pDetails;
+//   @Prop({ type: pDetailsSchema })  // optional team details
+//   details?: pDetails;
 
-  @Prop({ type: Number })
-  score?: number;        // points
+//   @Prop({ type: Number })
+//   score?: number;        // points
 
-  @Prop({ type: Number })
-  time?: number;         // seconds (race)
+//   @Prop({ type: Number })
+//   time?: number;         // seconds (race)
 
-  @Prop({ type: Number })
-  distance?: number;     // meters (long jump)
+//   @Prop({ type: Number })
+//   distance?: number;     // meters (long jump)
 
-  @Prop({ type: Number })
-  rank?: number;         // final position
-}
+//   @Prop({ type: Number })
+//   rank?: number;         // final position
+// }
 
-export const ScoreParticipantSchema =
-  SchemaFactory.createForClass(ScoreParticipant);
+// export const ScoreParticipantSchema =
+//   SchemaFactory.createForClass(ScoreParticipant);
 
 @Schema({collection: 'match-round',
   timestamps: true,
@@ -74,10 +74,10 @@ export class Match {
   @Prop({ type: pDetailsSchema })
   p2Details: pDetails;
 
-  @Prop({ type: String, default: 'Active' })
+  @Prop({ type: String })
   participant1Status: string;
 
-  @Prop({ type: String, default: 'Active' })
+  @Prop({ type: String })
   participant2Status: string;
 
   @Prop({ 
@@ -133,9 +133,10 @@ export class Match {
   server?: string;
 
   // 🏃 Score-based participants (for matchType="score")
-  @Prop({
-    type: [ScoreParticipantSchema],
-    default: []
-  })
-  participant: ScoreParticipant[];
+  // @Prop({
+  //   type: [ScoreParticipantSchema],
+  //   default: []
+  // })
+  // participant: ScoreParticipant[];
 }
+export const MatchSchema = SchemaFactory.createForClass(Match);

@@ -346,10 +346,10 @@ export class MatchGeneratorService {
             roundName: `Group ${g + 1} • Leg ${leg}`,
             matchIndex: matchIndex++,
 
-            participant1: p1._id,
-            participant2: p2._id,
+            // participant1: p1._id,
+            // participant2: p2._id,
             status: "scheduled",
-            participant: []
+            // participant: []
           });
         }
 
@@ -381,11 +381,11 @@ export class MatchGeneratorService {
         roundName: "Knockout Round",
         matchIndex: matchIndex++,
 
-        participant1: players[i]?._id || null,
-        participant2: players[i + 1]?._id || null,
+        // participant1: players[i]?._id || null,
+        // participant2: players[i + 1]?._id || null,
 
         status: "scheduled",
-        participant: []
+        // participant: []
       });
     }
 
@@ -430,11 +430,11 @@ export class MatchGeneratorService {
           roundName: `Winner Bracket - Round ${roundIdx}`,
           matchIndex: matchIndex++,
 
-          participant1: p[i * 2]?._id || null,
-          participant2: p[i * 2 + 1]?._id || null,
+          // participant1: p[i * 2]?._id || null,
+          // participant2: p[i * 2 + 1]?._id || null,
 
           status: "scheduled",
-          participant: [],
+          // participant: [],
           bracket: "WB"
         });
       }

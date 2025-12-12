@@ -3,7 +3,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
 import { ListRequestDto } from 'src/common/dtos';
-import { Tournament, Matches, Participant, Settings } from 'src/common/schemas';
+import { Matches, Participant, Settings } from 'src/common/schemas';
+
+import { Tournament,  } from 'src/common/schemas/tournament/tournaments.schema';
 
 import {   
   CreateTournamentDto,
