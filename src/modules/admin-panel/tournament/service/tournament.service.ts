@@ -505,7 +505,7 @@ export class TournamentService {
       }
 
       // ✅ Collect all participant IDs (selected or not)
-      const participantIds = participantCategory?.participant.filter(p => p.selected === isSelected && p.scheduled === scheduled)
+      const participantIds: any = participantCategory?.participant.filter(p => p.selected === isSelected && p.scheduled === scheduled)
         .flatMap(p => p.memberIds.map(i => i.toString())) ?? [];
 
       if (participantIds.length === 0) {
@@ -516,22 +516,24 @@ export class TournamentService {
       const participantDoc =
         await this.tournamentRepository.participantFindByIds(participantIds);
 
+        const list = participantDoc?.flatMap((el)=> el.participantList)
+
       let participant: any = []
 
       // ✅ Map player names
       participantCategory?.participant.forEach((pa: any) => {
         if (pa.selected === isSelected && pa.scheduled === scheduled) {
-          const partDoc = (participantDoc ?? []).filter((el: any) =>
-            pa.ids.some((id: any) => id.toString() === el._id.toString()),
+          const partDoc = (list ?? []).filter((el: any) =>
+            pa.memberIds.map(el=>el.toString()).includes(el._id.toString()),
           );
 
-          pa.playerName = partDoc
-            .map((el: any) =>
-              [el.firstName, el.middleName, el.lastName]
-                .filter(Boolean)
-                .join(' '),
-            )
-            .join('/');
+        pa.playerName = (Array.isArray(partDoc) ? partDoc : [partDoc])
+  .map(el =>
+    [el?.firstName, el?.middleName, el?.lastName]
+      .filter(Boolean)
+      .join(' ')
+  )
+  .join('/');
           participant.push(pa)
         }
       });
@@ -625,25 +627,47 @@ export class TournamentService {
   
   async addPlayerToMatch(addPlayerMatchRequestDto: AddPlayerMatchRequestDto): Promise<StringResponseDto>{
     try {
-      const { _id, participant1, participant2, p1Details, p2Details } = addPlayerMatchRequestDto;
+      const { _id, participant1, participant2, p1Details, p2Details,  } = addPlayerMatchRequestDto;
 
       const match = await this.matchRepository.findOne(_id);
       if(!match) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
-      
+      const checkP1P2 = await await this.matchRepository.checkP1P2(participant1, participant2, match.roundIdx);
+      if(checkP1P2.length) throw new InternalServerErrorException('already added');
 
       const tournamentParticipant = await this.tournamentParticipantRepository.findByCategory(match.tournamentId, match.participantCategoryId);
       if(!tournamentParticipant) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
-      const p1 = tournamentParticipant.participant.find((el:any)=> el._id.toString()== participant1);
-      const invalid = p1?.memberIds?.length && !p1.memberIds.every(id => p1Details?.memberIds?.includes(id.toString()));
-      if (invalid) throw new InternalServerErrorException(MSG.ERROR.INVALID('participant 1'));
+const p1 = tournamentParticipant.participant.find(
+  (el: any) => el._id.toString() === participant1
+);
 
-      const p2 = tournamentParticipant.participant.find((el:any)=> el._id.toString()== participant1);
-      const invalid2 = p2?.memberIds?.length && !p2.memberIds.every(id => p2Details?.memberIds?.includes(id.toString()));
-      if (invalid2) throw new InternalServerErrorException(MSG.ERROR.INVALID('participant 1'));
+const invalid =
+  p1?.memberIds?.length &&
+  !p1.memberIds
+    .map((el) => el.toString())
+    .every((id) => (p1Details?.memberIds || []).map(x => x.toString()).includes(id));
+
+if (invalid)
+  throw new InternalServerErrorException(MSG.ERROR.INVALID('participant 1'));
 
 
+
+const p2 = tournamentParticipant.participant.find(
+  (el: any) => el._id.toString() === participant2
+);
+
+const invalid2 =
+  p2?.memberIds?.length &&
+  !p2.memberIds
+    .map((el) => el.toString())
+    .every((id) => (p2Details?.memberIds || []).map(x => x.toString()).includes(id));
+
+if (invalid2)
+  throw new InternalServerErrorException(MSG.ERROR.INVALID('participant 2'));
+
+      const updateMatch = await this.matchRepository.updateMatch(addPlayerMatchRequestDto);
+      if(!updateMatch) throw new InternalServerErrorException(MSG.ERROR.UPDATE_ERROR('participant 2'));
 
       return { message: MSG.COMMON.UPDATE('Round') };
     } catch (error) {
