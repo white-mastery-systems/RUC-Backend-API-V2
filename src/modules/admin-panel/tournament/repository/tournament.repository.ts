@@ -588,7 +588,7 @@ async findOneMatch(tournamentId, playerFormatId): Promise<Matches|null>{
 
   async participantFindByIds(Ids): Promise<Participant[]|null>{
     try {
-     return await this.participantModel.find({  _id: { $in : Ids }}
+     return await this.participantModel.find({  "participantList._id": { $in : Ids }}
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
