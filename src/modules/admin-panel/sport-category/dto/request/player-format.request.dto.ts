@@ -1,12 +1,18 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { IsEnum, IsMongoId, IsNotEmpty, IsString } from "class-validator";
+import { IsEnum, IsMongoId, IsNotEmpty, IsString, IsNumber } from "class-validator";
 
 export class CreatePlayerFormatDto {
   @ApiProperty({ description: 'Format name', example: '5v5' })
   @IsString()
   @IsNotEmpty()
   formatName: string;
+
+  @ApiProperty({ description: 'Player Count', example: 10 })
+  @IsNumber()
+  @IsNotEmpty()
+  @Transform(({ value }) => Number(value))
+  memberCount: number;
 
   @ApiProperty({ description: 'Format type', enum: ['Singles', 'Team'], example: 'Team' })
   @IsEnum(['Singles', 'Team'])
@@ -19,7 +25,7 @@ export class CreatePlayerFormatDto {
     description: 'Category ID (ObjectId)',
     example: '60d5f9a2e13e4c3f8c4a7b9d',
   })
-  categoryId: string; 
+  categoryId: string;
 }
 
 
@@ -33,7 +39,7 @@ export class UpdatePlayerFormatDto extends CreatePlayerFormatDto {
     example: '60d5f9a2e13e4c3f8c4a7b9d',
   })
   _id: string;
-  
+
 }
 
 export class CategoryAndFormatIdDto {

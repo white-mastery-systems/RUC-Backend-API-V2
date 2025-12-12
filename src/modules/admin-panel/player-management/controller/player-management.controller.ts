@@ -85,7 +85,7 @@ export class PlayerManagementController {
     return this.playerManagementService.registerNew(createRequestDto, files);
   }
 
-    @Put()
+  @Put()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Players') })
   @ApiResponse({
@@ -113,7 +113,7 @@ export class PlayerManagementController {
       participant,
       tournamentId: body.tournamentId,
       fileNames: fileNames,
-      _id:  body._id,
+      _id: body._id,
     });
 
     const errors = await validate(createRequestDto);
@@ -154,67 +154,11 @@ export class PlayerManagementController {
     return this.playerManagementService.getPaginated(listRequestDto);
   }
 
-
-  @Post('bulk-upload')
-  @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Player') })
-  @ApiResponse({
-    status: 200,
-    description: MSG.COMMON.STATUS_UPDATE('Player'),
-    type: StringResponseDto,
-  })
-  statusUpdate(
-    @Request() req: AuthRequest,
-    @Body(ValidationPipe)
-      playerList: any,
-    ) {
-      return this.playerManagementService.bulkUpload(playerList);
-    }
-  
-
-
-  // @Put()
-  // @ApiConsumes('multipart/form-data')
-  // @ApiOperation({ summary: TITLE.COMMON.CREATE('Tournament') })
-  // @ApiResponse({
-  //   status: 200,
-  //   description: MSG.COMMON.CREATE('Tournament'),
-  //   type: StringResponseDto,
-  // })
-  // @UseInterceptors(FilesInterceptor('files'))
-  // async UpdatePlayer(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files: Express.Multer.File[]) {
-  //   if (typeof body.formdata === 'string') {
-  //     body.formdata = JSON.parse(body.formdata);
-  //   }
-  //   if(files?.length != body.formdata.fileNames.length){
-  //     throw new BadRequestException('The files and its filenames do not match');
-  //   }
-  //   let updatePlayerDto = plainToInstance(
-  //       UpdatePlayerDto,
-  //       body.formdata,
-  //     );
-
-  //   const errors = await validate(updatePlayerDto);
-  //   console.log(errors);
-  //   if (errors.length) {
-  //     const errorMessages = errors.flatMap((error) => {
-  //       const messages: any = [];
-  //       if (error.constraints) {
-  //         messages.push(...Object.values(error.constraints));
-  //       }
-  //       if (error.children?.length) {
-  //         for (const child of error.children) {
-  //           if (child.constraints) {
-  //             messages.push(...Object.values(child.constraints));
-  //           }
-  //         }
-  //       }
-  //       return messages;
-  //     });
-  //     throw new BadRequestException(errorMessages);
-  //   }
-  //   return this.playerManagementService.UpdatePlayer(updatePlayerDto, files);
-  // }
-
-
+  @Get(':id')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Players') })
+  @ApiObjectResponse(PlayerResponseDto, MSG.COMMON.FETCH_ONE('Players'))
+  async findOne(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+    return this.playerManagementService.findOne(id);
+  }
 
 }

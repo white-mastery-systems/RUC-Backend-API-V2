@@ -37,44 +37,56 @@ export class PlayerManagementRepository {
     }
   }
 
-async participantFindByMail(data): Promise<Participant[] | null> {
-  try {
-    return await this.participantModel.find({
-      "participantList.email": { $in: data.emailList },
-      "participantList.mobile": { $in: data.mobileList },
-      "participantList.whatsapp": { $in: data.whatsappList }
-    })
-    .lean()
-    .exec();
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+  async findPlayer(id: string): Promise<Participant | null> {
+    try {
+      return await this.participantModel.findOne(
+        {
+          _id: new Types.ObjectId(id)
+        }).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
 
-async participantFindById(id): Promise<Participant | null> {
-  try {
-    return await this.participantModel.findOne({_id: new Types.ObjectId(id)})
-    .lean()
-    .exec();
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
-  }
-}
 
-async UpdateOneparticipant(
-  _id: string,
-  participantList: any[]
-): Promise<Participant | null> {
-  try {
-    return await this.participantModel.findOneAndUpdate(
-      { _id: new Types.ObjectId(_id) },
-      { $set: { participantList } },
-      { new: true }       // returns updated document
-    ).lean();
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+  async participantFindByMail(data): Promise<Participant[] | null> {
+    try {
+      return await this.participantModel.find({
+        "participantList.email": { $in: data.emailList },
+        "participantList.mobile": { $in: data.mobileList },
+        "participantList.whatsapp": { $in: data.whatsappList }
+      })
+        .lean()
+        .exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
+
+  async participantFindById(id): Promise<Participant | null> {
+    try {
+      return await this.participantModel.findOne({ _id: new Types.ObjectId(id) })
+        .lean()
+        .exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async UpdateOneparticipant(
+    _id: string,
+    participantList: any[]
+  ): Promise<Participant | null> {
+    try {
+      return await this.participantModel.findOneAndUpdate(
+        { _id: new Types.ObjectId(_id) },
+        { $set: { participantList } },
+        { new: true }       // returns updated document
+      ).lean();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
 
   async ParticipantfindOne(id: string): Promise<Tournament | null> {
     try {
@@ -105,20 +117,21 @@ async UpdateOneparticipant(
     }
   }
 
-async participantListCreate(registerDto: any): Promise<Participant> {
-  try {
-    const doc = await this.participantModel.create(registerDto);
-    return doc;
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+  async participantListCreate(registerDto: any): Promise<Participant> {
+    try {
+      const doc = await this.participantModel.create(registerDto);
+      return doc;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
 
   async getPaticipantByIds(participantIds): Promise<Participant[] | null> {
     try {
       return await this.participantModel.find(
         {
-          _id : { $in: participantIds } }).lean().exec()
+          _id: { $in: participantIds }
+        }).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
@@ -146,10 +159,10 @@ async participantListCreate(registerDto: any): Promise<Participant> {
           isDeleted: false,
           status: TournamentStatus.ACTIVE,
           registrationStatus: RegistrationStatus.OPEN
-        }, { $push: { 'participantCategories.$[f].participant': newParticipants  } },
+        }, { $push: { 'participantCategories.$[f].participant': newParticipants } },
         {
           new: true,
-          arrayFilters: [ { 'f.FormatId': {$in: categoriesId  },   } ]
+          arrayFilters: [{ 'f.FormatId': { $in: categoriesId }, }]
         }
       ).lean().exec()
     } catch (error) {
@@ -232,7 +245,7 @@ async participantListCreate(registerDto: any): Promise<Participant> {
   async gettournamentParticipant(tournamentId) {
     try {
       return await this.tournamentParticipantModel
-        .find({tournamentId: new Types.ObjectId(tournamentId)})
+        .find({ tournamentId: new Types.ObjectId(tournamentId) })
         .lean()
         .exec();
     } catch (error) {
@@ -240,34 +253,34 @@ async participantListCreate(registerDto: any): Promise<Participant> {
     }
   }
 
- async blkeWritetournamentParticipant(tournamentParticipantList) {
-  try {
-    const ops = tournamentParticipantList.map((item) => ({
-      updateOne: {
-        filter: { _id: new Types.ObjectId(item._id) },
-        update: { $set: item }
-      }
-    }));
+  async blkeWritetournamentParticipant(tournamentParticipantList) {
+    try {
+      const ops = tournamentParticipantList.map((item) => ({
+        updateOne: {
+          filter: { _id: new Types.ObjectId(item._id) },
+          update: { $set: item }
+        }
+      }));
 
-    return await this.tournamentParticipantModel.bulkWrite(ops);
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+      return await this.tournamentParticipantModel.bulkWrite(ops);
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
 
   async updateTournamentParticipant(CategoryPaticipant): Promise<any> {
-  try {
-    const ops = CategoryPaticipant.map((item) => ({
-      updateOne: {
-        filter: { _id: new Types.ObjectId(item._id) },
-        update: { $set: item }
-      }
-    }));
+    try {
+      const ops = CategoryPaticipant.map((item) => ({
+        updateOne: {
+          filter: { _id: new Types.ObjectId(item._id) },
+          update: { $set: item }
+        }
+      }));
 
-    return await this.tournamentParticipantModel.bulkWrite(ops);
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+      return await this.tournamentParticipantModel.bulkWrite(ops);
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
 
 }

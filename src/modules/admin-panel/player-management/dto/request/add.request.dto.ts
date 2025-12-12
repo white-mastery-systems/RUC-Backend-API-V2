@@ -16,60 +16,61 @@ import { Type } from 'class-transformer';
 export class AgreementsDto {
   @ApiProperty()
   @IsBoolean()
-  agreeToRules: boolean;
+  @IsOptional()
+  agreeToRules?: boolean;
 
   @ApiProperty()
   @IsBoolean()
-  waiverConsent: boolean;
+  @IsOptional()
+  waiverConsent?: boolean;
 
   @ApiProperty()
   @IsBoolean()
-  acceptRisks: boolean;
+  @IsOptional()
+  acceptRisks?: boolean;
 
   @ApiProperty()
   @IsBoolean()
-  mediaUseConsent: boolean;
+  @IsOptional()
+  mediaUseConsent?: boolean;
 
   @ApiProperty()
   @IsBoolean()
-  declareAccurate: boolean;
+  @IsOptional()
+  declareAccurate?: boolean;
 }
 
 
 export class ParticipantDto {
 
-   @ApiProperty({
-  type: [String],
-  description: 'List of category IDs (MongoDB ObjectIds)',
-  example: [
-    "650f1d2b8c7a4a9c2d1b3f9a",
-    "650f1d3e9b5c8d2f4a6b7c1d"
-  ]
-})
-@IsArray()
-@ArrayNotEmpty()
-@IsMongoId({ each: true })   
-categoriesId: string[];
- 
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  firstName: string;
+  @ApiProperty({
+    type: [String],
+    description: 'List of category IDs (MongoDB ObjectIds)'
+  })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsMongoId({ each: true })
+  categoriesId: string[];
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  middleName: string;
+  @IsOptional()
+  firstName?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  lastName: string;
+  @IsOptional()
+  middleName?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  lastName?: string;
 
   @ApiProperty()
   @IsDateString()
-  @IsNotEmpty()
-  dateOfBirth: Date;
+  @IsOptional()
+  dateOfBirth?: Date;
 
   @ApiProperty({ enum: ['Male', 'Female', 'Other'] })
   @IsEnum(['Male', 'Female', 'Other'])
@@ -77,113 +78,117 @@ categoriesId: string[];
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  nationality: string;
+  @IsOptional()
+  nationality?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  passportNumber: string;
+  @IsOptional()
+  passportNumber?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  passportCopy: string;
+  @IsOptional()
+  passportCopy?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  passportPhoto: string;
+  @IsOptional()
+  passportPhoto?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  tshirtSize: string;
+  @IsOptional()
+  tshirtSize?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  email: string;
+  @IsOptional()
+  email?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  mobile: string;
+  @IsOptional()
+  mobile?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  whatsapp: string;
+  @IsOptional()
+  whatsapp?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  address: string;
+  @IsOptional()
+  address?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  emergencyContactName: string;
+  @IsOptional()
+  emergencyContactName?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  emergencyContactNumber: string;
+  @IsOptional()
+  emergencyContactNumber?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  duprRating: string;
+  @IsOptional()
+  duprRating?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  pwrRanking: string;
+  @IsOptional()
+  pwrRanking?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  experienceLevel: string;
+  @IsOptional()
+  experienceLevel?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  yearsOfExperience: string;
+  @IsOptional()
+  yearsOfExperience?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  lastTournamentName: string;
+  @IsOptional()
+  lastTournamentName?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  tournamentCountry: string;
+  @IsOptional()
+  tournamentCountry?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  tournamentCity: string;
+  @IsOptional()
+  tournamentCity?: string;
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  tournamentResults: string;
+  @IsOptional()
+  tournamentResults?: string;
 
   @ApiProperty({ type: AgreementsDto })
   @ValidateNested()
   @Type(() => AgreementsDto)
-  agreements: AgreementsDto;
+  @IsOptional()
+  agreements?: AgreementsDto;
 
-  signatureFile: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  signatureFile?: string;
 }
 
 
 export class RegistrationDto {
 
-  @ApiProperty({description: 'Tournament ID'})
+  @ApiProperty({ description: 'Tournament ID' })
   @IsMongoId()
-  tournamentId:string
+  tournamentId: string;
 
   @ApiProperty({ type: [ParticipantDto] })
   @IsArray()
@@ -191,7 +196,7 @@ export class RegistrationDto {
   @Type(() => ParticipantDto)
   participant: ParticipantDto[];
 
-  @ApiProperty({ type: [ParticipantDto] })
+  @ApiProperty({ type: [String] })
   @IsOptional()
-  fileNames: string[]
+  fileNames?: string[];
 }
