@@ -6,7 +6,7 @@ import { ListTypes, RequestStatus } from 'src/common/enums';
 export class GetRoundListRequestDto {
     @ApiProperty({ description: 'participant Categories Id' })
     @IsMongoId()
-    playerFormatId: string;
+    participantCategoryId: string;
   
     @ApiProperty({ description: 'tournament Id' })
     @IsMongoId()

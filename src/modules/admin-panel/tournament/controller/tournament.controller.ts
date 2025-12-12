@@ -42,6 +42,7 @@ import { validate } from 'class-validator';
 import { Public } from 'src/common/decorators';
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
 import { GenerateMatchDto } from '../dto/request/generate-match.request.dto';
+import { AddPlayerMatchRequestDto } from '../dto/request/add-player-match.request.dto';
 
 @Auth()
 @Controller('admin/tournament')
@@ -231,6 +232,7 @@ export class TournamentController {
   ) {
     return this.tournamentService.getSelectedPlayer(id);
   }
+  
 
   @Post('get-player-category')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Player') })
@@ -276,6 +278,21 @@ export class TournamentController {
     generateMatchDto: GenerateMatchDto,
   ) {
     return this.tournamentService.generateMatch(generateMatchDto, req.user);
+  }
+
+  @Post('add-player-match')
+  @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Add Match') })
+  @ApiResponse({
+    status: 200,
+    description: MSG.COMMON.STATUS_UPDATE('Add Match'),
+    type: StringResponseDto,
+  })
+  addPlayerToMatch(
+    @Request() req: AuthRequest,
+    @Body(ValidationPipe)
+    addPlayerMatchRequestDto: AddPlayerMatchRequestDto,
+  ) {
+    return this.tournamentService.addPlayerToMatch(addPlayerMatchRequestDto);
   }
 
   @Post('add-match')
@@ -525,6 +542,13 @@ export class TournamentController {
       throw new BadRequestException(errorMessages);
     }
     return this.tournamentService.updatePartner(updateRequestDto, files, req.user.id);
+  }
+
+  @Get('category-participant/:id')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Tournament') })
+  @ApiObjectResponse(TournamentResponseDto, MSG.COMMON.FETCH_ONE('Tournament'))
+  async findCategoryParticipantOne(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+    return this.tournamentService.findTournamentParticipant(id);
   }
 
 }

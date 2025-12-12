@@ -51,6 +51,9 @@ export class tournamentParticipant extends Document {
   @Prop({type: Number })
   playerCount: number;
 
+  @Prop({type: Boolean })
+  isSchedule: boolean
+
 }
 
 export const tournamentParticipantSchema = SchemaFactory.createForClass(tournamentParticipant);
