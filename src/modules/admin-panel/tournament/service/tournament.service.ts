@@ -667,6 +667,8 @@ export class TournamentService {
 
         if (invalid2)
           throw new InternalServerErrorException(MSG.ERROR.INVALID('participant 2'));
+
+        addPlayerMatchRequestDto.status = 'scheduled';
       }
 
       const updateMatch = await this.matchRepository.updateMatch(addPlayerMatchRequestDto);
@@ -1078,10 +1080,8 @@ export class TournamentService {
     try {
       const {
         tournamentId,
-        playerFormatId,
+        participantCategoryId,
         matchId,
-        roundId,
-        liveMatchId,
         serverId,
       } = startMatchDto;
 
@@ -1090,10 +1090,7 @@ export class TournamentService {
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
 
       const liveMatchData =
-        await this.tournamentRepository.findOneByIdLiveMatch(
-          matchId,
-          liveMatchId,
-        );
+        await this.matchRepository.findOne(matchId);
       if (!liveMatchData)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
@@ -1101,10 +1098,9 @@ export class TournamentService {
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
       const updateLiveMatch =
-        await this.tournamentRepository.UpdateStatusLiveMatch({
+        await this.matchRepository.UpdateStatusLiveMatch({
           matchId,
-          liveMatchId,
-          matchStatus: MatchStatus.LIVE,
+          status: MatchStatus.LIVE,
           serverId,
         });
       if (!updateLiveMatch)
@@ -1114,37 +1110,16 @@ export class TournamentService {
 
 
       const history = {
-        participant1: updateLiveMatch.participant1,
-        participant2: updateLiveMatch.participant2,
-        matchStatus: updateLiveMatch.matchStatus,
+        matchStatus: updateLiveMatch.status,
         server: serverId,
         updatedBy: userDetails.id,
       };
 
-      await this.tournamentRepository.UpdateHistoryScoreLiveMatch(
+      await this.matchRepository.UpdateHistoryScoreLiveMatch(
         matchId,
-        liveMatchId,
         history,
       );
 
-      const matchDetails = await this.tournamentRepository.findOneMatchById(tournamentId, playerFormatId, matchId);
-
-      // const notcompleted = matchDetails?.rounds.find((el) => !el.isCompleted);
-      // const round = notcompleted?.matches.find((el: any) => el._id.toString() == roundId);
-
-      const round = matchDetails?.rounds
-        .flatMap(r => r.matches.map(m => ({ ...m, roundNumber: r.roundNumber })))
-        .find((m: any) => m._id.toString() === roundId);
-      if (round) {
-        await this.tournamentRepository.updateMatchesStart(
-          matchId,
-          playerFormatId,
-          tournamentId,
-          roundId,
-          round?.roundNumber
-        );
-      }
-      // this.sSEService.broadcastToAll({ message: 'start match' })
       await this.activityLogService.logActivity(
         userDetails.id,
         ACTIVITY.MATCH.START.action,
@@ -1162,16 +1137,12 @@ export class TournamentService {
   ): Promise<StringResponseDto> {
     try {
       const {
-        liveMatchId,
         matchId,
         type
       } = matchTimeUpdateDto;
 
       const liveMatchData =
-        await this.tournamentRepository.findOneByIdLiveMatch(
-          matchId,
-          liveMatchId,
-        );
+        await this.matchRepository.findOne(matchId);
       if (!liveMatchData)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
@@ -1187,9 +1158,8 @@ export class TournamentService {
       const timeFiled = type == 'resume' ? 'resumeTime' : 'pauseTime'
 
       const updateLiveMatch =
-        await this.tournamentRepository.UpdateMatchTime({
+        await this.matchRepository.UpdateMatchTime({
           matchId,
-          liveMatchId,
           timeFiled
         });
       if (!updateLiveMatch)
@@ -1199,16 +1169,13 @@ export class TournamentService {
 
 
       const history = {
-        participant1: updateLiveMatch.participant1,
-        participant2: updateLiveMatch.participant2,
-        matchStatus: updateLiveMatch.matchStatus,
+        matchStatus: updateLiveMatch.status,
         [timeFiled]: updateLiveMatch[timeFiled],
         updatedBy: userDetails.id,
       };
 
-      await this.tournamentRepository.UpdateHistoryScoreLiveMatch(
+      await this.matchRepository.UpdateHistoryScoreLiveMatch(
         matchId,
-        liveMatchId,
         history,
       );
       // this.sSEService.broadcastToAll({ message: 'match ' + type })
@@ -1230,12 +1197,9 @@ export class TournamentService {
     try {
       const {
         tournamentId,
-        playerFormatId,
+        participantCategoryId,
         matchId,
-        roundId,
-        liveMatchId,
         winnerId,
-        roundNumber
       } = stopMatchDto;
 
       const tournament = await this.tournamentRepository.findOne(tournamentId);
@@ -1243,10 +1207,7 @@ export class TournamentService {
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
 
       const liveMatchData =
-        await this.tournamentRepository.findOneByIdLiveMatch(
-          matchId,
-          liveMatchId,
-        );
+        await this.matchRepository.findOne(matchId);
       if (!liveMatchData)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
@@ -1260,10 +1221,9 @@ export class TournamentService {
         throw new InternalServerErrorException(MSG.ERROR.INVALID('participant'));
 
       const updateLiveMatch =
-        await this.tournamentRepository.StopLiveMatch({
+        await this.matchRepository.StopLiveMatch({
           matchId,
-          liveMatchId,
-          matchStatus: MatchStatus.COMPLETED,
+          status: MatchStatus.COMPLETED,
           winnerId,
         });
       if (!updateLiveMatch)
@@ -1275,52 +1235,22 @@ export class TournamentService {
       const history = {
         participant1: updateLiveMatch.participant1,
         participant2: updateLiveMatch.participant2,
-        matchStatus: updateLiveMatch.matchStatus,
+        matchStatus: updateLiveMatch.status,
         winnerId: winnerId,
         EndTime: liveMatchData.EndTime,
         updatedBy: userDetails.id,
       };
 
-      await this.tournamentRepository.UpdateHistoryScoreLiveMatch(
+      await this.matchRepository.UpdateHistoryScoreLiveMatch(
         matchId,
-        liveMatchId,
         history,
       );
 
-
-
-      const matchDetails: any = await this.tournamentRepository.findOneMatchById(tournamentId, playerFormatId, matchId);
-
-      const notcompleted = matchDetails?.rounds.find((el) => el.roundNumber == roundNumber);
-      if (notcompleted) {
-        const roundIndex = notcompleted?.matches.findIndex((el: any) => el._id.toString() == roundId)
-        const round = notcompleted?.matches[roundIndex];
-        if (round) {
-          if (roundIndex > -1 && (roundIndex + 1) == notcompleted?.roundCount) {
-            await this.tournamentRepository.updateMatchesStop(
-              matchId,
-              playerFormatId,
-              tournamentId,
-              roundId,
-              notcompleted.roundNumber
-            );
-          }
-          if (matchDetails?.rounds.length > roundNumber && roundNumber != 0) {
-            let participantDoc: any
-            if (round.participant1.toString() == winnerId) {
-              participantDoc = round.p1Details
-            } else if (round.participant2.toString() == winnerId) {
-              participantDoc = round.p2Details
-            }
-
-            await this.generateNextRound(matchId,
-              playerFormatId,
-              tournamentId, matchDetails, notcompleted, notcompleted.roundNumber, roundIndex, participantDoc)
-          }
-        }
-      }
-
-      // this.sSEService.broadcastToAll({ message: 'match Completed' })
+      const loseId = winnerId == liveMatchData.participant1.toString() ? liveMatchData.participant1.toString() : liveMatchData.participant2.toString()
+      
+      const [p1Upsate, p2Update] = await Promise.all([
+        this.tournamentParticipantRepository.updateMatchTournamentParticipant(tournamentId, participantCategoryId,[winnerId],'win'), this.tournamentParticipantRepository.updateMatchTournamentParticipant(tournamentId, participantCategoryId,[loseId],'lose')
+      ])
 
       await this.activityLogService.logActivity(
         userDetails.id,
@@ -1362,12 +1292,11 @@ export class TournamentService {
     userDetails,
   ): Promise<StringResponseDto> {
     try {
-      const { matchId, liveMatchId, serverId } = updateServerMatchDto;
+      const { matchId, serverId } = updateServerMatchDto;
 
       const liveMatchData =
-        await this.tournamentRepository.findOneByIdLiveMatch(
-          matchId,
-          liveMatchId,
+        await this.matchRepository.findOne(
+          matchId
         );
       if (!liveMatchData)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
@@ -1376,7 +1305,7 @@ export class TournamentService {
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
       const updateLiveMatch =
-        await this.tournamentRepository.UpdateServerLiveMatch(
+        await this.matchRepository.UpdateServerLiveMatch(
           updateServerMatchDto,
         );
       if (!updateLiveMatch)
@@ -1385,16 +1314,13 @@ export class TournamentService {
         );
 
       const history = {
-        participant1: updateLiveMatch.participant1,
-        participant2: updateLiveMatch.participant2,
-        matchStatus: updateLiveMatch.matchStatus,
+        matchStatus: updateLiveMatch.status,
         server: serverId,
         updatedBy: userDetails.id,
       };
 
-      await this.tournamentRepository.UpdateHistoryScoreLiveMatch(
+      await this.matchRepository.UpdateHistoryScoreLiveMatch(
         matchId,
-        liveMatchId,
         history,
       );
       // this.sSEService.broadcastToAll({ message: 'Update Match' })
@@ -1414,13 +1340,12 @@ export class TournamentService {
     userDetails,
   ): Promise<StringResponseDto> {
     try {
-      const { matchId, roundId, liveMatchId, p1sets, p2sets } =
+      const { matchId, p1sets, p2sets } =
         updateMatchScoreDto;
 
       const liveMatchDetails =
-        await this.tournamentRepository.findOneByIdLiveMatch(
+        await this.matchRepository.findOne(
           matchId,
-          liveMatchId,
         );
       if (!liveMatchDetails)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('live match'));
@@ -1428,37 +1353,15 @@ export class TournamentService {
       if (liveMatchDetails.matchStatus != MatchStatus.LIVE)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('live'));
 
-      // const participantKey =
-      //   liveMatchDetails.participant1.participantId.toString() === participantId
-      //     ? 'participant1'
-      //     : liveMatchDetails.participant2.participantId.toString() ===
-      //         participantId
-      //       ? 'participant2'
-      //       : null;
-
-      // if (!participantKey)
-      //   throw new BadRequestException('Invalid participantId');
-
-
-
-      // if (setIndex !== undefined) {
-      //   if(!(setIndex <= liveMatchDetails[participantKey].sets.length-1)) throw new BadRequestException('Invalid Set');
-      //   liveMatchDetails[participantKey].sets[setIndex].score = score;
-      // } else {
-      //   liveMatchDetails[participantKey].sets.push({ score: score });
-      // }
-
-
 
       const updateScoreDetails = {
         matchId,
-        liveMatchId,
         p1sets,
         p2sets
       };
 
       const updateScoreResult =
-        await this.tournamentRepository.UpdateScoreLiveMatch(
+        await this.matchRepository.UpdateScoreLiveMatch(
           updateScoreDetails,
         );
       if (!updateScoreResult)
@@ -1469,13 +1372,12 @@ export class TournamentService {
       const history = {
         participant1: updateScoreResult.participant1,
         participant2: updateScoreResult.participant2,
-        matchStatus: updateScoreResult.matchStatus,
+        matchStatus: updateScoreResult.status,
         updatedBy: userDetails.id,
       };
 
-      await this.tournamentRepository.UpdateHistoryScoreLiveMatch(
+      await this.matchRepository.UpdateHistoryScoreLiveMatch(
         matchId,
-        liveMatchId,
         history,
       );
       // this.sSEService.broadcastToAll({ message: 'Match score Updated' })

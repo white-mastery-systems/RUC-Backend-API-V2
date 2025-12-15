@@ -76,4 +76,7 @@ export class AddPlayerMatchRequestDto {
   @IsOptional()
   @IsBoolean()
   isUpdate?: boolean;
+
+
+  status:string
 }

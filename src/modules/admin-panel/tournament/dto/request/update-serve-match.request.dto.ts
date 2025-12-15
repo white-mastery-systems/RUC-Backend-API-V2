@@ -10,8 +10,4 @@ export class UpdateServerMatchDto {
   @ApiProperty({ description: 'round Id' })
   @IsMongoId()
   serverId: string;
-
-  @ApiProperty({ description: 'live match Id' })
-  @IsMongoId()
-  liveMatchId: string;
 }

@@ -133,5 +133,22 @@ export class TournamentParticipantRepository {
       throw new InternalServerErrorException(error.message);
     }
   }
+
+
+async updateMatchTournamentParticipant(tournaId, categoryId, participantId, field): Promise<tournamentParticipant|null>{
+    try {
+      return await this.tournamentParticipantModel.findOneAndUpdate({ 
+        tournamentId: new Types.ObjectId(tournaId),
+        participantCategoryId: new Types.ObjectId(categoryId),
+      },{
+        $inc: {
+          [`participant.$[p].${field}`]: 1,
+        }
+      },{ arrayFilters: [ { "p._id": { $in: [participantId] } } ]})
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
   
 }

@@ -3,6 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { AdminUserRepository } from '../repository';
 import { StringResponseDto } from 'src/common/dtos';
 import { MSG } from 'src/common/constants';
+import { adminSubscribedUsers } from './store';
 
 @Injectable()
 export class AdminSSEService {
@@ -13,37 +14,111 @@ export class AdminSSEService {
   ){}
 
   PermissionsList = {
-    application: [
-      'application_view',
-      'application_edit',
-    ],
-    report: [
-      'view_reports',
-      'assign_tasks'
-    ]
-  };
+  dashboard: ["Dashboard:View"],
 
-  // --- Admin ---
-  private getOrCreateUserStream(userId: string): Subject<any> {
-  if (!this.userStreams.has(userId)) {
-    this.userStreams.set(userId, new Subject<any>());
+  tournament: [
+    "Tournament:View",
+    "Tournament:Edit",
+    "Tournament:Delete",
+  ],
+
+  player: [
+    "Player:View",
+    "Player:Edit",
+    "Player:Delete",
+  ],
+
+  score: [
+    "Score:View",
+    "Score:Edit",
+    "Score:Delete",
+  ],
+
+  sports: [
+    "Sports:View",
+    "Sports:Edit",
+    "Sports:Delete",
+  ],
+
+  events: [
+    "Events:View",
+    "Events:Edit",
+    "Events:Delete",
+  ],
+
+  website: ["Website:View"],
+
+  gallery: [
+    "Gallery:View",
+    "Gallery:Edit",
+    "Gallery:Delete",
+  ],
+
+  user: [
+    "User:View",
+    "User:Edit",
+    "User:Delete",
+  ],
+
+  home_Layout: [
+    "Home_Layout:View",
+    "Home_Layout:Edit",
+    "Home_Layout:Delete",
+  ],
+
+  sports_Layout: [
+    "Sports_Layout:View",
+    "Sports_Layout:Edit",
+    "Sports_Layout:Delete",
+  ],
+
+  events_Layout: [
+    "Events_Layout:View",
+    "Events_Layout:Edit",
+    "Events_Layout:Delete",
+  ],
+};
+
+   // --- Admin ---
+  private getOrCreateUserStream(userId: string): Subject<MessageEvent> {
+    const subject = new Subject<MessageEvent>();
+
+    if (!adminSubscribedUsers.has(userId)) {
+      adminSubscribedUsers.set(userId, {
+        count: 1,
+        eventSubject: [subject], // ✅ correct name
+      });
+    } else {
+      const existing = adminSubscribedUsers.get(userId)!;
+      existing.count++;
+      existing.eventSubject.push(subject); // ✅ correct name
+    }
+
+    console.log(adminSubscribedUsers.get(userId), adminSubscribedUsers.size);
+    return subject;
   }
-  return this.userStreams.get(userId)!; // non-null because just set
-}
 
-streamForUser(userId: string): Observable<any> {
-  return this.getOrCreateUserStream(userId).asObservable();
-}
+  streamForUser(userId: string): Observable<any> {
+    return this.getOrCreateUserStream(userId).asObservable();
+  }
 
   publishToUser(userId: string, event: any) {
-    this.userStreams.get(userId)?.next({ data: event });
+    console.log(adminSubscribedUsers, userId.toString())
+    const admin = adminSubscribedUsers.get(userId.toString());
+    if (!admin) return;
+
+    admin.eventSubject.forEach(subject => {
+      subject.next({ data: event } as MessageEvent);
+    });
   }
+
 
   async notifyUser(userId, data, roles,){
      const userList = await this.findUserList(
       userId,
       this.PermissionsList[roles]
     );
+    this.saveNotifyData(userList, data)
   }
 
    async findUserList(userId, permission) {
@@ -56,8 +131,8 @@ streamForUser(userId: string): Observable<any> {
           ids,
         );
       }
-      // const newMembers = userList.filter(id => !memberIds.includes(id._id.toString()));
-      return userList;
+      const newMembers = userList.filter(id => id._id.toString()!=userId);
+      return newMembers;
     }
 
   async create(userId, updateData): Promise<StringResponseDto> {

@@ -9,21 +9,13 @@ export class StartMatchDto {
 
   @ApiProperty({ description: 'player Format Id' })
   @IsMongoId()
-  playerFormatId: string;
+  participantCategoryId: string;
 
   @ApiProperty({ description: 'match Id' })
   @IsMongoId()
   matchId: string;
 
-  @ApiProperty({ description: 'round Id' })
-  @IsMongoId()
-  roundId: string;
-
-  @ApiProperty({ description: 'live match Id' })
-  @IsMongoId()
-  liveMatchId: string;
-
-  @ApiProperty({ description: 'round Id' })
+  @ApiProperty({ description: 'Match schema participant Id' })
   @IsMongoId()
   serverId: string;
 }
@@ -37,27 +29,16 @@ export class StopMatchDto {
 
   @ApiProperty({ description: 'player Format Id' })
   @IsMongoId()
-  playerFormatId: string;
+  participantCategoryId: string;
 
   @ApiProperty({ description: 'match Id' })
   @IsMongoId()
   matchId: string;
 
-  @ApiProperty({ description: 'round Id' })
-  @IsMongoId()
-  roundId: string;
-
-  @ApiProperty({ description: 'live match Id' })
-  @IsMongoId()
-  liveMatchId: string;
-
   @ApiProperty({ description: 'winner Id' })
   @IsMongoId()
   winnerId: string;
-
-  @IsNumber()
-  @Min(0)
-  roundNumber
+  
 }
 
 
