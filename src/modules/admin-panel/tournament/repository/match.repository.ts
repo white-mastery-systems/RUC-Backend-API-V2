@@ -55,4 +55,14 @@ export class MatchRepository {
         }
     }
 
+
+    async removeByCategory(tournaId, categoryd): Promise<any> {
+      try {
+          return await this.matcheModel.deleteMany({ tournamentId: new Types.ObjectId(tournaId), participantCategoryId: new Types.ObjectId(categoryd)}).lean().exec();
+        } catch (error) {
+          throw new InternalServerErrorException(error.message);
+        }
+    }
+
+
 }
