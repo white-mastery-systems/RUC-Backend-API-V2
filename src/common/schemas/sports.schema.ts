@@ -3,8 +3,8 @@ import { Document, Types } from 'mongoose';
 
 
 export enum sportType {
-    VERSUS = 'versus',
-    SCORE = 'score',
+  VERSUS = 'versus',
+  SCORE = 'score',
 }
 @Schema({
   collection: 'sports',
@@ -30,6 +30,9 @@ export class Sports extends Document {
 
   @Prop({ type: Boolean, default: false })
   isDeleted: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  cumulativePoints: boolean;
 
   @Prop({
     type: String,
