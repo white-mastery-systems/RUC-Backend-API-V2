@@ -544,4 +544,12 @@ export class TournamentController {
     return this.tournamentService.findTournamentParticipant(id);
   }
 
+
+  @Get('remove-match-round')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Tournament') })
+  @ApiPaginatedResponse(TournamentResponseDto, MSG.COMMON.FETCH_PAGINATED('Tournament'))
+  removeMatchRound(@Request() req: AuthRequest, @Query(ValidationPipe) listRequestDto: GetRoundListRequestDto) {
+    return this.tournamentService.removeMatchRound(listRequestDto);
+  }
+
 }

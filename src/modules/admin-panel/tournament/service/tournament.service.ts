@@ -573,19 +573,20 @@ export class TournamentService {
           participantList.flatMap((paca) =>
             paca.participant
               .filter((el) => el.selected)
-              .flatMap((el) => el.ids.map((i) => i.toString())),
+              .flatMap((el) => el.memberIds.map((i) => i.toString())),
           ),
         ),
       ];
 
       const participantDoc =
         await this.tournamentRepository.participantFindByIds(participantIds);
-      if (participantDoc?.length != participantIds.length)
-        throw new InternalServerErrorException(
+        if(!participantDoc) throw new InternalServerErrorException(
           MSG.ERROR.INVALID('Participant'),
         );
 
       const playerList: any = [];
+
+      const ParticipantDoclist = participantDoc.flatMap(el=> el.participantList)
 
       participantList.forEach((cate) => {
         const cateDetails = category.playerFormats?.find(
@@ -596,8 +597,8 @@ export class TournamentService {
         );
         selectedParticipant.forEach((team) => {
           if (team.selected) {
-            const partDoc: any = participantDoc?.filter((el: any) =>
-              team.ids.some((id) => id.toString() == el._id.toString()),
+            const partDoc: any = ParticipantDoclist?.filter((el: any) =>
+              team.memberIds.some((id) => id.toString() == el._id.toString()),
             );
             team.playerName = partDoc
               ?.map(
@@ -610,7 +611,7 @@ export class TournamentService {
               name: team.playerName,
               categoryName: team.categoryName,
               email: partDoc[0]?.email,
-              playerIds: team.ids,
+              playerIds: team.memberIds,
             });
           }
         });
@@ -2179,6 +2180,21 @@ export class TournamentService {
       return new ObjectResponseDto(
         MSG.COMMON.FETCH_ONE('Tournament category Participant'),
         plainToInstance(TournamentCategoryResponseDto, categoriesParticipant),
+      );
+    } catch (error) {
+      throw new HttpException(error.message, error.status);
+    }
+  }
+
+
+  async removeMatchRound(listRequestDto): Promise<ObjectResponseDto<TournamentResponseDto>> {
+    try {
+      const catagory = await this.matchRepository.removeByCategory(listRequestDto.tournamentId, listRequestDto.participantCategoryId);
+      if (!catagory)
+        throw new NotFoundException(MSG.ERROR.NOT_FOUND('match-round '));
+      return new ObjectResponseDto(
+        MSG.COMMON.DELETE('match-round '),
+        plainToInstance(TournamentResponseDto, catagory),
       );
     } catch (error) {
       throw new HttpException(error.message, error.status);
