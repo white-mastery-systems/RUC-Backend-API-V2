@@ -118,5 +118,20 @@ export class TournamentParticipantRepository {
       throw new InternalServerErrorException(error.message);
     }
   }
+
+  async scheduledTournamentParticipant(tournaId, categoryId, participantIds): Promise<tournamentParticipant|null>{
+    try {
+      return await this.tournamentParticipantModel.findOneAndUpdate({ 
+        tournamentId: new Types.ObjectId(tournaId),
+        participantCategoryId: new Types.ObjectId(categoryId),
+      },{
+        $set: {
+          'participant.$[p].scheduled': true
+        }
+      },{ arrayFilters: [ { "p._id": { $in: participantIds } } ]})
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
   
 }

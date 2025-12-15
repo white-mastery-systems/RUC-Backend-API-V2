@@ -40,7 +40,7 @@ import { SportsRepository } from '../../sports/repository';
 import { SportsCategoryRepository } from '../../sport-category/repository';
 import { LiveMatches, Matches, MatchStatus, TournamentStatus } from 'src/common/schemas';
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
-import { SSEService } from 'src/modules/common/sse/service';
+import { AdminSSEService, SSEService } from 'src/modules/common/sse/service';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { TournamentParticipantRepository } from '../repository/tournament-participant.repository';
 import { pid } from 'process';
@@ -60,7 +60,8 @@ export class TournamentService {
     private readonly sSEService: SSEService,
     private readonly activityLogService: ActivityLogService,
     private readonly matchGeneratorService: MatchGeneratorService,
-    private readonly matchRepository: MatchRepository
+    private readonly matchRepository: MatchRepository,
+    private readonly adminSSEService: AdminSSEService
   ) { }
 
   async create(
@@ -670,6 +671,11 @@ export class TournamentService {
 
       const updateMatch = await this.matchRepository.updateMatch(addPlayerMatchRequestDto);
       if (!updateMatch) throw new InternalServerErrorException(MSG.ERROR.UPDATE_ERROR('participant 2'));
+
+      if (!isUpdate) {
+        const tournamentParticipant = await this.tournamentParticipantRepository.scheduledTournamentParticipant(match.tournamentId, match.participantCategoryId,[participant1, participant2]);
+        if (!tournamentParticipant) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
+      }
 
       return { message: MSG.COMMON.UPDATE('Round') };
     } catch (error) {
@@ -2199,6 +2205,8 @@ export class TournamentService {
 
         list.push(cate)
       }
+
+      this.adminSSEService.notifyUser('', { message: 'get' },'tournament');
 
       return new ObjectResponseDto(
         MSG.COMMON.FETCH_ONE('Tournament category Participant'),
