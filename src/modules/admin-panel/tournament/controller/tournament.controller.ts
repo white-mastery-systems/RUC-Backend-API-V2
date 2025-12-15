@@ -58,10 +58,10 @@ export class TournamentController {
     type: StringResponseDto,
   })
   @UseInterceptors(FileFieldsInterceptor([
-    { name: "scheduleFileUrl",  maxCount: 1  },
-    { name: "bannerImage" ,  maxCount: 1 },
-    { name: "logo" , maxCount: 1},
-    { name: "rulebookUrl",  maxCount: 1 }
+    { name: "scheduleFileUrl", maxCount: 1 },
+    { name: "bannerImage", maxCount: 1 },
+    { name: "logo", maxCount: 1 },
+    { name: "rulebookUrl", maxCount: 1 }
   ]))
   async create(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files: {
     scheduleFileUrl?: Express.Multer.File[];
@@ -69,7 +69,7 @@ export class TournamentController {
     logo?: Express.Multer.File[];
     rulebookUrl?: Express.Multer.File[];
   }) {
-    
+
     if (typeof body.formdata === 'string') {
       body.formdata = JSON.parse(body.formdata);
     }
@@ -133,7 +133,7 @@ export class TournamentController {
   }
 
   @Put()
-    @ApiConsumes('multipart/form-data')
+  @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Tournament') })
   @ApiResponse({
     status: 200,
@@ -141,11 +141,11 @@ export class TournamentController {
     type: StringResponseDto,
   })
   @UseInterceptors(FileFieldsInterceptor([
-    { name: "scheduleFileUrl",  maxCount: 1  },
-    { name: "bannerImage" ,  maxCount: 1 },
-    { name: "logo" , maxCount: 1},
-    { name: "rulebookUrl",  maxCount: 1 },
-    { name: "sponsorsLogo",  maxCount: 1 }
+    { name: "scheduleFileUrl", maxCount: 1 },
+    { name: "bannerImage", maxCount: 1 },
+    { name: "logo", maxCount: 1 },
+    { name: "rulebookUrl", maxCount: 1 },
+    { name: "sponsorsLogo", maxCount: 1 }
   ]))
   async update(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files: {
     scheduleFileUrl?: Express.Multer.File[];
@@ -232,7 +232,7 @@ export class TournamentController {
   ) {
     return this.tournamentService.getSelectedPlayer(id);
   }
-  
+
 
   @Post('get-player-category')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Player') })
@@ -311,7 +311,7 @@ export class TournamentController {
   }
 
 
-    @Post('update-match')
+  @Post('update-match')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Add Match') })
   @ApiResponse({
     status: 200,
@@ -470,7 +470,7 @@ export class TournamentController {
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Tournament Sponsor') })
   @ApiPaginatedResponse(TournamentResponseDto, MSG.COMMON.UPDATE('Tournament Sponsor'))
   @UseInterceptors(FilesInterceptor('files'))
-  async updateSponsor(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files :Express.Multer.File[]) {
+  async updateSponsor(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files: Express.Multer.File[]) {
     if (typeof body.formdata === 'string') {
       body.formdata = JSON.parse(body.formdata);
     }
@@ -506,43 +506,36 @@ export class TournamentController {
   }
 
   @Put('partner')
-  @ApiOperation({ summary: TITLE.COMMON.UPDATE('Tournament Sponsor') })
-  @ApiPaginatedResponse(TournamentResponseDto, MSG.COMMON.UPDATE('Tournament Sponsor'))
   @UseInterceptors(FilesInterceptor('files'))
-  async updatePartner(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files :Express.Multer.File[]) {
+  async updatePartner(
+    @Request() req: AuthRequest,
+    @Body() body: any,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
     if (typeof body.formdata === 'string') {
       body.formdata = JSON.parse(body.formdata);
     }
 
     if (files.length !== body.formdata.fileNames.length) {
-      throw new BadRequestException('The file and its filename do not match');
+      throw new BadRequestException('Files and filenames count mismatch');
     }
-    let updateRequestDto = plainToInstance(
-      UpdateSponsorDto,
-      body.formdata
-    );
 
-    const errors = await validate(updateRequestDto);
-    console.log(errors);
+    const dto = plainToInstance(UpdateSponsorDto, body.formdata);
+    const errors = await validate(dto, { whitelist: true });
+
     if (errors.length) {
-      const errorMessages = errors.flatMap((error) => {
-        const messages: any = [];
-        if (error.constraints) {
-          messages.push(...Object.values(error.constraints));
-        }
-        if (error.children?.length) {
-          for (const child of error.children) {
-            if (child.constraints) {
-              messages.push(...Object.values(child.constraints));
-            }
-          }
-        }
-        return messages;
-      });
-      throw new BadRequestException(errorMessages);
+      const messages: string[] = [];
+      const walk = (e) => {
+        if (e.constraints) messages.push(...Object.values(e.constraints).map(v => String(v)));
+        if (e.children) e.children.forEach(walk);
+      };
+      errors.forEach(walk);
+      throw new BadRequestException(messages);
     }
-    return this.tournamentService.updatePartner(updateRequestDto, files, req.user.id);
+
+    return this.tournamentService.updatePartner(dto, files, req.user.id);
   }
+
 
   @Get('category-participant/:id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Tournament') })

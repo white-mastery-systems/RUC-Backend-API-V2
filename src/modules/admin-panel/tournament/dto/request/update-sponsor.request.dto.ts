@@ -1,51 +1,64 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsArray, ValidateNested, IsMongoId, IsOptional, IsNumber, IsUrl, IsBoolean } from 'class-validator';
-import { Type } from 'class-transformer';
+import {
+  IsString,
+  IsNotEmpty,
+  IsArray,
+  ValidateNested,
+  IsMongoId,
+  IsOptional,
+  IsNumber,
+  IsUrl,
+  IsBoolean,
+} from 'class-validator';
+import { Type, Transform } from 'class-transformer';
 
 export class SponsorInfoDto {
-  @ApiProperty({ example: 'Nike', description: 'Sponsor name' })
+  @ApiProperty({ example: 'Nike' })
+  @Transform(({ value }) => (Array.isArray(value) ? value[0] : value))
   @IsString()
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ example: 'uploads/nike-logo.png', description: 'Sponsor logo path' })
+  @ApiProperty({ required: false })
+  @IsOptional()
   @IsString()
-  @IsOptional()
-  logo: string;
+  logo?: string;
 
-  @ApiProperty({ example: 'https://www.nike.com', description: 'Sponsor website URL' })
-  @IsUrl()
+  @ApiProperty({ example: 'https://www.nike.com', required: false })
   @IsOptional()
-  website: string;
+  @IsString()
+  website?: string;
 
-  @ApiProperty({ example: 'ture', description: 'Sponsor status' })
+  @ApiProperty({ example: true, required: false })
+  @Transform(({ value }) =>
+    value === 'true' || value === true ? true : false,
+  )
+  @IsOptional()
   @IsBoolean()
-  @IsNotEmpty()
-  status?: string;
-
+  status?: boolean;
 }
 
 export class UpdateSponsorDto {
-  @ApiProperty({ example: '6704b5a1a8a9f3a84b5e5c32' })
+  @ApiProperty()
   @IsMongoId()
-  @IsNotEmpty()
   tournamentId: string;
 
-  @ApiProperty({ example: 'Title Sponsor' })
+  @ApiProperty()
   @IsString()
-  @IsNotEmpty()
   type: string;
 
-  @ApiProperty({ example: 1 })
+  @ApiProperty()
   @IsNumber()
-  @IsNotEmpty()
   rank: number;
 
-  @ApiProperty({
-    type: [SponsorInfoDto]
-  })
+  @ApiProperty({ type: [SponsorInfoDto] })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => SponsorInfoDto)
   images: SponsorInfoDto[];
+
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @IsString({ each: true })
+  fileNames: string[];
 }
