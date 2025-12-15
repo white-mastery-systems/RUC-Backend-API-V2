@@ -590,7 +590,7 @@ export class TournamentService {
 
       participantList.forEach((cate) => {
         const cateDetails = category.playerFormats?.find(
-          (el: any) => el._id.toString() == cate.FormatId,
+          (el: any) => el._id.toString() == cate.participantCategoryId.toString(),
         );
         const selectedParticipant = cate.participant.filter(
           (el) => el.selected,
