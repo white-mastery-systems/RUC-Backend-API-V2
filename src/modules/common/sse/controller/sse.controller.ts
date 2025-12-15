@@ -1,13 +1,15 @@
-import { Controller, Query, Req, Sse } from "@nestjs/common";
+import { Controller, Query, Req, Sse, UseGuards } from "@nestjs/common";
 import { AdminSSEService, SSEService } from "../service";
 import { Observable } from "rxjs";
 import { Request as ExpressRequest } from 'express';
+import { Auth } from "src/common/decorators";
 
 @Controller('sse')
 export class SSEController {
   constructor(private readonly events: SSEService, private readonly adminEvents: AdminSSEService) {}
 
   // 🔐 Admin stream (permission required)
+  @Auth()
   @Sse('admin/stream')
   adminStream(@Req() req): Observable<any> | undefined {
     return this.adminEvents.streamForUser(req.user.id.toString());

@@ -33,6 +33,26 @@ export class MatchRepository {
         }
     }
 
+      async UpdateStatusLiveMatch(updateScoreDto): Promise<Match|null>{
+        try {
+          const { matchId, liveMatchId, status, serverId } = updateScoreDto;
+         return await this.matcheModel.findOneAndUpdate({ _id: new Types.ObjectId(matchId)},
+          { $set: { status, startTime: new Date(), server: serverId } }, { new: true }
+          ).lean().exec();
+        } catch (error) {
+          throw new InternalServerErrorException(error.message);
+        }
+      }
+
+  async UpdateHistoryScoreLiveMatch(matchId, historyDetails): Promise<Match|null>{
+    try {
+     return await this.matcheModel.findOneAndUpdate({_id: new Types.ObjectId(matchId)},
+      { $push:  { history: historyDetails } }
+      ).lean().exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
     async checkP1P2(p1, p2, roundIdx): Promise<any> {
       try {
           return await this.matcheModel.find(
@@ -64,5 +84,48 @@ export class MatchRepository {
         }
     }
 
+  async UpdateMatchTime(updateScoreDto): Promise<Match|null>{
+    try {
+      const { matchId, timeFiled } = updateScoreDto;
+     return await this.matcheModel.findOneAndUpdate({ _id: new Types.ObjectId(matchId)},
+      { $set: {  [timeFiled]: new Date() } }, { new: true }
+      ).lean().exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async StopLiveMatch(updateScoreDto): Promise<Match|null>{
+    try {
+      const { matchId, status, winnerId } = updateScoreDto;
+     return await this.matcheModel.findOneAndUpdate({ _id: new Types.ObjectId(matchId)},
+      { $set: { status, EndTime: new Date(), winner: winnerId  } }, { new: true }
+      ).lean().exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }  
+
+  async UpdateServerLiveMatch(updateScoreDto): Promise<Match|null>{
+    try {
+      const { matchId, matchStatus, serverId } = updateScoreDto;
+     return await this.matcheModel.findOneAndUpdate({ _id: new Types.ObjectId(matchId)},
+      { $set: { server: serverId } }
+      ).lean().exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async UpdateScoreLiveMatch(updateScoreDto): Promise<Match|null>{
+    try {
+      const { matchId, p1sets, p2sets } = updateScoreDto;
+     return await this.matcheModel.findOneAndUpdate({ _id: new Types.ObjectId(matchId)},
+      { $set: {  "participant1.sets" : p1sets, "participant2.sets" : p2sets } },{ new: true }
+      ).lean().exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }  
 
 }

@@ -1,7 +1,54 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import mongoose, { Document, Types } from 'mongoose';
 
+export enum MatchStatus {
+  SCHEDULED = 'scheduled',
+  COMPLETED = 'completed',
+  CANCELED = 'canceled',
+  IN_PROGRESS = 'in_progress',
+}
 
+@Schema({ _id: false })
+class MatchHistory {
+  @Prop({ 
+    type: String, 
+    enum: ['scheduled', 'completed', 'canceled', 'in_progress'],
+  })
+  status: string;
+
+  @Prop({ type: String })
+  server?: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'Participant' })
+  winner?: Types.ObjectId;
+  
+   @Prop({ type: Types.ObjectId, ref: 'admin user' })
+  updatedBy: Types.ObjectId
+
+  @Prop({ type: Date, default: Date.now })
+  updatedAt: Date;
+
+  @Prop({ type: Date })
+  startTime: Date
+
+  @Prop({ type: Date })
+  EndTime: Date
+
+  @Prop({ type: Date })
+  resumeTime: Date
+
+  @Prop({ type: Date })
+  pauseTime: Date
+}
+
+@Schema({ _id: false })
+class Set {
+  @Prop({ type: Number, default: 0 })
+  score: number;
+
+  @Prop({ type: String })
+  name: string;
+}
 @Schema()
 export class pDetails {
   @Prop({ type: Types.ObjectId, required: true })
@@ -12,6 +59,17 @@ export class pDetails {
 
   @Prop({ type: String })
   teamName: string;
+
+  @Prop({
+    type: [Set],
+    default: [{ score: 0 }],
+    validate: {
+      validator: (sets: Set[]) => sets.length > 0,
+      message: 'At least one set is required'
+    }
+  })
+  sets: Set[];
+  
 }
 const pDetailsSchema = SchemaFactory.createForClass(pDetails);
 
@@ -138,5 +196,8 @@ export class Match {
   //   default: []
   // })
   // participant: ScoreParticipant[];
+
+  @Prop({ type: [MatchHistory] })
+  history: MatchHistory[];
 }
 export const MatchSchema = SchemaFactory.createForClass(Match);
