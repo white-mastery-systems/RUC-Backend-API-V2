@@ -366,31 +366,67 @@ export class MatchGeneratorService {
   /** =====================================================
    *  SINGLE ELIMINATION
    * ===================================================== */
-  generateSingleEliminationStage(players, payload, startIndex) {
-    const matches: any[] = [];
-    let matchIndex = startIndex;
+  // generateSingleEliminationStage(players, payload, startIndex) {
+  //   const matches: any[] = [];
+  //   let matchIndex = startIndex;
 
-    for (let i = 0; i < players.length; i += 2) {
+  //   for (let i = 0; i < players.length; i += 2) {
+
+  //     matches.push({
+  //       participantCategoryId: payload.participantCategoryId,
+  //       sportId: payload.sportId,
+  //       tournamentId: payload.tournamentId,
+
+  //       roundIdx: 1,
+  //       roundName: "Knockout Round",
+  //       matchIndex: matchIndex++,
+
+  //       // participant1: players[i]?._id || null,
+  //       // participant2: players[i + 1]?._id || null,
+
+  //       status: "scheduled",
+  //       // participant: []
+  //     });
+  //   }
+
+  //   return { matches };
+  // }
+
+  generateSingleEliminationStage(players, payload, startIndex) {
+  const matches: any[] = [];
+  let matchIndex = startIndex;
+
+  let roundIdx = 1;
+  let currentPlayers = [...players];
+
+  while (currentPlayers.length > 1) {
+
+    for (let i = 0; i < currentPlayers.length; i += 2) {
 
       matches.push({
         participantCategoryId: payload.participantCategoryId,
         sportId: payload.sportId,
         tournamentId: payload.tournamentId,
 
-        roundIdx: 1,
-        roundName: "Knockout Round",
+        roundIdx,
+        roundName: `Knockout Round ${roundIdx}`,
         matchIndex: matchIndex++,
 
-        // participant1: players[i]?._id || null,
-        // participant2: players[i + 1]?._id || null,
+        // participant1: currentPlayers[i]?._id || null,
+        // participant2: currentPlayers[i + 1]?._id || null,
 
         status: "scheduled",
-        // participant: []
       });
     }
 
-    return { matches };
+    // move winners to next round (placeholder only)
+    currentPlayers = new Array(Math.ceil(currentPlayers.length / 2)).fill({ _id: null });
+
+    roundIdx++;
   }
+
+  return { matches };
+}
 
 
   /** =====================================================
