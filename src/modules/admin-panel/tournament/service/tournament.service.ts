@@ -2174,12 +2174,34 @@ export class TournamentService {
 
   async findTournamentParticipant(tournamentId: string): Promise<ObjectResponseDto<TournamentCategoryResponseDto[]>> {
     try {
-      const categoriesParticipant = await this.tournamentParticipantRepository.findManyTournamentId(tournamentId);
+
+      const tournament: any = await this.tournamentRepository.findOne(tournamentId);
+      if (!tournament)
+        throw new InternalServerErrorException(
+          MSG.ERROR.INVALID('Tournament '),
+        );
+      const category = await this.sportsCategoryRepository.findOne(
+        tournament?.sportsCategoryId.toString(),
+      );
+      if (!category)
+        throw new InternalServerErrorException(MSG.ERROR.INVALID('category'));
+
+      const categoriesParticipant: any = await this.tournamentParticipantRepository.findManyTournamentId(tournamentId);
       if (!categoriesParticipant)
         throw new NotFoundException(MSG.ERROR.NOT_FOUND('Tournament '));
+
+      let list:TournamentCategoryResponseDto[] = []
+      for (const cate of categoriesParticipant) {
+        const format = category.playerFormats?.find((el: any)=>el._id.toString()==cate.participantCategoryId.toString())
+        if(format)
+          cate.categoryName =  format.formatName;
+
+        list.push(cate)
+      }
+
       return new ObjectResponseDto(
         MSG.COMMON.FETCH_ONE('Tournament category Participant'),
-        plainToInstance(TournamentCategoryResponseDto, categoriesParticipant),
+        plainToInstance(TournamentCategoryResponseDto, list),
       );
     } catch (error) {
       throw new HttpException(error.message, error.status);

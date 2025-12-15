@@ -17,4 +17,7 @@ export class TournamentCategoryResponseDto {
 
   @Expose()
   isSchedule: boolean;
+
+  @Expose()
+  categoryName: string;
 }
