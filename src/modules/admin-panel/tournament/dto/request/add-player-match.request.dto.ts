@@ -1,10 +1,11 @@
 import { Type } from 'class-transformer';
-import { 
-  IsString, 
-  IsOptional, 
-  IsMongoId, 
-  IsDateString, 
-  IsNumber 
+import {
+  IsString,
+  IsOptional,
+  IsMongoId,
+  IsDateString,
+  IsNumber,
+  IsBoolean
 } from 'class-validator';
 
 class PDetailsDto {
@@ -65,10 +66,14 @@ export class AddPlayerMatchRequestDto {
   duration?: number; // minutes
 
   @IsOptional()
-  @IsMongoId()
+  @IsString()
   venue?: string;
 
   @IsOptional()
-  @IsMongoId()
+  @IsString()
   court?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isUpdate?: boolean;
 }
