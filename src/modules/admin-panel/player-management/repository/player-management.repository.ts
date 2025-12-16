@@ -195,7 +195,7 @@ export class PlayerManagementRepository {
 
   async getPaginated(
     listRequestDto: ListRequestDto
-  ): Promise<{ count: number; list: Tournament[] }> {
+  ): Promise<{ count: number; list: any[] }> {
     try {
       const query: any = {};
 
@@ -232,6 +232,37 @@ export class PlayerManagementRepository {
         { $sort: sortQuery },
         { $skip: listRequestDto.skip },
         { $limit: listRequestDto.limit },
+
+        // Lookup tournament to get tournament name
+        {
+          $lookup: {
+            from: 'tournaments', // Collection name (usually lowercase plural of model name)
+            localField: 'tournamentId',
+            foreignField: '_id',
+            as: 'tournamentInfo',
+          },
+        },
+
+        // 🔑 Unwind the tournament info (converts array to object)
+        {
+          $unwind: {
+            path: '$tournamentInfo',
+            preserveNullAndEmptyArrays: true, // Keep records even if tournament not found
+          },
+        },
+
+        // 🔑 Add tournamentName field and remove tournamentInfo
+        {
+          $addFields: {
+            tournamentName: { $ifNull: ['$tournamentInfo.name', 'Unknown Tournament'] },
+          },
+        },
+
+        {
+          $project: {
+            tournamentInfo: 0,
+          },
+        },
       ]);
 
       const [count, list] = await Promise.all([totalCount, List]);

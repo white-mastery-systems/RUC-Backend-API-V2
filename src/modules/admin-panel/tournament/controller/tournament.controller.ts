@@ -473,42 +473,36 @@ export class TournamentController {
   }
 
   @Put('sponsor')
-  @ApiOperation({ summary: TITLE.COMMON.UPDATE('Tournament Sponsor') })
-  @ApiPaginatedResponse(TournamentResponseDto, MSG.COMMON.UPDATE('Tournament Sponsor'))
   @UseInterceptors(FilesInterceptor('files'))
-  async updateSponsor(@Request() req: AuthRequest, @Body() body: any, @UploadedFiles() files: Express.Multer.File[]) {
+  async updateSponsor(
+    @Request() req: AuthRequest,
+    @Body() body: any,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
     if (typeof body.formdata === 'string') {
       body.formdata = JSON.parse(body.formdata);
     }
 
     if (files.length !== body.formdata.fileNames.length) {
-      throw new BadRequestException('The file and its filename do not match');
+      throw new BadRequestException('Files and filenames count mismatch');
     }
-    let updateRequestDto = plainToInstance(
-      UpdateSponsorDto,
-      body.formdata,
-    );
 
-    const errors = await validate(updateRequestDto);
-    console.log(errors);
+    const dto = plainToInstance(UpdateSponsorDto, body.formdata);
+    const errors = await validate(dto, { whitelist: true });
+
     if (errors.length) {
-      const errorMessages = errors.flatMap((error) => {
-        const messages: any = [];
-        if (error.constraints) {
-          messages.push(...Object.values(error.constraints));
+      const messages: string[] = [];
+      const walk = (e) => {
+        if (e.constraints) {
+          messages.push(...Object.values(e.constraints).map(v => String(v)));
         }
-        if (error.children?.length) {
-          for (const child of error.children) {
-            if (child.constraints) {
-              messages.push(...Object.values(child.constraints));
-            }
-          }
-        }
-        return messages;
-      });
-      throw new BadRequestException(errorMessages);
+        if (e.children) e.children.forEach(walk);
+      };
+      errors.forEach(walk);
+      throw new BadRequestException(messages);
     }
-    return this.tournamentService.updateSponsor(updateRequestDto, files, req.user.id);
+
+    return this.tournamentService.updateSponsor(dto, files, req.user.id);
   }
 
   @Put('partner')

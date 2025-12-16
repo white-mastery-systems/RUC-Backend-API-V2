@@ -5,13 +5,14 @@ import { Model, Types } from 'mongoose';
 import { ListRequestDto } from 'src/common/dtos';
 import { Matches, Participant, Settings } from 'src/common/schemas';
 
-import { Tournament,  } from 'src/common/schemas/tournament/tournaments.schema';
+import { Tournament, } from 'src/common/schemas/tournament/tournaments.schema';
 
-import {   
+import {
   CreateTournamentDto,
   UpdatePlayerSelectDto,
   UpdateTournamentDto,
-  UpdateTournamentStatusDto } from '../dto';
+  UpdateTournamentStatusDto
+} from '../dto';
 import { LiveMatches, MatchStatus } from 'src/common/schemas/live-matches.schema';
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
 
@@ -68,7 +69,7 @@ export class TournamentRepository {
       throw new InternalServerErrorException(error.message);
     }
   }
-  
+
 
   async getPaginated(
     listRequestDto: ListRequestDto
@@ -139,7 +140,7 @@ export class TournamentRepository {
     try {
       return await this.tournamentModel
         .find({
-          _id: { $in : ids },
+          _id: { $in: ids },
           isDeleted: false,
         })
         .lean()
@@ -150,26 +151,26 @@ export class TournamentRepository {
   }
 
   async updateImage(updateTournamentImages: any): Promise<Tournament | null> {
-   try {
-    const { _id, schedule, mediaAssets, rules, sponsors } = updateTournamentImages;
+    try {
+      const { _id, schedule, mediaAssets, rules, sponsors } = updateTournamentImages;
 
-    const updateFields: any = {};
-    if (schedule) updateFields.schedule = schedule;
-    if (mediaAssets) updateFields.mediaAssets = mediaAssets;
-    if (rules) updateFields.rules = rules;
-    if (sponsors) updateFields.sponsors = sponsors;
+      const updateFields: any = {};
+      if (schedule) updateFields.schedule = schedule;
+      if (mediaAssets) updateFields.mediaAssets = mediaAssets;
+      if (rules) updateFields.rules = rules;
+      if (sponsors) updateFields.sponsors = sponsors;
 
-    const record = await this.tournamentModel.findOneAndUpdate(
-      { _id: new Types.ObjectId(_id) },
-      { $set: updateFields },
-      { new: true } 
-    ).exec();
+      const record = await this.tournamentModel.findOneAndUpdate(
+        { _id: new Types.ObjectId(_id) },
+        { $set: updateFields },
+        { new: true }
+      ).exec();
 
-    return record;
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+      return record;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
 
   async update(updateTournamentDto: UpdateTournamentDto): Promise<Tournament | null> {
     try {
@@ -235,37 +236,37 @@ export class TournamentRepository {
   }
 
   async playerSelect(
-  updatePlayerSelectDto: UpdatePlayerSelectDto,
-): Promise<Tournament | null> {
-  try {
-    const { participantCategoriesId, participantIds, tournamentId } = updatePlayerSelectDto;
-    const ids = participantIds.map(id => new Types.ObjectId(id));
+    updatePlayerSelectDto: UpdatePlayerSelectDto,
+  ): Promise<Tournament | null> {
+    try {
+      const { participantCategoriesId, participantIds, tournamentId } = updatePlayerSelectDto;
+      const ids = participantIds.map(id => new Types.ObjectId(id));
 
-    return await this.tournamentModel.findOneAndUpdate(
-      {
-        _id: new Types.ObjectId(tournamentId),
-        "participantCategories.FormatId": participantCategoriesId,
-      },
-      {
-        $set: {
-          "participantCategories.$[cat].participant.$[p].selected": true,
+      return await this.tournamentModel.findOneAndUpdate(
+        {
+          _id: new Types.ObjectId(tournamentId),
+          "participantCategories.FormatId": participantCategoriesId,
         },
-      },
-      {
-        new: true,
-        arrayFilters: [
-          { "cat.FormatId": participantCategoriesId },
-          { "p._id": { $in: ids } },  // <- Match participant _id
-        ],
-      },
-    ).exec();
-  } catch (error) {
-    throw new InternalServerErrorException(error.message);
+        {
+          $set: {
+            "participantCategories.$[cat].participant.$[p].selected": true,
+          },
+        },
+        {
+          new: true,
+          arrayFilters: [
+            { "cat.FormatId": participantCategoriesId },
+            { "p._id": { $in: ids } },  // <- Match participant _id
+          ],
+        },
+      ).exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
-}
 
 
-  async createMatchBulk(matchDto): Promise<Matches[]>{
+  async createMatchBulk(matchDto): Promise<Matches[]> {
     try {
       const matches = await this.matchesModel.insertMany(matchDto)
       return matches.map(m => m._id.toString());
@@ -274,359 +275,360 @@ export class TournamentRepository {
     }
   }
 
-  async checkParicipant(checkDto): Promise<Matches|null>{
+  async checkParicipant(checkDto): Promise<Matches | null> {
     try {
       const { participant1, participant2, tournamentId, playerFormatId } = checkDto
-     return await this.matchesModel.findOne(
-      {
-        playerFormatId, tournamentId, "rounds.participant1": participant1, "rounds.participant2": participant2
-      }
-     ).lean().exec()
+      return await this.matchesModel.findOne(
+        {
+          playerFormatId, tournamentId, "rounds.participant1": participant1, "rounds.participant2": participant2
+        }
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-async findOneMatch(tournamentId, playerFormatId): Promise<Matches|null>{
+  async findOneMatch(tournamentId, playerFormatId): Promise<Matches | null> {
     try {
-     return await this.matchesModel.findOne(
-      {
-        playerFormatId, tournamentId,
-      }
-     ).lean().exec()
+      return await this.matchesModel.findOne(
+        {
+          playerFormatId, tournamentId,
+        }
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  }    
+  }
 
-  async findManyMatch(tournamentIds): Promise<Matches[]|null>{
+  async findManyMatch(tournamentIds): Promise<Matches[] | null> {
     try {
-     return await this.matchesModel.find(
-      {
-        tournamentId: { $in: tournamentIds  },
-      }
-     ).lean().exec()
+      return await this.matchesModel.find(
+        {
+          tournamentId: { $in: tournamentIds },
+        }
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
-  async AddMatch(matchDto): Promise<Matches|null>{
+  async AddMatch(matchDto): Promise<Matches | null> {
     try {
       const { tournamentId, playerFormatId } = matchDto
-     return await this.matchesModel.findOneAndUpdate(
-      {
-        playerFormatId, tournamentId,
-      },
-      {
-        $set: { ...matchDto }
-      },{
+      return await this.matchesModel.findOneAndUpdate(
+        {
+          playerFormatId, tournamentId,
+        },
+        {
+          $set: { ...matchDto }
+        }, {
         new: true, upsert: true
       }
-     ).lean().exec()
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  }  
+  }
 
-   async findOneMatchById(tournamentId, playerFormatId, matchId): Promise<Matches|null>{
+  async findOneMatchById(tournamentId, playerFormatId, matchId): Promise<Matches | null> {
     try {
-     return await this.matchesModel.findOne(
-      {
-        playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
-      }
-     ).lean().exec()
+      return await this.matchesModel.findOne(
+        {
+          playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
+        }
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
 
-  async tournamentParticipantSelect(matchDto): Promise<Tournament|null>{
+  async tournamentParticipantSelect(matchDto): Promise<Tournament | null> {
     try {
       const { tournamentId, playerFormatId, participant1, participant2 } = matchDto
-    return await this.tournamentModel.findOneAndUpdate(
-  { _id: new Types.ObjectId(tournamentId), 'participantCategories.FormatId': playerFormatId },
-  {
-    $set: { "participantCategories.$[cat].participant.$[pa].scheduled": true }
-  },
-  {
-    new: true,
-        arrayFilters: [
-          { 'cat.FormatId': playerFormatId },
-          { 'pa._id': { $in: [new Types.ObjectId(participant1), new Types.ObjectId(participant2)] } },
-        ],
-  }
-).lean().exec();
+      return await this.tournamentModel.findOneAndUpdate(
+        { _id: new Types.ObjectId(tournamentId), 'participantCategories.FormatId': playerFormatId },
+        {
+          $set: { "participantCategories.$[cat].participant.$[pa].scheduled": true }
+        },
+        {
+          new: true,
+          arrayFilters: [
+            { 'cat.FormatId': playerFormatId },
+            { 'pa._id': { $in: [new Types.ObjectId(participant1), new Types.ObjectId(participant2)] } },
+          ],
+        }
+      ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
 
-  async AddRoundToMatch(matchDto): Promise<Matches|null>{
+  async AddRoundToMatch(matchDto): Promise<Matches | null> {
     try {
       const { tournamentId, playerFormatId, roundNumber } = matchDto
-     return await this.matchesModel.findOneAndUpdate(
-  { tournamentId: tournamentId, playerFormatId },
-  {
-    $push: { "rounds.$[r].matches": matchDto }
-  },
-  {
-    new: true,
-    arrayFilters: [{ "r.roundNumber": roundNumber }]
-  }
-).lean().exec();
+      return await this.matchesModel.findOneAndUpdate(
+        { tournamentId: tournamentId, playerFormatId },
+        {
+          $push: { "rounds.$[r].matches": matchDto }
+        },
+        {
+          new: true,
+          arrayFilters: [{ "r.roundNumber": roundNumber }]
+        }
+      ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  }  
+  }
 
-    async updateRoundToMatch(matchDto): Promise<Matches|null>{
+  async updateRoundToMatch(matchDto): Promise<Matches | null> {
     try {
       const { tournamentId, playerFormatId, roundNumber, matchId, roundId } = matchDto
-     return await this.matchesModel.findOneAndUpdate(
-  { tournamentId: tournamentId, playerFormatId },
-  {
-    $set: { "rounds.$[r].matches.$[round]": matchDto }
-  },
-  {
-    new: true,
-    arrayFilters: [{ "r.roundNumber": roundNumber },{ "round._id": new Types.ObjectId(roundId) }]
-  }
-).lean().exec();
+      return await this.matchesModel.findOneAndUpdate(
+        { tournamentId: tournamentId, playerFormatId },
+        {
+          $set: { "rounds.$[r].matches.$[round]": matchDto }
+        },
+        {
+          new: true,
+          arrayFilters: [{ "r.roundNumber": roundNumber }, { "round._id": new Types.ObjectId(roundId) }]
+        }
+      ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  }  
+  }
 
-    async updateMatchesStop(matchId, playerFormatId, tournamentId, roundId, roundNumber): Promise<Matches|null>{
+  async updateMatchesStop(matchId, playerFormatId, tournamentId, roundId, roundNumber): Promise<Matches | null> {
     try {
-     return await this.matchesModel.findOneAndUpdate(
-      {
-        playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
-      },
-      {
-        $set: { 'rounds.$[r].isCompleted': true }
-      },{
+      return await this.matchesModel.findOneAndUpdate(
+        {
+          playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
+        },
+        {
+          $set: { 'rounds.$[r].isCompleted': true }
+        }, {
         new: true,
         arrayFilters: [{ "r.roundNumber": roundNumber }]
       }
-     ).lean().exec()
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
-  async  updateMatchesStart(matchId, playerFormatId, tournamentId, roundId, roundNumber): Promise<Matches|null>{
+  async updateMatchesStart(matchId, playerFormatId, tournamentId, roundId, roundNumber): Promise<Matches | null> {
     try {
-     return await this.matchesModel.findOneAndUpdate(
-      {
-        playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
-      },
-      {
-        $set: { 'rounds.$[r].matches.$[round].isStart': true }
-      },{
+      return await this.matchesModel.findOneAndUpdate(
+        {
+          playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
+        },
+        {
+          $set: { 'rounds.$[r].matches.$[round].isStart': true }
+        }, {
         new: true,
         arrayFilters: [{ "r.roundNumber": roundNumber }, { "round._id": new Types.ObjectId(roundId) }]
       }
-     ).lean().exec()
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
-  async  pushNextRoundMatch(updateDto): Promise<Matches|null>{
+  async pushNextRoundMatch(updateDto): Promise<Matches | null> {
     try {
       const { matchId, playerFormatId, tournamentId, roundId, roundNumber, match } = updateDto;
-     return await this.matchesModel.findOneAndUpdate(
-      {
-        playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
-      },
-      {
-        $push: { 'rounds.$[r].matches': match }
-      },{
+      return await this.matchesModel.findOneAndUpdate(
+        {
+          playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
+        },
+        {
+          $push: { 'rounds.$[r].matches': match }
+        }, {
         new: true,
         arrayFilters: [{ "r.roundNumber": roundNumber }]
       }
-     ).lean().exec()
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
-  async  UpdateNextRoundMatchPlayer(updateDto): Promise<Matches|null>{
+  async UpdateNextRoundMatchPlayer(updateDto): Promise<Matches | null> {
     try {
       const { matchId, playerFormatId, tournamentId, roundId, roundNumber, match, key, detailKey } = updateDto;
-     return await this.matchesModel.findOneAndUpdate(
-      {
-        playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
-      },
-      {
-        $set: { [`rounds.$[r].matches.$[round].${key}`]: match[key],   [`rounds.$[r].matches.$[round].${detailKey}`]: match[detailKey], }
-      },{
+      return await this.matchesModel.findOneAndUpdate(
+        {
+          playerFormatId, tournamentId, _id: new Types.ObjectId(matchId)
+        },
+        {
+          $set: { [`rounds.$[r].matches.$[round].${key}`]: match[key], [`rounds.$[r].matches.$[round].${detailKey}`]: match[detailKey], }
+        }, {
         new: true,
         arrayFilters: [{ "r.roundNumber": roundNumber }, { "round._id": new Types.ObjectId(roundId) }]
       }
-     ).lean().exec()
+      ).lean().exec()
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
   // live match
 
-  async createLiveMatch(liveMatchDto): Promise<LiveMatches|null>{
+  async createLiveMatch(liveMatchDto): Promise<LiveMatches | null> {
     try {
-     return await this.liveMatchesModel.create(liveMatchDto)
+      return await this.liveMatchesModel.create(liveMatchDto)
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async findOneLiveMatch(liveMatchDto): Promise<LiveMatches|null>{
+  async findOneLiveMatch(liveMatchDto): Promise<LiveMatches | null> {
     try {
-      const  { tournamentId, playerFormatId, matchId, roundId } = liveMatchDto
-     return await this.liveMatchesModel.findOne({ tournamentId, playerFormatId, matchId, roundId}).lean().exec();
+      const { tournamentId, playerFormatId, matchId, roundId } = liveMatchDto
+      return await this.liveMatchesModel.findOne({ tournamentId, playerFormatId, matchId, roundId }).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async findLiveMatchByTournamentId(tournamentId): Promise<LiveMatches[]|null>{
+  async findLiveMatchByTournamentId(tournamentId): Promise<LiveMatches[] | null> {
     try {
-     return await this.liveMatchesModel.find({ tournamentId }).lean().exec();
+      return await this.liveMatchesModel.find({ tournamentId }).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async findOneByIdLiveMatch(matchId, liveMatchId): Promise<LiveMatches|null>{
+  async findOneByIdLiveMatch(matchId, liveMatchId): Promise<LiveMatches | null> {
     try {
-     return await this.liveMatchesModel.findOne({ matchId, _id: new Types.ObjectId(liveMatchId) }).lean().exec();
+      return await this.liveMatchesModel.findOne({ matchId, _id: new Types.ObjectId(liveMatchId) }).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async UpdateScoreLiveMatch(updateScoreDto): Promise<LiveMatches|null>{
+  async UpdateScoreLiveMatch(updateScoreDto): Promise<LiveMatches | null> {
     try {
       const { matchId, liveMatchId, p1sets, p2sets } = updateScoreDto;
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $set: {  "participant1.sets" : p1sets, "participant2.sets" : p2sets } },{ new: true }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $set: { "participant1.sets": p1sets, "participant2.sets": p2sets } }, { new: true }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async UpdateStatusLiveMatch(updateScoreDto): Promise<LiveMatches|null>{
+  async UpdateStatusLiveMatch(updateScoreDto): Promise<LiveMatches | null> {
     try {
       const { matchId, liveMatchId, matchStatus, serverId } = updateScoreDto;
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $set: { matchStatus, startTime: new Date(), server: serverId } }, { new: true }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $set: { matchStatus, startTime: new Date(), server: serverId } }, { new: true }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async UpdateMatchTime(updateScoreDto): Promise<LiveMatches|null>{
+  async UpdateMatchTime(updateScoreDto): Promise<LiveMatches | null> {
     try {
       const { matchId, liveMatchId, timeFiled } = updateScoreDto;
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $set: {  [timeFiled]: new Date() } }, { new: true }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $set: { [timeFiled]: new Date() } }, { new: true }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async StopLiveMatch(updateScoreDto): Promise<LiveMatches|null>{
+  async StopLiveMatch(updateScoreDto): Promise<LiveMatches | null> {
     try {
       const { matchId, liveMatchId, matchStatus, winnerId } = updateScoreDto;
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $set: { matchStatus, EndTime: new Date(), winner: winnerId  } }, { new: true }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $set: { matchStatus, EndTime: new Date(), winner: winnerId } }, { new: true }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-    async UpdateServerLiveMatch(updateScoreDto): Promise<LiveMatches|null>{
+  async UpdateServerLiveMatch(updateScoreDto): Promise<LiveMatches | null> {
     try {
       const { matchId, liveMatchId, matchStatus, serverId } = updateScoreDto;
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $set: { server: serverId } }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $set: { server: serverId } }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async UpdateFinalLiveMatch(updateScoreDto): Promise<LiveMatches|null>{
+  async UpdateFinalLiveMatch(updateScoreDto): Promise<LiveMatches | null> {
     try {
       const { matchId, liveMatchId, winnerId } = updateScoreDto;
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $set: { winnerId, matchStatus: MatchStatus.COMPLETED } }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $set: { winnerId, matchStatus: MatchStatus.COMPLETED } }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async UpdateHistoryScoreLiveMatch(matchId, liveMatchId, historyDetails): Promise<LiveMatches|null>{
+  async UpdateHistoryScoreLiveMatch(matchId, liveMatchId, historyDetails): Promise<LiveMatches | null> {
     try {
-     return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
-      { $push:  { history: historyDetails } }
+      return await this.liveMatchesModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId) },
+        { $push: { history: historyDetails } }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
- 
 
-  async participantFindByIds(Ids): Promise<Participant[]|null>{
+
+  async participantFindByIds(Ids): Promise<Participant[] | null> {
     try {
-     return await this.participantModel.find({  "participantList._id": { $in : Ids }}
+      return await this.participantModel.find({ "participantList._id": { $in: Ids } }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-   async getRountList(
+  async getRountList(
     listRequestDto: GetRoundListRequestDto
   ): Promise<any> {
     try {
-      
+
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
   }
 
-  async updateTournamentSponsor(updateDto): Promise<Tournament|null>{
+  async updateTournamentSponsor(updateDto): Promise<Tournament | null> {
     try {
       const { tournamentId, sponsors } = updateDto
-     return await this.tournamentModel.findByIdAndUpdate(tournamentId,{ $set: { sponsors } },{new:true}).lean().exec();
+      return await this.tournamentModel.findByIdAndUpdate(tournamentId, { $set: { sponsors } }, { new: true }).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
-  async updateTournamentPartner(updateDto): Promise<Tournament|null>{
+  }
+  
+  async updateTournamentPartner(updateDto): Promise<Tournament | null> {
     try {
       const { tournamentId, partners } = updateDto
-     return await this.tournamentModel.findByIdAndUpdate(tournamentId,{ $set: { partners } },{new:true}).lean().exec();
+      return await this.tournamentModel.findByIdAndUpdate(tournamentId, { $set: { partners } }, { new: true }).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  } 
+  }
 
-  async getSettings(): Promise<Settings|null>{
+  async getSettings(): Promise<Settings | null> {
     try {
-     return await this.settingsModel.findOne({}).lean().exec();
+      return await this.settingsModel.findOne({}).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
     }
-  }  
+  }
 }

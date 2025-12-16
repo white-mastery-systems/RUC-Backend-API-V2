@@ -117,4 +117,11 @@ export class GalleryResponseDto {
 
   @Expose()
   refId: string
+
+  @Expose()
+  @ApiPropertyOptional({
+    description: 'Name of the referenced tournament or event based on galleryType',
+    example: 'Premier League 2025',
+  })
+  refName?: string;
 }
