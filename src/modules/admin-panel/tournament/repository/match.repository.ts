@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
-import { Match } from "src/common/schemas/tournament/match.schema";
+import { Match, MatchStatus } from "src/common/schemas/tournament/match.schema";
 
 @Injectable()
 export class MatchRepository {
@@ -121,7 +121,7 @@ export class MatchRepository {
     try {
       const { matchId, p1sets, p2sets } = updateScoreDto;
      return await this.matcheModel.findOneAndUpdate({ _id: new Types.ObjectId(matchId)},
-      { $set: {  "participant1.sets" : p1sets, "participant2.sets" : p2sets } },{ new: true }
+      { $set: {  "p1Details.sets" : p1sets, "p2Details.sets" : p2sets } },{ new: true }
       ).lean().exec();
     } catch (error) {
       throw new InternalServerErrorException(error.message);
@@ -139,5 +139,16 @@ export class MatchRepository {
       throw new InternalServerErrorException(error.message);
     }
   }   
+
+  async UpdateFinalLiveMatch(updateScoreDto): Promise<Match|null>{
+    try {
+      const { matchId, liveMatchId, winnerId } = updateScoreDto;
+     return await this.matcheModel.findOneAndUpdate({ matchId, _id: new Types.ObjectId(liveMatchId)},
+      { $set: { winnerId, status: MatchStatus.COMPLETED } }
+      ).lean().exec();
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
 
 }

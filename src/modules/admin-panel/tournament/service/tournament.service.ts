@@ -1095,7 +1095,7 @@ export class TournamentService {
       if (!liveMatchData)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
-      if (liveMatchData.matchStatus != MatchStatus.SCHEDULED)
+      if (liveMatchData.status != MatchStatus.SCHEDULED)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
       const updateLiveMatch =
@@ -1212,13 +1212,13 @@ export class TournamentService {
       if (!liveMatchData)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
-      if (liveMatchData.matchStatus != MatchStatus.LIVE)
+      if (liveMatchData.status != MatchStatus.LIVE)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
       if (liveMatchData.pauseTime && !liveMatchData.resumeTime)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
-      if (![liveMatchData.participant1.participantId.toString(), liveMatchData.participant2.participantId.toString()].includes(winnerId))
+      if (![liveMatchData.p1Details.participantId.toString(), liveMatchData.p2Details.participantId.toString()].includes(winnerId))
         throw new InternalServerErrorException(MSG.ERROR.INVALID('participant'));
 
       const updateLiveMatch =
@@ -1351,7 +1351,7 @@ export class TournamentService {
       if (!liveMatchDetails)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('live match'));
 
-      if (liveMatchDetails.matchStatus != MatchStatus.LIVE)
+      if (liveMatchDetails.status != MatchStatus.LIVE)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('live'));
 
 
@@ -1464,18 +1464,17 @@ export class TournamentService {
       const { matchId, liveMatchId, winnerId } = finishMatchDto;
 
       const liveMatchDetails =
-        await this.tournamentRepository.findOneByIdLiveMatch(
+        await this.matchRepository.findOne(
           matchId,
-          liveMatchId,
         );
       if (!liveMatchDetails)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('live match'));
 
-      if (liveMatchDetails.matchStatus != MatchStatus.LIVE)
+      if (liveMatchDetails.status != MatchStatus.LIVE)
         throw new InternalServerErrorException(MSG.ERROR.INVALID('live'));
 
       const updateResult =
-        await this.tournamentRepository.UpdateFinalLiveMatch(finishMatchDto);
+        await this.matchRepository.UpdateFinalLiveMatch(finishMatchDto);
       if (!updateResult)
         throw new InternalServerErrorException(
           MSG.ERROR.UPDATE_ERROR('Match Score'),
@@ -1484,7 +1483,7 @@ export class TournamentService {
       const history = {
         participant1: updateResult.participant1,
         participant2: updateResult.participant2,
-        matchStatus: updateResult.matchStatus,
+        matchStatus: updateResult.status,
         updatedBy: userDetails.id,
       };
 

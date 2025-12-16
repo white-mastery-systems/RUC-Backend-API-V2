@@ -79,7 +79,7 @@ export class EventLayoutController {
     type: StringResponseDto
   })
   createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateEventLayoutRequestDto) {
-    return this.service.createLayout(createLayoutRequestDto, req.user.id);
+    return this.service.createLayout(createLayoutRequestDto, req.user.id, req.user.userName);
   }
 
   @Permissions('Events_Layout:Edit')
@@ -94,7 +94,7 @@ export class EventLayoutController {
     @Request() req: AuthRequest,
     @Body(ValidationPipe) updateLayoutRequestDto: UpdateEventLayoutRequestDto
   ) {
-    return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
+    return this.service.updateLayout(updateLayoutRequestDto, req.user.id, req.user.userName);
   }
 
   @Permissions('Events_Layout:Edit')
@@ -106,7 +106,7 @@ export class EventLayoutController {
     type: StringResponseDto,
   })
   async statusUpdateLayout(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.StatusUpdateLayout(id, req.user.id);
+    return await this.service.StatusUpdateLayout(id, req.user.id, req.user.userName);
   }
 
   @Permissions('Events_Layout:Delete')
@@ -118,7 +118,7 @@ export class EventLayoutController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.deleteLayout(id, req.user.id);
+    return await this.service.deleteLayout(id, req.user.id, req.user.userName);
   }
 
   @Permissions('Events_Layout:Edit')
@@ -219,7 +219,7 @@ export class EventLayoutController {
         throw new BadRequestException(messageList.join(', '));
       }
 
-      return this.service.createSection(formData.data, fileNames, files, req.user.id);
+      return this.service.createSection(formData.data, fileNames, files, req.user.id,req.user.userName);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -324,7 +324,7 @@ export class EventLayoutController {
         throw new BadRequestException(messageList.join(', '));
       }
 
-      return this.service.updateSection(formData.data, fileNames, files, req.user.id);
+      return this.service.updateSection(formData.data, fileNames, files, req.user.id, req.user.userName);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -340,7 +340,7 @@ export class EventLayoutController {
   })
   async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: EventLayoutSectionParamsDto) {
     const { id, sectionId } = params;
-    return await this.service.StatusupdateSection(id, sectionId, req.user.id);
+    return await this.service.StatusupdateSection(id, sectionId, req.user.id, req.user.userName);
   }
 
   @Permissions('Events_Layout:Edit')
@@ -353,6 +353,6 @@ export class EventLayoutController {
   })
   async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: EventLayoutSectionParamsDto) {
     const { id, sectionId } = params;
-    return await this.service.deleteSection(id, sectionId, req.user.id);
+    return await this.service.deleteSection(id, sectionId, req.user.id, req.user.userName);
   }
 }

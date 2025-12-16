@@ -14,7 +14,7 @@ import {
   ListRequestDto,
   ArrayResponseDto
 } from 'src/common/dtos';
-import { ACTIVITY, MSG } from 'src/common/constants';
+import { ACTIVITY, MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import {
   getPaginationMetadata,
   passwordHash,
@@ -27,6 +27,7 @@ import { AdminUserRepository } from '../repository/admin-user.repository';
 import { AdminUserResponseDto, CreateAdminUserDto, ProfileResponseDto, UpdateAdminUserDto, UpdateUserStatusRequestDto, UpdateProfileRequestDto, ChangePwdRequestDto } from '../dto';
 import { AdminRoleRepository } from '../repository';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class AdminUsersService {
@@ -34,7 +35,8 @@ export class AdminUsersService {
     private readonly adminUserRepository: AdminUserRepository,
     private readonly adminRoleRepository: AdminRoleRepository,
     private fileService: FileUploadService,
-    private activityLogService: ActivityLogService
+    private activityLogService: ActivityLogService,
+    private adminSSEService: AdminSSEService
   ) { }
 
   async create(
@@ -63,10 +65,15 @@ export class AdminUsersService {
     const user = await this.adminUserRepository.create(createAdminUserDto);
     if (!user) throw new ConflictException(MSG.ERROR.NOT_FOUND('Admin User'));
 
-    await this.activityLogService.logActivity(
+     this.activityLogService.logActivity(
       userDetails.id,
-      ACTIVITY.AUTH.REGISTER.action,
-      ACTIVITY.AUTH.REGISTER.description,
+      ACTIVITY.ADMIN_USER.CREATE.action,
+      ACTIVITY.ADMIN_USER.CREATE.description,
+    );
+
+    this.adminSSEService.notifyUser(
+      userDetails.id,
+      NOTIFICATION_TEXT.ADMIN_USER.CREATE(userDetails.userName), 'user'
     );
 
     return { message: MSG.COMMON.CREATE('Admin User') };
@@ -148,11 +155,15 @@ export class AdminUsersService {
       if (!result)
         throw new ConflictException(MSG.ERROR.UPDATE_ERROR('Admin User'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userDetails.id,
         ACTIVITY.ADMIN_USER.UPDATE.action,
         ACTIVITY.ADMIN_USER.UPDATE.description,
       );
+      this.adminSSEService.notifyUser(
+      userDetails.id,
+      NOTIFICATION_TEXT.ADMIN_USER.UPDATE(userDetails.userName), 'user'
+    );
       return new ObjectResponseDto(
         MSG.COMMON.UPDATE('Admin User'),
         plainToInstance(AdminUserResponseDto, result),
@@ -164,7 +175,7 @@ export class AdminUsersService {
   }
 
   async statusUpdate(
-    updateUserStatusRequestDto: UpdateUserStatusRequestDto, userId
+    updateUserStatusRequestDto: UpdateUserStatusRequestDto, userId, userName
   ): Promise<ObjectResponseDto<AdminUserResponseDto>> {
     try {
       const result = await this.adminUserRepository.statusUpdate(
@@ -174,11 +185,15 @@ export class AdminUsersService {
         throw new InternalServerErrorException(
           MSG.ERROR.NOT_FOUND('Admin User'),
         );
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         updateUserStatusRequestDto.isActive ? ACTIVITY.ADMIN_USER.STATUS_CHANGE_INACTIVE.action : ACTIVITY.ADMIN_USER.STATUS_CHANGE_ACTIVE.action,
         updateUserStatusRequestDto.isActive ? ACTIVITY.ADMIN_USER.STATUS_CHANGE_INACTIVE.description : ACTIVITY.ADMIN_USER.STATUS_CHANGE_ACTIVE.description,
       );
+      this.adminSSEService.notifyUser(
+      userId,
+      NOTIFICATION_TEXT.ADMIN_USER.UPDATE(userName), 'user'
+    );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Admin User'),
         plainToInstance(AdminUserResponseDto, result),
@@ -251,7 +266,7 @@ export class AdminUsersService {
     }
   }
 
-  async delete(id: string, userId): Promise<StringResponseDto> {
+  async delete(id: string, userId, userName): Promise<StringResponseDto> {
     try {
       const result = await this.adminUserRepository.delete(id);
       if (!result)
@@ -261,6 +276,10 @@ export class AdminUsersService {
         ACTIVITY.ADMIN_USER.DELETE.action,
         ACTIVITY.ADMIN_USER.DELETE.description,
       );
+      this.adminSSEService.notifyUser(
+      userId,
+      NOTIFICATION_TEXT.ADMIN_USER.DELETE(userName), 'user'
+    );
       return { message: MSG.COMMON.DELETE('Admin User') };
     } catch (error) {
       if (error instanceof HttpException) throw error;

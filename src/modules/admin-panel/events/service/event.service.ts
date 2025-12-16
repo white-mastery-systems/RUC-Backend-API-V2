@@ -13,7 +13,7 @@ import {
   PaginatedResponseDto,
   ArrayResponseDto
 } from 'src/common/dtos';
-import { ACTIVITY, MSG } from 'src/common/constants';
+import { ACTIVITY, MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import {
   getPaginationMetadata,
   passwordHash,
@@ -26,16 +26,18 @@ import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { EventsRepository } from '../repository';
 import { EventResponseDto } from '../dto';
 import { ListRequestDto } from '../dto/request/list.request.dto';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class EventsService {
   constructor(
     private eventsRepository: EventsRepository,
     private fileService: FileUploadService,
-    private activityLogService: ActivityLogService
+    private activityLogService: ActivityLogService,
+    private adminSSEService: AdminSSEService
   ) { }
 
-  async create(createDto, files): Promise<StringResponseDto> {
+  async create(createDto, files, userName): Promise<StringResponseDto> {
     try {
       const { name, userId } = createDto;
 
@@ -56,6 +58,12 @@ export class EventsService {
         ACTIVITY.EVENT.CREATE.action,
         ACTIVITY.EVENT.CREATE.description);
 
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT.CREATE(userName, result.name ?? ''), 'events'
+          );
+
+
       return { message: MSG.COMMON.CREATE('Event') }
 
     } catch (error) {
@@ -64,7 +72,7 @@ export class EventsService {
     }
   }
 
-  async update(updateDto, files): Promise<StringResponseDto> {
+  async update(updateDto, files, userName): Promise<StringResponseDto> {
     try {
       const { name, userId, _id } = updateDto;
 
@@ -87,6 +95,11 @@ export class EventsService {
         userId,
         ACTIVITY.EVENT.UPDATE.action,
         ACTIVITY.EVENT.UPDATE.description);
+
+                  this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT.UPDATE(userName, result.name ?? ''), 'events'
+          );
 
       return { message: MSG.COMMON.UPDATE('Event') }
 
@@ -148,7 +161,7 @@ export class EventsService {
     }
   }
 
-  async statusUpdate(id, userId): Promise<StringResponseDto> {
+  async statusUpdate(id, userId, userName): Promise<StringResponseDto> {
     try {
 
       const events = await this.eventsRepository.findOne(id);
@@ -157,11 +170,16 @@ export class EventsService {
       const result = await this.eventsRepository.statusUpdate(id, !events.isActive);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Events'));
 
-      // await this.activityLogService.logActivity(
-      //   userId,
-      //   events.isActive ? ACTIVITY.GALLERY.STATUS_CHANGE_INACTIVE.action : ACTIVITY.GALLERY.STATUS_CHANGE_ACTIVE.action,
-      //   events.isActive ? ACTIVITY.GALLERY.STATUS_CHANGE_INACTIVE.description : ACTIVITY.GALLERY.STATUS_CHANGE_ACTIVE.description,
-      // );
+      this.activityLogService.logActivity(
+        userId,
+        events.isActive ? ACTIVITY.EVENT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.EVENT.STATUS_CHANGE_ACTIVE.action,
+        events.isActive ? ACTIVITY.EVENT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.EVENT.STATUS_CHANGE_ACTIVE.description,
+      );
+
+      this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT.UPDATE(userName, result.name ?? ''), 'events'
+          );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Event Status') };
 
@@ -172,16 +190,20 @@ export class EventsService {
   }
 
 
-  async delete(id: string, userId: string): Promise<StringResponseDto> {
+  async delete(id: string, userId: string, userName): Promise<StringResponseDto> {
     try {
-      const group = await this.eventsRepository.delete(id);
-      if (!group)
+      const result = await this.eventsRepository.delete(id);
+      if (!result)
         throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event'));
       await this.activityLogService.logActivity(
         userId,
         ACTIVITY.EVENT.DELETE.action,
         ACTIVITY.ROLE.DELETE.description,
       );
+            this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT.DELETE(userName,''), 'events'
+          );
       return { message: MSG.COMMON.DELETE('Event') };
     } catch (error) {
       if (error instanceof HttpException) throw error;

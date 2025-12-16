@@ -88,7 +88,7 @@ export class EventsController {
       throw new BadRequestException(errorMessages);
     }
     updateRequestDto.userId = req.user.id;
-    return this.service.create(updateRequestDto, files);
+    return this.service.create(updateRequestDto, files, req.user.userName);
   }
 
 
@@ -165,7 +165,7 @@ export class EventsController {
     }
     // No need to parse JSON here - class-transformer will handle it
     updateRequestDto.userId = req.user.id;
-    return this.service.update(updateRequestDto, files);
+    return this.service.update(updateRequestDto, files, req.user.userName);
   }
 
 
@@ -203,7 +203,7 @@ export class EventsController {
     type: StringResponseDto,
   })
   async statusUpdateLayout(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.statusUpdate(id, req.user.id);
+    return await this.service.statusUpdate(id, req.user.id, req.user.userName);
   }
 
   @Permissions('Events:Delete')
@@ -215,7 +215,7 @@ export class EventsController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.delete(id, req.user.id);
+    return await this.service.delete(id, req.user.id, req.user.userName);
   }
 
 }

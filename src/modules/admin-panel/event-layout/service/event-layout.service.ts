@@ -14,7 +14,7 @@ import {
   ListRequestDto,
   ArrayResponseDto,
 } from 'src/common/dtos';
-import { ACTIVITY, MSG } from 'src/common/constants';
+import { ACTIVITY, MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import { getPaginationMetadata } from 'src/utils';
 
 import {
@@ -26,22 +26,24 @@ import { EventLayoutRepository } from '../repository';
 import { FileUploadService } from 'src/services';
 import { EventSectionType } from 'src/common/schemas/events-layout.schema';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class EventLayoutService {
   constructor(
     private readonly eventLayoutRepository: EventLayoutRepository,
     private readonly fileUploadService: FileUploadService,
-    private readonly activityLogService: ActivityLogService
+    private readonly activityLogService: ActivityLogService,
+    private readonly adminSSEService: AdminSSEService
   ) {}
 
   /* -------------------------------------------------------------------------- */
   /*                                 LAYOUT CRUD                                */
   /* -------------------------------------------------------------------------- */
 
-  async createLayout(createDto: CreateEventLayoutRequestDto, userId): Promise<StringResponseDto> {
+  async createLayout(createDto: CreateEventLayoutRequestDto, userId, userName): Promise<StringResponseDto> {
     try {
-      const { eventId, slugName } = createDto;
+      const { eventId, slugName, name } = createDto;
 
       if (!slugName) {
         throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
@@ -56,12 +58,16 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         ACTIVITY.EVENT_LAYOUT.CREATE.action,
         ACTIVITY.EVENT_LAYOUT.CREATE.description
       );
 
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.CREATE(userName, name ?? slugName), 'events_Layout'
+          );
       return { message: MSG.COMMON.CREATE('Event Layout') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -69,9 +75,9 @@ export class EventLayoutService {
     }
   }
 
-  async updateLayout(createDto: UpdateEventLayoutRequestDto, userId): Promise<StringResponseDto> {
+  async updateLayout(createDto: UpdateEventLayoutRequestDto, userId, userName): Promise<StringResponseDto> {
     try {
-      const { eventId, slugName, _id } = createDto;
+      const { eventId, slugName, _id, name } = createDto;
 
       if (!slugName) throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
 
@@ -84,11 +90,16 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
 
-      await this.activityLogService.logActivity(
+      this.activityLogService.logActivity(
         userId,
         ACTIVITY.EVENT_LAYOUT.UPDATE.action,
         ACTIVITY.EVENT_LAYOUT.UPDATE.description
       );
+
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, name ?? slugName), 'events_Layout'
+          );
 
       return { message: MSG.COMMON.UPDATE('Event Layout') };
     } catch (error) {
@@ -97,7 +108,7 @@ export class EventLayoutService {
     }
   }
 
-  async StatusUpdateLayout(id: string, userId): Promise<StringResponseDto> {
+  async StatusUpdateLayout(id: string, userId, userName): Promise<StringResponseDto> {
     try {
       const eventLayout = await this.eventLayoutRepository.findOneById(id);
       if (!eventLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event Layout'));
@@ -115,6 +126,11 @@ export class EventLayoutService {
           : ACTIVITY.EVENT_LAYOUT.STATUS_CHANGE_ACTIVE.description
       );
 
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+          );
+
       return { message: MSG.COMMON.STATUS_UPDATE('Event Layout Status') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -122,7 +138,7 @@ export class EventLayoutService {
     }
   }
 
-  async deleteLayout(id: string, userId): Promise<StringResponseDto> {
+  async deleteLayout(id: string, userId, userName): Promise<StringResponseDto> {
     try {
       const result = await this.eventLayoutRepository.delete(id);
       if (!result) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Event Layout'));
@@ -132,7 +148,10 @@ export class EventLayoutService {
         ACTIVITY.EVENT_LAYOUT.DELETE.action,
         ACTIVITY.EVENT_LAYOUT.DELETE.description
       );
-
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, ''), 'events_Layout'
+          );
       return { message: MSG.COMMON.DELETE('Event Layout') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -178,7 +197,7 @@ export class EventLayoutService {
     formData: any,
     fileNames: string[],
     files: Express.Multer.File[],
-    userId
+    userId, userName
   ): Promise<StringResponseDto> {
     try {
       const { eventId, layoutId, rank, type } = formData;
@@ -220,6 +239,11 @@ export class EventLayoutService {
         ACTIVITY.EVENT_LAYOUT_SECTION.CREATE.description
       );
 
+        this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+          );
+
       return { message: MSG.COMMON.CREATE(`Event Layout ${type}`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -231,7 +255,7 @@ export class EventLayoutService {
     formData: any,
     fileNames: string[],
     files: Express.Multer.File[],
-    userId
+    userId, userName
   ): Promise<StringResponseDto> {
     try {
       const { eventId, layoutId, rank, type } = formData;
@@ -277,11 +301,16 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.updateSectionList(eventId, layout._id, sectionList);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.UPDATE_ERROR('Event Layout'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         ACTIVITY.EVENT_LAYOUT_SECTION.UPDATE.action,
         ACTIVITY.EVENT_LAYOUT_SECTION.UPDATE.description
       );
+
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+          );
 
       return { message: MSG.COMMON.UPDATE(`Event Layout ${type}`) };
     } catch (error) {
@@ -294,7 +323,7 @@ export class EventLayoutService {
   /*                              SECTION STATUS / DELETE                       */
   /* -------------------------------------------------------------------------- */
 
-  async StatusupdateSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
+  async StatusupdateSection(id: string, sectionId: string, userId, userName): Promise<StringResponseDto> {
     try {
       const layout: any = await this.eventLayoutRepository.findOneById(id);
       if (!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event Layout'));
@@ -319,6 +348,11 @@ export class EventLayoutService {
           : ACTIVITY.EVENT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description
       );
 
+      this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+          );
+
       return { message: MSG.COMMON.STATUS_UPDATE('Event Layout Section') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -326,7 +360,7 @@ export class EventLayoutService {
     }
   }
 
-  async deleteSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
+  async deleteSection(id: string, sectionId: string, userId, userName): Promise<StringResponseDto> {
     try {
       const layout: any = await this.eventLayoutRepository.findOneById(id);
       if (!layout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Event Layout'));
@@ -346,11 +380,17 @@ export class EventLayoutService {
       const result = await this.eventLayoutRepository.updateSectionList(layout.eventId, layout._id, sectionList);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.DELETE_ERROR('Event Layout'));
 
-      await this.activityLogService.logActivity(
+      this.activityLogService.logActivity(
         userId,
         ACTIVITY.EVENT_LAYOUT_SECTION.DELETE.action,
         ACTIVITY.EVENT_LAYOUT_SECTION.DELETE.description
       );
+
+      this.adminSSEService.notifyUser(
+        userId,
+        NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+      );
+
 
       return { message: MSG.COMMON.DELETE('Event Layout Section') };
     } catch (error) {
