@@ -14,7 +14,7 @@ import {
   BadRequestException,
   Delete,
 } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
@@ -54,6 +54,7 @@ export class EventLayoutController {
     return this.service.getAll();
   }
 
+  @Permissions('Events_Layout:Edit')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Event Layout') })
   @ApiObjectResponse(EventLayoutResponseDto, MSG.COMMON.FETCH_ONE('Event Layout'))
@@ -61,6 +62,7 @@ export class EventLayoutController {
     return this.service.findOne(id);
   }
   
+  @Permissions('Events_Layout:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Event Layout') })
   @ApiPaginatedResponse(EventLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Event Layout'))
@@ -68,6 +70,7 @@ export class EventLayoutController {
     return this.service.getPaginated(listRequestDto);
   }
 
+  @Permissions('Events_Layout:Edit')
   @Post()
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Event Layout') })
   @ApiResponse({
@@ -76,9 +79,10 @@ export class EventLayoutController {
     type: StringResponseDto
   })
   createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateEventLayoutRequestDto) {
-    return this.service.createLayout(createLayoutRequestDto, req.user.id);
+    return this.service.createLayout(createLayoutRequestDto, req.user.id, req.user.userName);
   }
 
+  @Permissions('Events_Layout:Edit')
   @Put()
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Event layout') })
   @ApiResponse({
@@ -90,9 +94,10 @@ export class EventLayoutController {
     @Request() req: AuthRequest,
     @Body(ValidationPipe) updateLayoutRequestDto: UpdateEventLayoutRequestDto
   ) {
-    return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
+    return this.service.updateLayout(updateLayoutRequestDto, req.user.id, req.user.userName);
   }
 
+  @Permissions('Events_Layout:Edit')
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
   @ApiResponse({
@@ -101,9 +106,10 @@ export class EventLayoutController {
     type: StringResponseDto,
   })
   async statusUpdateLayout(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.StatusUpdateLayout(id, req.user.id);
+    return await this.service.StatusUpdateLayout(id, req.user.id, req.user.userName);
   }
 
+  @Permissions('Events_Layout:Delete')
   @Delete(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
   @ApiResponse({
@@ -112,9 +118,10 @@ export class EventLayoutController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.deleteLayout(id, req.user.id);
+    return await this.service.deleteLayout(id, req.user.id, req.user.userName);
   }
 
+  @Permissions('Events_Layout:Edit')
   @Post('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -212,12 +219,13 @@ export class EventLayoutController {
         throw new BadRequestException(messageList.join(', '));
       }
 
-      return this.service.createSection(formData.data, fileNames, files, req.user.id);
+      return this.service.createSection(formData.data, fileNames, files, req.user.id,req.user.userName);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
+  @Permissions('Events_Layout:Edit')
   @Put('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -316,12 +324,13 @@ export class EventLayoutController {
         throw new BadRequestException(messageList.join(', '));
       }
 
-      return this.service.updateSection(formData.data, fileNames, files, req.user.id);
+      return this.service.updateSection(formData.data, fileNames, files, req.user.id, req.user.userName);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
+  @Permissions('Events_Layout:Edit')
   @Patch('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout section') })
   @ApiResponse({
@@ -331,9 +340,10 @@ export class EventLayoutController {
   })
   async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: EventLayoutSectionParamsDto) {
     const { id, sectionId } = params;
-    return await this.service.StatusupdateSection(id, sectionId, req.user.id);
+    return await this.service.StatusupdateSection(id, sectionId, req.user.id, req.user.userName);
   }
 
+  @Permissions('Events_Layout:Edit')
   @Delete('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout section') })
   @ApiResponse({
@@ -343,6 +353,6 @@ export class EventLayoutController {
   })
   async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: EventLayoutSectionParamsDto) {
     const { id, sectionId } = params;
-    return await this.service.deleteSection(id, sectionId, req.user.id);
+    return await this.service.deleteSection(id, sectionId, req.user.id, req.user.userName);
   }
 }

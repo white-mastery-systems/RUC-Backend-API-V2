@@ -10,7 +10,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
@@ -29,6 +29,7 @@ import {
 export class SportsController {
   constructor(private readonly service: SportsService) {}
 
+  @Permissions('Sports:Edit')
   @Post()
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Sports') })
   @ApiResponse({
@@ -47,6 +48,7 @@ export class SportsController {
     return this.service.getAll();
   }
 
+  @Permissions('Sports:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Sports') })
   @ApiPaginatedResponse(SportsResponseDto, MSG.COMMON.FETCH_PAGINATED('Sports'))
@@ -54,6 +56,7 @@ export class SportsController {
     return this.service.getPaginated(listRequestDto);
   }
 
+  @Permissions('Sports:Edit')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Sports') })
   @ApiObjectResponse(SportsResponseDto, MSG.COMMON.FETCH_ONE('Sports'))
@@ -61,6 +64,7 @@ export class SportsController {
     return this.service.findOne(id);
   }
 
+  @Permissions('Sports:Edit')
   @Put()
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Sports') })
   @ApiResponse({
@@ -72,6 +76,7 @@ export class SportsController {
     return this.service.update(updateSportDto, req.user.id);
   }
 
+  @Permissions('Sports:Edit')
   @Post('status')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Sports') })
   @ApiResponse({
@@ -87,6 +92,7 @@ export class SportsController {
     return this.service.statusUpdate(updateSportsStatusDto, req.user.id);
   }
 
+  @Permissions('Sports:Delete')
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Sports') })
   @ApiResponse({

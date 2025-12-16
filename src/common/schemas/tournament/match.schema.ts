@@ -8,6 +8,7 @@ export enum MatchStatus {
   PAUSED = 'paused',            // temporarily stopped
   COMPLETED = 'completed',      // finished normally
   CANCELED = 'canceled',        // cancelled by admin/system
+  LIVE = 'live' 
 }
 
 @Schema({ _id: false })

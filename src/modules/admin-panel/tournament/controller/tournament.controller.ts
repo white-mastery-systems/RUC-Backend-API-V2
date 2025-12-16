@@ -13,7 +13,7 @@ import {
   UploadedFiles,
   BadRequestException,
 } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
@@ -49,6 +49,7 @@ import { AddPlayerMatchRequestDto } from '../dto/request/add-player-match.reques
 export class TournamentController {
   constructor(private readonly tournamentService: TournamentService) { }
 
+  @Permissions('Tournament:Edit')
   @Post()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Tournament') })
@@ -118,6 +119,7 @@ export class TournamentController {
     return this.tournamentService.getAll();
   }
 
+  @Permissions('Tournament:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Tournament') })
   @ApiPaginatedResponse(TournamentResponseDto, MSG.COMMON.FETCH_PAGINATED('Tournament'))
@@ -125,6 +127,7 @@ export class TournamentController {
     return this.tournamentService.getPaginated(listRequestDto);
   }
 
+  @Permissions('Tournament:Edit')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Tournament') })
   @ApiObjectResponse(TournamentResponseDto, MSG.COMMON.FETCH_ONE('Tournament'))
@@ -132,6 +135,7 @@ export class TournamentController {
     return this.tournamentService.findOne(id);
   }
 
+  @Permissions('Tournament:Edit')
   @Put()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Tournament') })
@@ -194,6 +198,7 @@ export class TournamentController {
     return this.tournamentService.update(updateRequestDto, files, req.user);
   }
 
+  @Permissions('Tournament:Edit')
   @Post('status')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Tournament') })
   @ApiResponse({
@@ -209,6 +214,7 @@ export class TournamentController {
     return this.tournamentService.statusUpdate(updateTournamenStatusDto, req.user.id);
   }
 
+  @Permissions('Tournament:Edit')
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Tournament') })
   @ApiResponse({

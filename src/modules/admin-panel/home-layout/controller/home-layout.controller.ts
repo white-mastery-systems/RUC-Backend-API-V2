@@ -14,7 +14,7 @@ import {
   UseInterceptors, HttpException
 } from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiOperation, ApiExcludeEndpoint } from '@nestjs/swagger';
-import { Auth } from 'src/common/decorators';
+import { Auth, Permissions } from 'src/common/decorators';
 import { TITLE } from 'src/common/constants';
 import { IsMongoIdDto } from 'src/common/dtos';
 import { AuthRequest } from 'src/common/interfaces';
@@ -42,6 +42,7 @@ export class HomeLayoutController {
     return this.service.getAll();
   }
 
+  @Permissions('Home_Layout:Edit')
   @Get(':id')
   @ApiExcludeEndpoint()
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Home Layout') })
@@ -49,6 +50,7 @@ export class HomeLayoutController {
     return this.service.findOne(id);
   }
 
+  @Permissions('Home_Layout:Edit')
   @Post()
   @ApiExcludeEndpoint()
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Home Layout') })
@@ -59,6 +61,7 @@ export class HomeLayoutController {
     return this.service.createLayout(body, req.user.id);
   }
 
+  @Permissions('Home_Layout:Edit')
   @Put()
   @ApiExcludeEndpoint()
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Home Layout') })
@@ -69,6 +72,7 @@ export class HomeLayoutController {
     return this.service.updateLayout(body, req.user.id);
   }
 
+  @Permissions('Home_Layout:Edit')
   @Patch(':id')
   @ApiExcludeEndpoint()
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Home Layout') })
@@ -76,6 +80,7 @@ export class HomeLayoutController {
     return this.service.toggleLayoutStatus(id, req.user.id);
   }
 
+  @Permissions('Home_Layout:Delete')
   @Delete(':id')
   @ApiExcludeEndpoint()
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Home Layout') })
@@ -84,6 +89,7 @@ export class HomeLayoutController {
   }
 
   // ------------------ SECTION SAVE (Add / Update) ------------------
+  @Permissions('Home_Layout:Edit')
   @Post('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({ description: 'Send data as JSON string + files', schema: { type: 'object' } })
@@ -96,6 +102,7 @@ export class HomeLayoutController {
     return this.handleSaveSection(req, formData, files, false);
   }
 
+  @Permissions('Home_Layout:Edit')
   @Put('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({ description: 'Send data as JSON string + files', schema: { type: 'object' } })
@@ -144,6 +151,7 @@ export class HomeLayoutController {
 
 
   // ------------------ SECTION STATUS & DELETE ------------------
+  @Permissions('Home_Layout:Edit')
   @Patch('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Section') })
   async toggleSectionStatus(
@@ -153,6 +161,7 @@ export class HomeLayoutController {
     return this.service.toggleSectionStatus(params.id, params.sectionId, req.user.id);
   }
 
+  @Permissions('Home_Layout:Edit')
   @Delete('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Section') })
   async deleteSection(

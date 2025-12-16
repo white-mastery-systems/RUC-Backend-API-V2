@@ -93,7 +93,7 @@ export class AdminUsersController {
         @Body(ValidationPipe)
         updateUserStatusRequestDto: UpdateUserStatusRequestDto,
     ) {
-        return this.service.statusUpdate(updateUserStatusRequestDto, req.user.id);
+        return this.service.statusUpdate(updateUserStatusRequestDto, req.user.id, req.user.userName);
     }
 
     @Get('profile')
@@ -167,7 +167,7 @@ export class AdminUsersController {
         @Request() req: AuthRequest,
         @Param(ValidationPipe) { id }: IsMongoIdDto,
     ) {
-        return await this.service.delete(id, req.user.id);
+        return await this.service.delete(id, req.user.id, req.user.userName);
     }
 
     // @Permissions('User:Edit')
