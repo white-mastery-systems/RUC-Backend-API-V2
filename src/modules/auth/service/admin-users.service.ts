@@ -9,7 +9,7 @@ import { EmailService } from 'src/shared/email/email.service';
 
 import { AdminUsersRepository, LoginHistoryRepository } from '../repository';
 import { plainToInstance } from 'class-transformer';
-import { LoginStatus } from 'src/common/schemas';
+import { AdminRoles, LoginStatus } from 'src/common/schemas';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { ACTIVITY } from 'src/common/constants/activity.constants';
 
@@ -217,6 +217,16 @@ export class AdminUsersService {
         MSG.COMMON.FETCH_ONE('User'),
         user,
       );
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw new InternalServerErrorException(error.message || 'Internal server error');
+    }
+  }
+
+  async getUserRoleData(roleId: string): Promise<AdminRoles | null> {
+    try {
+      const role = await this.adminUsersRepository.getUserRoleData(roleId);
+      return role;
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');

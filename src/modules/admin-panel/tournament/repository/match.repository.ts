@@ -128,4 +128,16 @@ export class MatchRepository {
     }
   }  
 
+  async findManyMatch(tournamentIds): Promise<Match[]|null>{
+    try {
+     return await this.matcheModel.find(
+      {
+        tournamentId: { $in: tournamentIds  },
+      }
+     ).lean().exec()
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }   
+
 }

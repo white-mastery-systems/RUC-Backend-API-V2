@@ -3,6 +3,12 @@ import { Document, Types } from 'mongoose';
 import { sportType } from '../sports.schema';
 
 
+export enum scoreType {
+  TIME = 'time',
+  HEIGHT = 'height',
+  DISTANCE = 'distance',
+}
+
 export enum TournamentStructureType {
   SINGLE_ELIMINATION = 'single_elimination',
   DOUBLE_ELIMINATION = 'double_elimination',
@@ -315,6 +321,12 @@ export class Tournament extends Document {
         required: true
     })
     sportType: sportType;
+
+    @Prop({
+        type: String,
+        enum: Object.values(scoreType),
+    })
+    scoreType: scoreType;
 }
 
 export const TournamentSchema = SchemaFactory.createForClass(Tournament);

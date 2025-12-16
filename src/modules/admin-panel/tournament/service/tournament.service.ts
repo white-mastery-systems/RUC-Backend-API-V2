@@ -48,6 +48,7 @@ import { FormatStage } from 'src/common/schemas/tournament/tournaments.schema';
 import { MatchGeneratorService } from './match-generate.service';
 import { MatchRepository } from '../repository/match.repository';
 import { AddPlayerMatchRequestDto } from '../dto/request/add-player-match.request.dto';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class TournamentService {
@@ -668,7 +669,7 @@ export class TournamentService {
         if (invalid2)
           throw new InternalServerErrorException(MSG.ERROR.INVALID('participant 2'));
 
-        addPlayerMatchRequestDto.status = 'scheduled';
+        addPlayerMatchRequestDto.status = MatchStatus.SCHEDULED;
       }
 
       const updateMatch = await this.matchRepository.updateMatch(addPlayerMatchRequestDto);
@@ -1565,14 +1566,16 @@ export class TournamentService {
       const tournamentList: any = await this.tournamentRepository.getAll();
       if (!tournamentList) throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
 
-      const tournamentIds = tournamentList.map((el) => el._id.toString());
+      let tournamentIds = tournamentList.map((el) => el._id.toString());
       const categoryIds = [...new Set(tournamentList.map((el) => el.sportsCategoryId))];
 
       const categoryList: any = await this.sportsCategoryRepository.findByIds(categoryIds);
 
       const formatList = categoryList?.flatMap((el) => el.playerFormats) ?? [];
 
-      const matchList = await this.tournamentRepository.findManyMatch(tournamentIds);
+      tournamentIds = tournamentIds.map((el)=> new Types.ObjectId(el))
+
+      const matchList = await this.matchRepository.findManyMatch(tournamentIds);
       if (!matchList) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
 
       const liveMatch = await this.tournamentRepository.findLiveMatchByTournamentId(tournamentIds);
@@ -1775,8 +1778,6 @@ export class TournamentService {
   async tournamentData(list, matchList, liveMatch, formatList): Promise<any> {
     try {
       let matchCount = { live: 0, completed: 0, total: 0 }
-      let currentLive = liveMatch.filter((ma) => ma.matchStatus == MatchStatus.LIVE);
-      let currentcompleted = liveMatch.filter((ma) => ma.matchStatus == MatchStatus.COMPLETED)
       for (const el of list) {
         if (el.status != TournamentStatus.ACTIVE) continue;
 
@@ -1785,48 +1786,34 @@ export class TournamentService {
         el.total = 0;
         el.participantCategoriesName = [];
 
-        const participantCategories = el.participantCategories || [];
+        const participantCategories = el.participantCategoryId || [];
         participantCategories.forEach((paca) => {
           if (formatList.length) {
-            const format = formatList.find((f) => f._id == paca.FormatId);
+            const format = formatList.find((f) => f._id.toString() == paca);
             if (format) {
               el.participantCategoriesName.push(format.formatName);
             }
           }
-
-          // Get tournament matches
-          const tournamentMatches = matchList.filter(
-            (m) => m?.tournamentId?.toString() === el._id?.toString()
-          );
-
-          // Check for format match
-          const playerFormatMatch = tournamentMatches.find(
-            (match) => paca.FormatId == match.playerFormatId
-          );
-
-          if (!playerFormatMatch || !playerFormatMatch.rounds) return;
-
-          // Loop rounds safely
-          playerFormatMatch.rounds.forEach((matchRound) => {
-            el.total += matchRound.roundCount || 0;
-
-            const completedIds = new Set(currentcompleted.map((c) => c.roundId));
-            const liveIds = new Set(currentLive.map((l) => l.roundId));
-
-            let completedCount = 0;
-            let liveCount = 0;
-
-            const matches = matchRound.matches || [];
-            matches.forEach((mat) => {
-              const idStr = mat._id.toString();
-              if (completedIds.has(idStr)) completedCount++;
-              if (liveIds.has(idStr)) liveCount++;
-            });
-
-            el.completed += completedCount;
-            el.live += liveCount;
-          });
         });
+
+const tid = el._id.toString();
+
+const matchCount = matchList.reduce(
+  (a, m) => {
+    if (m.tournamentId.toString() !== tid) return a;
+
+    a.total++;
+    if (m.matchStatus === MatchStatus.LIVE) a.live++;
+    else if (m.matchStatus === MatchStatus.COMPLETED) a.completed++;
+
+    return a;
+  },
+  { live: 0, completed: 0, total: 0 }
+);
+
+el.completed = matchCount.completed;
+el.live = matchCount.live
+el.total = matchCount.total
 
         matchCount.completed += el.completed;
         matchCount.live += el.live;
