@@ -42,7 +42,8 @@ export class AdminUsersService {
                 email: email,
                 sessionKey: user.sessionKey,
                 userName: user.name,
-                type: 'AdminUser'
+                type: 'AdminUser',
+                userRoleId: user.userRoleId
             };
 
             const userAgent = req.headers['user-agent'] || 'Unknown';
