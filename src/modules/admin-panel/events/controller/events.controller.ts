@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Delete, ValidationPipe, Request, UseInterceptors, UploadedFiles, Query, BadRequestException } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
@@ -17,6 +17,7 @@ import { ListRequestDto } from '../dto/request/list.request.dto';
 export class EventsController {
   constructor(private readonly service: EventsService) { }
 
+  @Permissions('Events:Edit')
   @Post()
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -91,6 +92,7 @@ export class EventsController {
   }
 
 
+  @Permissions('Events:Edit')
   @Put()
   @ApiConsumes('multipart/form-data')
    @ApiBody({
@@ -175,6 +177,7 @@ export class EventsController {
   }
   
 
+  @Permissions('Events:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Event') })
   @ApiPaginatedResponse(EventResponseDto, MSG.COMMON.FETCH_PAGINATED('Event'))
@@ -183,6 +186,7 @@ export class EventsController {
   }
 
 
+  @Permissions('Events:Edit')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Event') })
   @ApiObjectResponse(EventResponseDto, MSG.COMMON.FETCH_ONE('Event'))
@@ -190,6 +194,7 @@ export class EventsController {
     return this.service.findOne(new Types.ObjectId(id));
   }
 
+  @Permissions('Events:Edit')
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Event') })
   @ApiResponse({
@@ -201,6 +206,7 @@ export class EventsController {
     return await this.service.statusUpdate(id, req.user.id);
   }
 
+  @Permissions('Events:Delete')
   @Delete(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Event') })
   @ApiResponse({

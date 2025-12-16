@@ -16,7 +16,7 @@ import {
   HttpException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, StringResponseDto } from 'src/common/dtos';
@@ -43,6 +43,7 @@ export class GalleryController {
   }
 
 
+  @Permissions('Gallery:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })
   @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_PAGINATED('Gallery'))
@@ -51,6 +52,7 @@ export class GalleryController {
   }
 
 
+  @Permissions('Gallery:View')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Gallery') })
   @ApiPaginatedResponse(GalleryResponseDto, MSG.COMMON.FETCH_PAGINATED('Gallery'))
@@ -59,6 +61,7 @@ export class GalleryController {
   }
 
 
+  @Permissions('Gallery:Edit')
   @Post()
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -184,6 +187,7 @@ export class GalleryController {
   }
 
 
+  @Permissions('Gallery:Edit')
   @Put()
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -310,6 +314,7 @@ export class GalleryController {
   }
 
 
+  @Permissions('Gallery:Edit')
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Gallery') })
   @ApiResponse({
@@ -322,6 +327,7 @@ export class GalleryController {
   }
 
 
+  @Permissions('Gallery:Delete')
   @Delete(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('Gallery') })
   @ApiResponse({

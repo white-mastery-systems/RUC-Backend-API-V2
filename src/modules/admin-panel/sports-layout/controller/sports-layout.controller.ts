@@ -14,7 +14,7 @@ import {
   BadRequestException,
   Delete,
 } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
@@ -54,6 +54,7 @@ export class SportsLayoutController {
     return this.service.getAll();
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Sports') })
   @ApiObjectResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_ONE('Sports'))
@@ -61,6 +62,7 @@ export class SportsLayoutController {
     return this.service.findOne(id);
   }
   
+  @Permissions('Sports_Layout:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Sports Layout') })
   @ApiPaginatedResponse(SportsLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Sports Layout'))
@@ -68,6 +70,7 @@ export class SportsLayoutController {
     return this.service.getPaginated(listRequestDto);
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Post()
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Sports Layout') })
   @ApiResponse({
@@ -79,6 +82,7 @@ export class SportsLayoutController {
     return this.service.createLayout(createLayoutRequestDto, req.user.id);
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Put()
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Sports layout') })
   @ApiResponse({
@@ -93,6 +97,7 @@ export class SportsLayoutController {
     return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Patch(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
   @ApiResponse({
@@ -104,6 +109,7 @@ export class SportsLayoutController {
     return await this.service.StatusUpdateLayout(id, req.user.id);
   }
 
+  @Permissions('Sports_Layout:Delete')
   @Delete(':id')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout') })
   @ApiResponse({
@@ -115,6 +121,7 @@ export class SportsLayoutController {
     return await this.service.deleteLayout(id, req.user.id);
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Post('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -218,6 +225,7 @@ export class SportsLayoutController {
     }
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Put('section')
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -322,6 +330,7 @@ export class SportsLayoutController {
     }
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Patch('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout section') })
   @ApiResponse({
@@ -334,6 +343,7 @@ export class SportsLayoutController {
     return await this.service.StatusupdateSection(id, sectionId, req.user.id);
   }
 
+  @Permissions('Sports_Layout:Edit')
   @Delete('section/:id/:sectionId')
   @ApiOperation({ summary: TITLE.COMMON.DELETE('layout section') })
   @ApiResponse({

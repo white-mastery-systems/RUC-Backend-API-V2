@@ -12,7 +12,7 @@ import {
   BadRequestException,
   Put,
 } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IsMongoIdDto, StringResponseDto, ListRequestDto } from 'src/common/dtos';
@@ -32,6 +32,7 @@ import { validate } from 'class-validator';
 export class PlayerManagementController {
   constructor(private readonly playerManagementService: PlayerManagementService) { }
 
+  @Permissions('Player:Edit')
   @Post()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Players') })
@@ -85,6 +86,7 @@ export class PlayerManagementController {
     return this.playerManagementService.registerNew(createRequestDto, files);
   }
 
+  @Permissions('Player:Edit')
   @Put()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Players') })
@@ -147,6 +149,7 @@ export class PlayerManagementController {
     return this.playerManagementService.getAll();
   }
 
+  @Permissions('Player:View')
   @Get('list')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Players') })
   @ApiPaginatedResponse(PlayerResponseDto, MSG.COMMON.FETCH_PAGINATED('Players'))
@@ -154,6 +157,7 @@ export class PlayerManagementController {
     return this.playerManagementService.getPaginated(listRequestDto);
   }
 
+  @Permissions('Player:Delete')
   @Get(':id')
   @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Players') })
   @ApiObjectResponse(PlayerResponseDto, MSG.COMMON.FETCH_ONE('Players'))
