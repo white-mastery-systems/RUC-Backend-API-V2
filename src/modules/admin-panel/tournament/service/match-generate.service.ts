@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MatchStatus } from 'src/common/schemas/tournament/match.schema';
 
 @Injectable()
 export class MatchGeneratorService {
@@ -129,7 +130,7 @@ export class MatchGeneratorService {
 
             // participant1: p1._id,
             // participant2: p2._id,
-            status: "scheduled",
+            status: MatchStatus.GENERATED,
             // participant: []
           });
         }
@@ -209,7 +210,7 @@ export class MatchGeneratorService {
           // participant1: currentPlayers[i]?._id || null,
           // participant2: currentPlayers[i + 1]?._id || null,
 
-          status: 'scheduled',
+          status: MatchStatus.GENERATED,
           bracket: 'KO',
         });
       }
@@ -267,7 +268,7 @@ export class MatchGeneratorService {
           // participant1: p[i * 2]?._id || null,
           // participant2: p[i * 2 + 1]?._id || null,
 
-          status: "scheduled",
+          status: MatchStatus.GENERATED,
           // participant: [],
           bracket: "WB"
         });
@@ -306,7 +307,7 @@ export class MatchGeneratorService {
           participant1: null,
           participant2: null,
 
-          status: "scheduled",
+          status: MatchStatus.GENERATED,
           participant: [],
           bracket: "LB"
         });
@@ -327,7 +328,7 @@ export class MatchGeneratorService {
       participant1: null,
       participant2: null,
 
-      status: "scheduled",
+      status: MatchStatus.GENERATED,
       participant: [],
       bracket: "FINAL"
     });

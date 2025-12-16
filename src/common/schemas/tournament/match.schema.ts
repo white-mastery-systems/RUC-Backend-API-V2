@@ -2,27 +2,30 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import mongoose, { Document, Types } from 'mongoose';
 
 export enum MatchStatus {
-  SCHEDULED = 'scheduled',
-  COMPLETED = 'completed',
-  CANCELED = 'canceled',
-  IN_PROGRESS = 'in_progress',
+  GENERATED = 'generated',      // match created by bracket logic
+  SCHEDULED = 'scheduled',      // date, time, court assigned
+  IN_PROGRESS = 'in_progress',  // match started
+  PAUSED = 'paused',            // temporarily stopped
+  COMPLETED = 'completed',      // finished normally
+  CANCELED = 'canceled',        // cancelled by admin/system
 }
 
 @Schema({ _id: false })
 class MatchHistory {
-  @Prop({ 
-    type: String, 
-    enum: ['scheduled', 'completed', 'canceled', 'in_progress'],
+  @Prop({
+    type: String,
+    enum: Object.values(MatchStatus),
+    default: MatchStatus.GENERATED
   })
-  status: string;
+  status: MatchStatus;
 
   @Prop({ type: String })
   server?: string;
 
   @Prop({ type: Types.ObjectId, ref: 'Participant' })
   winner?: Types.ObjectId;
-  
-   @Prop({ type: Types.ObjectId, ref: 'admin user' })
+
+  @Prop({ type: Types.ObjectId, ref: 'admin user' })
   updatedBy: Types.ObjectId
 
   @Prop({ type: Date, default: Date.now })
@@ -49,6 +52,7 @@ class Set {
   @Prop({ type: String })
   name: string;
 }
+
 @Schema()
 export class pDetails {
   @Prop({ type: Types.ObjectId, required: true })
@@ -69,39 +73,18 @@ export class pDetails {
     }
   })
   sets: Set[];
-  
+
 }
 const pDetailsSchema = SchemaFactory.createForClass(pDetails);
 
-// @Schema()
-// export class ScoreParticipant {
-//   @Prop({ type: Types.ObjectId, ref: 'Participant', required: true })
-//   participantId: Types.ObjectId;
 
-//   @Prop({ type: pDetailsSchema })  // optional team details
-//   details?: pDetails;
-
-//   @Prop({ type: Number })
-//   score?: number;        // points
-
-//   @Prop({ type: Number })
-//   time?: number;         // seconds (race)
-
-//   @Prop({ type: Number })
-//   distance?: number;     // meters (long jump)
-
-//   @Prop({ type: Number })
-//   rank?: number;         // final position
-// }
-
-// export const ScoreParticipantSchema =
-//   SchemaFactory.createForClass(ScoreParticipant);
-
-@Schema({collection: 'match-round',
+@Schema({
+  collection: 'match-round',
   timestamps: true,
-  versionKey: false})
+  versionKey: false
+})
 export class Match {
-  
+
   @Prop({ type: Types.ObjectId, ref: 'Sports-category', required: true, index: true, set: (id: string) => new mongoose.Types.ObjectId(id) })
   participantCategoryId: Types.ObjectId
 
@@ -109,7 +92,7 @@ export class Match {
   sportId: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'Tournament', required: true, index: true, set: (id: string) => new mongoose.Types.ObjectId(id) })
-  tournamentId: Types.ObjectId;  
+  tournamentId: Types.ObjectId;
 
   @Prop({ required: true })
   roundIdx: number;
@@ -138,12 +121,12 @@ export class Match {
   @Prop({ type: String })
   participant2Status: string;
 
-  @Prop({ 
-    type: String, 
-    enum: ['scheduled', 'completed', 'canceled', 'in_progress'], 
-    default: 'scheduled' 
+  @Prop({
+    type: String,
+    enum: Object.values(MatchStatus),
+    default: MatchStatus.GENERATED
   })
-  status: string;
+  status: MatchStatus;
 
   @Prop({ type: String })
   matchName: string;
