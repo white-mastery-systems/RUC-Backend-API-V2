@@ -4,7 +4,7 @@ import {
     UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { AdminUsers } from 'src/common/schemas';
+import { AdminRoles, AdminUsers } from 'src/common/schemas';
 import { Model, Types } from 'mongoose';
 import { LoggerService } from 'src/shared/logger';
 import { MSG } from 'src/common/constants';
@@ -13,6 +13,7 @@ import { MSG } from 'src/common/constants';
 export class AdminUsersRepository {
     constructor(
         @InjectModel(AdminUsers.name) private readonly adminUser: Model<AdminUsers>,
+        @InjectModel(AdminRoles.name) private readonly adminRoles: Model<AdminRoles>,
         private readonly logger: LoggerService
     ) { }
 
@@ -109,4 +110,13 @@ export class AdminUsersRepository {
             throw new InternalServerErrorException(error.message);
         }
     }
+
+    async getUserRoleData(roleId): Promise<AdminRoles | null> {
+    try {
+      const user = await this.adminRoles.findOne({ _id: roleId }).lean().exec();
+      return user;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
 }

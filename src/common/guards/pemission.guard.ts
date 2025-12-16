@@ -9,12 +9,13 @@ import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { Reflector } from '@nestjs/core';
 // import { InternalService } from 'src/modules/auth/service';
 import { CacheService } from 'src/shared/cache/cache.service';
+import { AdminUsersService } from 'src/modules/auth/service';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    // private readonly internalService: InternalService,
+    private readonly adminUsersService: AdminUsersService,
     private readonly cacheService: CacheService,
   ) {}
 
@@ -32,15 +33,15 @@ export class PermissionsGuard implements CanActivate {
     let permissionList: string[] = await this.cacheService.getCache(
       user.userRoleId,
     );
-    // if (!permissionList) {
-    //   const roleDetails: any = await this.internalService.getUserRoleData(
-    //     user.userRoleId,
-    //   );
-    //   if (!roleDetails || !roleDetails.permission?.length)
-    //     throw new ForbiddenException('Access denied');
-    //   permissionList = roleDetails.permission;
-    //   await this.cacheService.setCache(user.userRoleId, permissionList);
-    // }
+    if (!permissionList) {
+      const roleDetails: any = await this.adminUsersService.getUserRoleData(
+        user.userRoleId,
+      );
+      if (!roleDetails || !roleDetails.permission?.length)
+        throw new ForbiddenException('Access denied');
+      permissionList = roleDetails.permission;
+      await this.cacheService.setCache(user.userRoleId, permissionList);
+    }  
     const hasPermission = requiredPermissions.every((permission) =>
       permissionList.includes(permission),
     );

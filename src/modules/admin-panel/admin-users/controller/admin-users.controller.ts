@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, ValidationPipe, Request, UseInterceptors, UploadedFiles, Query, BadRequestException } from '@nestjs/common';
-import { ApiObjectResponse, ApiPaginatedResponse, Auth } from 'src/common/decorators';
+import { ApiObjectResponse, ApiPaginatedResponse, Auth, Permissions } from 'src/common/decorators';
 import { MSG, TITLE } from 'src/common/constants';
 import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { IsMongoIdDto, ListRequestDto, StringResponseDto } from 'src/common/dtos';
@@ -17,6 +17,7 @@ import { validate } from 'class-validator';
 export class AdminUsersController {
     constructor(private readonly service: AdminUsersService) { }
 
+    @Permissions('User:Edit')
     @Post()
     @ApiOperation({ summary: TITLE.COMMON.CREATE('Admin User') })
     @ApiResponse({
@@ -31,6 +32,7 @@ export class AdminUsersController {
         return this.service.create(createAdminUserDto, req.user);
     }
 
+    // @Permissions('User:View')
     @Get()
     @ApiOperation({ summary: TITLE.COMMON.FETCH_ALL('Admin User') })
     @ApiPaginatedResponse(AdminUserResponseDto, MSG.COMMON.FETCH_ALL('Admin User'))
@@ -38,6 +40,7 @@ export class AdminUsersController {
         return this.service.getAll(req.user);
     }
 
+    @Permissions('User:View')
     @Get('list')
     @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Admin User') })
     @ApiPaginatedResponse(
@@ -51,6 +54,7 @@ export class AdminUsersController {
         return this.service.getPaginated(listRequestDto, req.user);
     }
 
+    @Permissions('User:Edit')
     @Get(':id')
     @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Admin User') })
     @ApiObjectResponse(AdminUserResponseDto, MSG.COMMON.FETCH_ONE('Admin User'))
@@ -61,6 +65,7 @@ export class AdminUsersController {
         return this.service.findOne(id, req.user.id);
     }
 
+    @Permissions('User:Edit')
     @Put()
     @ApiOperation({ summary: TITLE.COMMON.UPDATE('Admin User') })
     @ApiResponse({
@@ -75,6 +80,7 @@ export class AdminUsersController {
         return this.service.update(updateAdminUserDto, req.user);
     }
 
+    @Permissions('User:Edit')
     @Post('status')
     @ApiOperation({ summary: TITLE.COMMON.STATUS_UPDATE('Admin User') })
     @ApiResponse({
@@ -97,6 +103,7 @@ export class AdminUsersController {
       return this.service.profileData(new Types.ObjectId(req.user.id));
     }
 
+    // @Permissions('User:Edit')
     @Put('profile')
     @ApiConsumes('multipart/form-data')
     @ApiBody({ type: UpdateProfileRequestDto })
@@ -148,6 +155,7 @@ export class AdminUsersController {
         return this.service.ProfileUpdate(updateRequestDto, files);
     }
 
+    @Permissions('User:Edit')
     @Patch(':id')
     @ApiOperation({ summary: TITLE.COMMON.DELETE('Admin User') })
     @ApiResponse({
@@ -162,6 +170,7 @@ export class AdminUsersController {
         return await this.service.delete(id, req.user.id);
     }
 
+    // @Permissions('User:Edit')
     @Patch('changepwd')
     @ApiOperation({ summary: "Change account password" })
     @ApiResponse({

@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AdminUsers, AdminUsersSchema, LoginHistory, LoginHistorySchema } from 'src/common/schemas';
+import { AdminRoles, AdminRolesSchema, AdminUsers, AdminUsersSchema, LoginHistory, LoginHistorySchema } from 'src/common/schemas';
 import { AdminUsersController } from './controller';
 import { AdminUsersService } from './service';
 import { AdminUsersRepository, LoginHistoryRepository } from './repository';
@@ -18,6 +18,7 @@ import { CommonModule } from '../common/common.module';
     // }),
     MongooseModule.forFeature([
       { name: AdminUsers.name, schema: AdminUsersSchema },
+      { name: AdminRoles.name, schema: AdminRolesSchema },
       { name: LoginHistory.name, schema: LoginHistorySchema },
     ]),
     CommonModule
