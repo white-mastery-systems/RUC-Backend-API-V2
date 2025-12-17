@@ -182,7 +182,7 @@ export class PlayerManagementService {
 
         this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.PLAYER_MANAGEMENT.CREATE(userName), 'player'
+                    { message:NOTIFICATION_TEXT.PLAYER_MANAGEMENT.CREATE(userName)}, 'player'
                   );
 
       return { message: MSG.COMMON.CREATE('Form') };
@@ -398,7 +398,7 @@ export class PlayerManagementService {
 
                 this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.PLAYER_MANAGEMENT.UPDATE(userName), 'player'
+                    { message:NOTIFICATION_TEXT.PLAYER_MANAGEMENT.UPDATE(userName)}, 'player'
                   );
 
       return { message: MSG.COMMON.UPDATE("Registration") };
