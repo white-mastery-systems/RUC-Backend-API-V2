@@ -15,6 +15,6 @@ import { HomeLayoutModule } from './home-layout/home-layout.module';
 import { NewsModule } from './news/news.module';
 
 @Module({
-  imports: [EventsModule, GalleryModule, AdminUsersModule, SportsCategoryModule, TournamentStructureModule, SportsModule, TournamentModule, PlayerManagementModule, SportsLayoutModule, EventLayoutModule, HomeLayoutModule, NewsModule, ScheduleModule.forRoot()]
+  imports: [EventsModule, GalleryModule, AdminUsersModule, SportsCategoryModule, TournamentStructureModule, SportsModule, TournamentModule, PlayerManagementModule, SportsLayoutModule, EventLayoutModule, HomeLayoutModule, NewsModule, ScheduleModule.forRoot()],
 })
 export class AdminPanelModule {}

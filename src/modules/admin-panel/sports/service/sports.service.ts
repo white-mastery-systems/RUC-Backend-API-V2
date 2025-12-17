@@ -13,7 +13,7 @@ import {
   ListRequestDto,
   ArrayResponseDto,
 } from 'src/common/dtos';
-import { ACTIVITY, MSG } from 'src/common/constants';
+import { ACTIVITY, MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import { getPaginationMetadata } from 'src/utils';
 
 import {
@@ -26,6 +26,7 @@ import { SportsRepository } from '../repository';
 import { SportsCategoryRepository } from '../../sport-category/repository';
 import { TournamentStructureRepository } from '../../tournament-structure/repository';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class SportsService {
@@ -33,10 +34,11 @@ export class SportsService {
     private readonly sportsRepository: SportsRepository,
     private readonly sportsCategoryRepository: SportsCategoryRepository,
     private readonly tournamentStructureRepository: TournamentStructureRepository,
-    private readonly activityLogService: ActivityLogService
+    private readonly activityLogService: ActivityLogService,
+    private readonly adminSSEService: AdminSSEService
   ) { }
 
-  async create(createSportsDto: CreateSportsDto, userId): Promise<StringResponseDto> {
+  async create(createSportsDto: CreateSportsDto, userId, userName): Promise<StringResponseDto> {
     try {
       let { name, tournamentFormats, categoryId } = createSportsDto;
 
@@ -66,6 +68,11 @@ export class SportsService {
   ACTIVITY.SPORT_MANAGEMENT.CREATE.action,
   ACTIVITY.SPORT_MANAGEMENT.CREATE.description,
 );
+
+this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name), 'sports'
+                  );
 
       return { message: MSG.COMMON.CREATE('Sports') };
     } catch (error) {
@@ -121,7 +128,7 @@ export class SportsService {
     }
   }
 
-  async update(updateSportsDto: UpdateSportsDto, userId): Promise<ObjectResponseDto<SportsResponseDto>> {
+  async update(updateSportsDto: UpdateSportsDto, userId, userName): Promise<ObjectResponseDto<SportsResponseDto>> {
     try {
       const { _id, name, categoryId, tournamentFormats } = updateSportsDto;
       const existingSport: any = await this.sportsRepository.findOne(
@@ -162,11 +169,16 @@ export class SportsService {
       const sport = await this.sportsRepository.update(updateSportsDto);
       if (!sport) throw new ConflictException(MSG.ERROR.UPDATE_ERROR('Sports'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
   userId,
   ACTIVITY.SPORT_MANAGEMENT.UPDATE.action,
   ACTIVITY.SPORT_MANAGEMENT.UPDATE.description,
 );
+
+this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name), 'sports'
+                  );
 
       return new ObjectResponseDto(
         MSG.COMMON.UPDATE('Sports'),
@@ -179,16 +191,19 @@ export class SportsService {
   }
 
   async statusUpdate(
-    updateSportsStatusDto: UpdateSportsStatusDto, userId
+    updateSportsStatusDto: UpdateSportsStatusDto, userId, userName
   ): Promise<ObjectResponseDto<SportsResponseDto>> {
     try {
       const result = await this.sportsRepository.statusUpdate(updateSportsStatusDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.NOT_FOUND('Sports'));
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
   userId,
   updateSportsStatusDto.isActive ? ACTIVITY.SPORT_MANAGEMENT.STATUS_CHANGE_ACTIVE.action : ACTIVITY.SPORT_MANAGEMENT.STATUS_CHANGE_INACTIVE.action,
   updateSportsStatusDto.isActive ? ACTIVITY.SPORT_MANAGEMENT.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_MANAGEMENT.STATUS_CHANGE_INACTIVE.description,
-);
+);                   this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name), 'sports'
+                  );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Sports'),
         plainToInstance(SportsResponseDto, result),
@@ -199,15 +214,20 @@ export class SportsService {
     }
   }
 
-  async delete(id: string, userId): Promise<StringResponseDto> {
+  async delete(id: string, userId, userName): Promise<StringResponseDto> {
     try {
       const result = await this.sportsRepository.delete(id);
       if (!result) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Sports'));
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
   userId,
   ACTIVITY.SPORT_MANAGEMENT.DELETE.action,
   ACTIVITY.SPORT_MANAGEMENT.DELETE.description,
 );
+
+        this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, ''), 'sports'
+                  );
       return { message: MSG.COMMON.DELETE('Sports') };
     } catch (error) {
      if (error instanceof HttpException) throw error;

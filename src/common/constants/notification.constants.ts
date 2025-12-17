@@ -32,9 +32,9 @@ export const NOTIFICATION_TEXT = {
   },
 
   PLAYER_MANAGEMENT: {
-    CREATE: (name: string, player: string) => `${name} added player "${player}"`,
-    UPDATE: (name: string, player: string) => `${name} updated player "${player}"`,
-    DELETE: (name: string, player: string) => `${name} removed player "${player}"`,
+    CREATE: (name: string) => `${name} added player"`,
+    UPDATE: (name: string) => `${name} updated player"`,
+    DELETE: (name: string) => `${name} removed player"`,
   },
 
   SPORT_MANAGEMENT: {
@@ -52,15 +52,22 @@ export const NOTIFICATION_TEXT = {
       `${name} deleted tournament "${tournament}"`,
   },
 
-  MATCH: {
-    CREATE: (name: string) => `${name} created a match`,
-    START: (name: string) => `${name} started a match`,
-    STOP: (name: string) => `${name} ended the match`,
-    SCORE: (name: string) => `${name} updated the score`,
-  },
-
   GALLERY: {
     CREATE: (name: string) => `${name} added new gallery items`,
+    UPDATE: (name: string) => `${name} updated gallery items"`,
     DELETE: (name: string) => `${name} deleted gallery items`,
   },
+
+  MATCH: {
+  SCHEDULE: (name: string) => `${name} scheduled a match`,
+  GENERATE: (name: string) => `${name} generated matches`,
+  SELECT_PLAYER: (name: string) => `${name} selected players for the match`,
+  ADD_PLAYER: (name: string) => `${name} added a player to the match`,
+  UPDATE: (name: string) => `${name} updated match details`,
+  START: (name: string) => `${name} started the match`,
+  PAUSE_TIME: (name: string) => `${name} paused the match timer`,
+  RESUME_TIME: (name: string) => `${name} resumed the match timer`,
+  STOP: (name: string) => `${name} stopped the match`,
+  SCORE: (name: string) => `${name} updated the match score`,
+},
 };

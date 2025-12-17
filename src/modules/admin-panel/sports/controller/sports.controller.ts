@@ -38,7 +38,7 @@ export class SportsController {
     type: StringResponseDto,
   })
   create(@Request() req: AuthRequest, @Body(ValidationPipe) createSportsDto: CreateSportsDto) {
-    return this.service.create(createSportsDto, req.user.id);
+    return this.service.create(createSportsDto, req.user.id, req.user.userName);
   }
 
   @Get()
@@ -73,7 +73,7 @@ export class SportsController {
     type: StringResponseDto,
   })
   update(@Request() req: AuthRequest, @Body(ValidationPipe) updateSportDto: UpdateSportsDto) {
-    return this.service.update(updateSportDto, req.user.id);
+    return this.service.update(updateSportDto, req.user.id, req.user.userName);
   }
 
   @Permissions('Sports:Edit')
@@ -89,7 +89,7 @@ export class SportsController {
     @Body(ValidationPipe)
     updateSportsStatusDto: UpdateSportsStatusDto,
   ) {
-    return this.service.statusUpdate(updateSportsStatusDto, req.user.id);
+    return this.service.statusUpdate(updateSportsStatusDto, req.user.id, req.user.userName);
   }
 
   @Permissions('Sports:Delete')
@@ -101,7 +101,7 @@ export class SportsController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.delete(id, req.user.id);
+    return await this.service.delete(id, req.user.id, req.user.userName);
   }
 
 }

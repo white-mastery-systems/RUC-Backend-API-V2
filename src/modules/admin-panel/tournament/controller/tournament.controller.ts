@@ -211,7 +211,7 @@ export class TournamentController {
     @Body(ValidationPipe)
     updateTournamenStatusDto: UpdateTournamentStatusDto,
   ) {
-    return this.tournamentService.statusUpdate(updateTournamenStatusDto, req.user.id);
+    return this.tournamentService.statusUpdate(updateTournamenStatusDto, req.user.id, req.user.userName);
   }
 
   @Permissions('Tournament:Edit')
@@ -223,7 +223,7 @@ export class TournamentController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.tournamentService.delete(id, req.user.id);
+    return await this.tournamentService.delete(id, req.user.id, req.user.userName);
   }
 
   @Get('selected-player/:id')
@@ -267,7 +267,7 @@ export class TournamentController {
     @Body(ValidationPipe)
     updatePlayerSelectDto: UpdatePlayerSelectDto,
   ) {
-    return this.tournamentService.playerSelect(updatePlayerSelectDto);
+    return this.tournamentService.playerSelect(updatePlayerSelectDto, req.user);
   }
 
 
@@ -298,7 +298,7 @@ export class TournamentController {
     @Body(ValidationPipe)
     addPlayerMatchRequestDto: AddPlayerMatchRequestDto,
   ) {
-    return this.tournamentService.addPlayerToMatch(addPlayerMatchRequestDto);
+    return this.tournamentService.addPlayerToMatch(addPlayerMatchRequestDto, req.user);
   }
 
   @Post('add-match')

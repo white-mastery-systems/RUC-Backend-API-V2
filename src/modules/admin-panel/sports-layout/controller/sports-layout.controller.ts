@@ -79,7 +79,7 @@ export class SportsLayoutController {
     type: StringResponseDto
   })
   createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutSportRequestDto) {
-    return this.service.createLayout(createLayoutRequestDto, req.user.id);
+    return this.service.createLayout(createLayoutRequestDto, req.user.id,  req.user.userName);
   }
 
   @Permissions('Sports_Layout:Edit')
@@ -94,7 +94,7 @@ export class SportsLayoutController {
     @Request() req: AuthRequest,
     @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutSportRequestDto
   ) {
-    return this.service.updateLayout(updateLayoutRequestDto, req.user.id);
+    return this.service.updateLayout(updateLayoutRequestDto, req.user.id,  req.user.userName);
   }
 
   @Permissions('Sports_Layout:Edit')
@@ -106,7 +106,7 @@ export class SportsLayoutController {
     type: StringResponseDto,
   })
   async statusUpdateLayout(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.StatusUpdateLayout(id, req.user.id);
+    return await this.service.StatusUpdateLayout(id, req.user.id,  req.user.userName);
   }
 
   @Permissions('Sports_Layout:Delete')
@@ -118,7 +118,7 @@ export class SportsLayoutController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.deleteLayout(id, req.user.id);
+    return await this.service.deleteLayout(id, req.user.id,  req.user.userName);
   }
 
   @Permissions('Sports_Layout:Edit')
@@ -219,7 +219,7 @@ export class SportsLayoutController {
         throw new BadRequestException(messageList.join(', '));
       }
 
-      return this.service.createSection(formData.data, fileNames, files, req.user.id);
+      return this.service.createSection(formData.data, fileNames, files, req.user.id,  req.user.userName);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -324,7 +324,7 @@ export class SportsLayoutController {
         throw new BadRequestException(messageList.join(', '));
       }
 
-      return this.service.updateSection(formData.data, fileNames, files, req.user.id);
+      return this.service.updateSection(formData.data, fileNames, files, req.user.id,  req.user.userName);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -340,7 +340,7 @@ export class SportsLayoutController {
   })
   async statusUpdateSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: SportLayoutSectionParamsDto) {
     const { id, sectionId } = params;
-    return await this.service.StatusupdateSection(id, sectionId, req.user.id);
+    return await this.service.StatusupdateSection(id, sectionId, req.user.id,  req.user.userName);
   }
 
   @Permissions('Sports_Layout:Edit')
@@ -353,6 +353,6 @@ export class SportsLayoutController {
   })
   async deleteSection(@Request() req: AuthRequest, @Param(ValidationPipe) params: SportLayoutSectionParamsDto) {
     const { id, sectionId } = params;
-    return await this.service.deleteSection(id, sectionId, req.user.id);
+    return await this.service.deleteSection(id, sectionId, req.user.id,  req.user.userName);
   }
 }
