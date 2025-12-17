@@ -179,7 +179,7 @@ export class GalleryController {
       }
 
       formData.data.id = req.user.id;
-      return this.service.createGallery(formData.data, imageFileNames, files?.imageFiles, videoFileNames, files?.videoFiles, files?.coverImageFiles, req.user.id);
+      return this.service.createGallery(formData.data, imageFileNames, files?.imageFiles, videoFileNames, files?.videoFiles, files?.coverImageFiles, req.user.id, req.user.userName);
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message || 'Internal server error');
@@ -304,7 +304,7 @@ export class GalleryController {
         videoFileNames,
         files?.videoFiles || [],
         files?.coverImageFiles || [],
-        req.user.id
+        req.user.id, req.user.userName
       );
 
     } catch (error) {
@@ -323,7 +323,7 @@ export class GalleryController {
     type: StringResponseDto,
   })
   async statusUpdate(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.statusUpdate(id, req.user.id);
+    return await this.service.statusUpdate(id, req.user.id, req.user.userName);
   }
 
 
@@ -336,7 +336,7 @@ export class GalleryController {
     type: StringResponseDto,
   })
   async delete(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
-    return await this.service.deleteGallery(id, req.user.id);
+    return await this.service.deleteGallery(id, req.user.id, req.user.userName);
   }
 
 }

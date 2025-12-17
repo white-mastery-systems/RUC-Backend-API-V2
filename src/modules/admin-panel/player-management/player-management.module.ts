@@ -6,10 +6,11 @@ import { PlayerManagementRepository } from './repository';
 import { Participant, ParticipantSchema, Sports, SportsCategory, SportsCategorySchema, SportsSchema, Tournament, TournamentSchema } from 'src/common/schemas';
 import { FileUploadService } from 'src/services';
 import { tournamentParticipant, tournamentParticipantSchema } from 'src/common/schemas/tournament/tournament-participant.schema';
+import { CommonModule } from 'src/modules/common/common.module';
 
 @Global()
 @Module({
-  imports: [MongooseModule.forFeature([
+  imports: [CommonModule, MongooseModule.forFeature([
     { name: Tournament.name, schema: TournamentSchema },
     { name: Sports.name, schema: SportsSchema },
     { name: SportsCategory.name, schema: SportsCategorySchema },

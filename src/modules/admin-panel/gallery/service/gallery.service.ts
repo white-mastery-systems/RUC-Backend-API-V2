@@ -12,19 +12,21 @@ import {
   PaginatedResponseDto,
   ArrayResponseDto,
 } from 'src/common/dtos';
-import { ACTIVITY, MSG } from 'src/common/constants';
+import { ACTIVITY, MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import { getPaginationMetadata } from 'src/utils';
 import { GalleryRepository } from '../repository';
 import { FileUploadService } from 'src/services';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { GalleryResponseDto, GalleryListRequestDto } from '../dto';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class GalleryService {
   constructor(
     private readonly galleryRepository: GalleryRepository,
     private readonly fileUploadService: FileUploadService,
-    private readonly activityLogService: ActivityLogService
+    private readonly activityLogService: ActivityLogService,
+    private readonly adminSSEService: AdminSSEService
   ) { }
 
   async getAll(): Promise<ArrayResponseDto<GalleryResponseDto>> {
@@ -67,7 +69,7 @@ export class GalleryService {
     videofileNames: string[],
     videoFiles: Express.Multer.File[],
     coverImageFiles: Express.Multer.File[],
-    userId
+    userId, userName
   ): Promise<StringResponseDto> {
     try {
       const { title, galleryType } = formData;
@@ -143,11 +145,16 @@ export class GalleryService {
       const result = await this.galleryRepository.createOrUpdate(formData);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Gallery'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         ACTIVITY.GALLERY.CREATE.action,
         ACTIVITY.GALLERY.CREATE.description,
       );
+
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.GALLERY.CREATE(userName), 'gallery'
+          );
 
       return { message: MSG.COMMON.CREATE('Gallery') };
     } catch (error) {
@@ -163,7 +170,7 @@ export class GalleryService {
     videofileNames: string[],
     videoFiles: Express.Multer.File[],
     coverImageFiles: Express.Multer.File[],
-    userId
+    userId, userName
   ): Promise<StringResponseDto> {
     try {
       const { title, galleryType, imageUrls, videos, _id } = formData;
@@ -276,11 +283,16 @@ export class GalleryService {
       const result = await this.galleryRepository.createOrUpdate(formData);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Gallery'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         ACTIVITY.GALLERY.UPDATE.action,
         ACTIVITY.GALLERY.UPDATE.description,
       );
+
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.GALLERY.UPDATE(userName), 'gallery'
+          );
 
       return { message: MSG.COMMON.UPDATE('Gallery') };
     } catch (error) {
@@ -306,7 +318,7 @@ export class GalleryService {
     }
   }
 
-  async statusUpdate(id, userId): Promise<StringResponseDto> {
+  async statusUpdate(id, userId, userName): Promise<StringResponseDto> {
     try {
 
       const gallery = await this.galleryRepository.findOne(id);
@@ -321,6 +333,12 @@ export class GalleryService {
         gallery.isActive ? ACTIVITY.GALLERY.STATUS_CHANGE_INACTIVE.description : ACTIVITY.GALLERY.STATUS_CHANGE_ACTIVE.description,
       );
 
+      
+          this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.GALLERY.UPDATE(userName), 'gallery'
+          );
+
       return { message: MSG.COMMON.STATUS_UPDATE('Gallery Status') };
 
     } catch (error) {
@@ -329,7 +347,7 @@ export class GalleryService {
     }
   }
 
-  async deleteGallery(id: string, userId): Promise<StringResponseDto> {
+  async deleteGallery(id: string, userId, userName): Promise<StringResponseDto> {
     try {
       const result = await this.galleryRepository.delete(id);
       if (!result) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Gallery'));
@@ -338,6 +356,10 @@ export class GalleryService {
         ACTIVITY.GALLERY.DELETE.action,
         ACTIVITY.GALLERY.DELETE.description,
       );
+                this.adminSSEService.notifyUser(
+            userId,
+            NOTIFICATION_TEXT.GALLERY.UPDATE(userName), 'gallery'
+          );
       return { message: MSG.COMMON.DELETE('Gallery') };
     } catch (error) {
       if (error instanceof HttpException) throw error;

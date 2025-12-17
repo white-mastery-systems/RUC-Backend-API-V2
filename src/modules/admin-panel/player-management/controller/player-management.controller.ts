@@ -83,7 +83,7 @@ export class PlayerManagementController {
       throw new BadRequestException(errorMessages);
     }
 
-    return this.playerManagementService.registerNew(createRequestDto, files);
+    return this.playerManagementService.registerNew(createRequestDto, files, req.user.userName,req.user.id);
   }
 
   @Permissions('Player:Edit')
@@ -138,7 +138,7 @@ export class PlayerManagementController {
       throw new BadRequestException(errorMessages);
     }
 
-    return this.playerManagementService.updateRegistration(createRequestDto, files);
+    return this.playerManagementService.updateRegistration(createRequestDto, files, req.user.userName,req.user.id);
   }
 
 

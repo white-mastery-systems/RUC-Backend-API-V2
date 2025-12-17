@@ -14,7 +14,7 @@ import {
   ListRequestDto,
   ArrayResponseDto,
 } from 'src/common/dtos';
-import { ACTIVITY, MSG } from 'src/common/constants';
+import { ACTIVITY, MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import { getPaginationMetadata } from 'src/utils';
 
 import {
@@ -26,19 +26,21 @@ import { SportsLayoutRepository } from '../repository';
 import { FileUploadService } from 'src/services';
 import { SectionType } from 'src/common/schemas/sports-layouts.schema';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class SportsLayoutService {
   constructor(
     private readonly sportsLayoutRepository: SportsLayoutRepository,
     private readonly fileUploadService: FileUploadService,
-    private readonly activityLogService: ActivityLogService
+    private readonly activityLogService: ActivityLogService,
+    private readonly adminSSEService: AdminSSEService
   ) { }
 
 
-  async createLayout(createDto: CreateLayoutSportRequestDto, userId): Promise<StringResponseDto> {
+  async createLayout(createDto: CreateLayoutSportRequestDto, userId, userName): Promise<StringResponseDto> {
     try {
-      const { sportId, slugName } = createDto;
+      const { sportId, slugName, name } = createDto;
 
       if (!slugName) {
         throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
@@ -53,11 +55,16 @@ export class SportsLayoutService {
       const result = await this.sportsLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-      await this.activityLogService.logActivity(
+      this.activityLogService.logActivity(
         userId,
         ACTIVITY.SPORT_LAYOUT.CREATE.action,
         ACTIVITY.SPORT_LAYOUT.CREATE.description,
       );
+
+      this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name??''), 'sports_layout'
+                  );
 
       return { message: MSG.COMMON.CREATE('Sports Layout') };
 
@@ -67,7 +74,7 @@ export class SportsLayoutService {
     }
   }
 
-  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId): Promise<StringResponseDto> {
+  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId, userName): Promise<StringResponseDto> {
     try {
       const { sportId, slugName, _id } = createDto;
 
@@ -90,6 +97,11 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT.UPDATE.description,
       );
 
+            this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name??''), 'sports_layout'
+                  );
+
       return { message: MSG.COMMON.UPDATE('Sports Layout') };
 
     } catch (error) {
@@ -98,7 +110,7 @@ export class SportsLayoutService {
     }
   }
 
-  async StatusUpdateLayout(id, userId): Promise<StringResponseDto> {
+  async StatusUpdateLayout(id, userId, userName): Promise<StringResponseDto> {
     try {
       const sportsLayout = await this.sportsLayoutRepository.findOneById(id);
       if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
@@ -106,11 +118,16 @@ export class SportsLayoutService {
       const result = await this.sportsLayoutRepository.statusUpdate(id, !sportsLayout.isActive);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.action,
         sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.description,
       );
+
+                  this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                  );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Sports Layout Status') };
 
@@ -120,7 +137,7 @@ export class SportsLayoutService {
     }
   }
 
-  async deleteLayout(id: string, userId): Promise<StringResponseDto> {
+  async deleteLayout(id: string, userId, userName): Promise<StringResponseDto> {
     try {
       const result = await this.sportsLayoutRepository.delete(id);
       if (!result) throw new ConflictException(MSG.ERROR.DELETE_ERROR('Sports Layout'));
@@ -129,6 +146,11 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT.DELETE.action,
         ACTIVITY.SPORT_LAYOUT.DELETE.description,
       );
+                  this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, ''), 'sports_layout'
+                  );
+
       return { message: MSG.COMMON.DELETE('Sports Layout') };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -165,7 +187,7 @@ export class SportsLayoutService {
     }
   }
 
-  async createSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
+  async createSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId, userName): Promise<StringResponseDto> {
     try {
       const { type, sportId, rank, layoutId } = formData;
 
@@ -199,11 +221,16 @@ export class SportsLayoutService {
       const result = await this.sportsLayoutRepository.updateSectionList(sportId, sportsLayout._id, sectionList);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-      await this.activityLogService.logActivity(
+      this.activityLogService.logActivity(
         userId,
         ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.action,
         ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.description,
       );
+
+                this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                  );
 
       return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
     } catch (error) {
@@ -212,7 +239,7 @@ export class SportsLayoutService {
     }
   }
 
-  async updateSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId): Promise<StringResponseDto> {
+  async updateSection(formData: any, fileNames: string[], files: Express.Multer.File[], userId, userName): Promise<StringResponseDto> {
     try {
       const { type, sportId, rank, layoutId } = formData;
 
@@ -256,11 +283,16 @@ export class SportsLayoutService {
       const result = await this.sportsLayoutRepository.updateSectionList(sportId, sportsLayout._id, sectionList);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-      await this.activityLogService.logActivity(
+       this.activityLogService.logActivity(
         userId,
         ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.action,
         ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.description,
       );
+
+                  this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                  );
 
       return { message: MSG.COMMON.UPDATE(`Sports Layout ${type}`) };
     } catch (error) {
@@ -269,7 +301,7 @@ export class SportsLayoutService {
     }
   }
 
-  async StatusupdateSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
+  async StatusupdateSection(id: string, sectionId: string, userId, userName): Promise<StringResponseDto> {
     try {
       const sportsLayout: any = await this.sportsLayoutRepository.findOneById(id);
       if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
@@ -290,6 +322,10 @@ export class SportsLayoutService {
         sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
       );
 
+                        this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                  );
       return { message: MSG.COMMON.STATUS_UPDATE(`Sports Layout Section`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -297,7 +333,7 @@ export class SportsLayoutService {
     }
   }
 
-  async deleteSection(id: string, sectionId: string, userId): Promise<StringResponseDto> {
+  async deleteSection(id: string, sectionId: string, userId, userName): Promise<StringResponseDto> {
     try {
       const sportsLayout: any = await this.sportsLayoutRepository.findOneById(id);
       if (!sportsLayout) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Sports Layout'));
@@ -324,6 +360,11 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.action,
         ACTIVITY.SPORT_LAYOUT_SECTION.DELETE.description,
       );
+
+      this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                  );
 
       return { message: MSG.COMMON.DELETE(`Sports Layout Section`) };
     } catch (error) {

@@ -13,21 +13,23 @@ import {
   StringResponseDto,
   ListRequestDto
 } from 'src/common/dtos';
-import { MSG } from 'src/common/constants';
+import { MSG, NOTIFICATION_TEXT } from 'src/common/constants';
 import { PlayerResponseDto } from '../dto';
 import { PlayerManagementRepository } from '../repository';
 import { FileUploadService } from 'src/services';
 import { getPaginationMetadata } from 'src/utils';
 import { Types } from 'mongoose';
+import { AdminSSEService } from 'src/modules/common/sse/service';
 
 @Injectable()
 export class PlayerManagementService {
   constructor(
     private readonly playerManagementRepository: PlayerManagementRepository,
-    private readonly fileUploadService: FileUploadService
+    private readonly fileUploadService: FileUploadService,
+    private readonly adminSSEService: AdminSSEService
   ) { }
 
-  async registerNew(registerDto, files: Express.Multer.File[]): Promise<StringResponseDto> {
+  async registerNew(registerDto, files: Express.Multer.File[],userName,userId): Promise<StringResponseDto> {
     try {
       const { tournamentId, categoriesId, participant, fileNames } = registerDto;
       const tournament = await this.playerManagementRepository.findOne(tournamentId);
@@ -178,13 +180,18 @@ export class PlayerManagementService {
       const result = await this.playerManagementRepository.updateTournamentParticipant(tournamentParticipant);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR("Player"))
 
+        this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.PLAYER_MANAGEMENT.CREATE(userName), 'player'
+                  );
+
       return { message: MSG.COMMON.CREATE('Form') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
     }
   }
 
-  async updateRegistration(registerDto, files: Express.Multer.File[]) {
+  async updateRegistration(registerDto, files: Express.Multer.File[],userId,userName) {
     try {
       const { tournamentId, participant, fileNames, _id } = registerDto;
 
@@ -388,6 +395,11 @@ export class PlayerManagementService {
 
       const result = await this.playerManagementRepository.updateTournamentParticipant(CategoryPaticipant);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR("Player"))
+
+                this.adminSSEService.notifyUser(
+                    userId,
+                    NOTIFICATION_TEXT.PLAYER_MANAGEMENT.UPDATE(userName), 'player'
+                  );
 
       return { message: MSG.COMMON.UPDATE("Registration") };
 

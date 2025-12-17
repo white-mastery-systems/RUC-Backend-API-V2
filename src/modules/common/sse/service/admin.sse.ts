@@ -77,6 +77,19 @@ export class AdminSSEService {
     "Events_Layout:Edit",
     "Events_Layout:Delete",
   ],
+
+  match: [
+    "Match:Schedule",
+    "Match:Generate",
+    "Match:SelectPlayer",
+    "Match:AddPlayer",
+    "Match:Update",
+    "Match:Start",
+    "Match:PauseTime",
+    "Match:ResumeTime",
+    "Match:Stop",
+    "Match:Score",
+  ],
 };
 
    // --- Admin ---
