@@ -153,7 +153,7 @@ export class GalleryService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.GALLERY.CREATE(userName), 'gallery'
+            { message:NOTIFICATION_TEXT.GALLERY.CREATE(userName)}, 'gallery'
           );
 
       return { message: MSG.COMMON.CREATE('Gallery') };
@@ -291,7 +291,7 @@ export class GalleryService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.GALLERY.UPDATE(userName), 'gallery'
+            { message:NOTIFICATION_TEXT.GALLERY.UPDATE(userName)}, 'gallery'
           );
 
       return { message: MSG.COMMON.UPDATE('Gallery') };
@@ -336,7 +336,7 @@ export class GalleryService {
       
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.GALLERY.UPDATE(userName), 'gallery'
+            { message:NOTIFICATION_TEXT.GALLERY.UPDATE(userName)}, 'gallery'
           );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Gallery Status') };
@@ -358,7 +358,7 @@ export class GalleryService {
       );
                 this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.GALLERY.UPDATE(userName), 'gallery'
+            { message:NOTIFICATION_TEXT.GALLERY.UPDATE(userName)}, 'gallery'
           );
       return { message: MSG.COMMON.DELETE('Gallery') };
     } catch (error) {

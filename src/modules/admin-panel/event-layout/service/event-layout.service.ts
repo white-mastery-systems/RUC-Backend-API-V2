@@ -66,7 +66,7 @@ export class EventLayoutService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.CREATE(userName, name ?? slugName), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.CREATE(userName, name ?? slugName)}, 'events_Layout'
           );
       return { message: MSG.COMMON.CREATE('Event Layout') };
     } catch (error) {
@@ -98,7 +98,7 @@ export class EventLayoutService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, name ?? slugName), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, name ?? slugName)}, 'events_Layout'
           );
 
       return { message: MSG.COMMON.UPDATE('Event Layout') };
@@ -128,7 +128,7 @@ export class EventLayoutService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? '')}, 'events_Layout'
           );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Event Layout Status') };
@@ -150,7 +150,7 @@ export class EventLayoutService {
       );
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, ''), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, '')}, 'events_Layout'
           );
       return { message: MSG.COMMON.DELETE('Event Layout') };
     } catch (error) {
@@ -241,7 +241,7 @@ export class EventLayoutService {
 
         this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? '')}, 'events_Layout'
           );
 
       return { message: MSG.COMMON.CREATE(`Event Layout ${type}`) };
@@ -309,7 +309,7 @@ export class EventLayoutService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? '')}, 'events_Layout'
           );
 
       return { message: MSG.COMMON.UPDATE(`Event Layout ${type}`) };
@@ -350,7 +350,7 @@ export class EventLayoutService {
 
       this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+            { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? '')}, 'events_Layout'
           );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Event Layout Section') };
@@ -388,7 +388,7 @@ export class EventLayoutService {
 
       this.adminSSEService.notifyUser(
         userId,
-        NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? ''), 'events_Layout'
+        { message:NOTIFICATION_TEXT.EVENT_LAYOUT.UPDATE(userName, result.name ?? '')}, 'events_Layout'
       );
 
 

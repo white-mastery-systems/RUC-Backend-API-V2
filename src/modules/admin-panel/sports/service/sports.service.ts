@@ -71,7 +71,7 @@ export class SportsService {
 
 this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name), 'sports'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name)}, 'sports'
                   );
 
       return { message: MSG.COMMON.CREATE('Sports') };
@@ -177,7 +177,7 @@ this.adminSSEService.notifyUser(
 
 this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name), 'sports'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name)}, 'sports'
                   );
 
       return new ObjectResponseDto(
@@ -202,7 +202,7 @@ this.adminSSEService.notifyUser(
   updateSportsStatusDto.isActive ? ACTIVITY.SPORT_MANAGEMENT.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_MANAGEMENT.STATUS_CHANGE_INACTIVE.description,
 );                   this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name), 'sports'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name)}, 'sports'
                   );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Sports'),
@@ -226,7 +226,7 @@ this.adminSSEService.notifyUser(
 
         this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, ''), 'sports'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, '')}, 'sports'
                   );
       return { message: MSG.COMMON.DELETE('Sports') };
     } catch (error) {

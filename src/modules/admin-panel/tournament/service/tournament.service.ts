@@ -190,7 +190,7 @@ export class TournamentService {
 
           this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userDetails.userName, name??''), 'tournament'
+                        { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userDetails.userName, name??'')}, 'tournament'
                       );
 
     return { message: MSG.COMMON.CREATE('Tournament ') };
@@ -376,7 +376,7 @@ export class TournamentService {
 
                 this.adminSSEService.notifyUser(
                         userId.id,
-                        NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userId.userName, name??''), 'tournament'
+                        { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userId.userName, name??'')}, 'tournament'
                       );
 
       return new ObjectResponseDto(
@@ -406,7 +406,7 @@ export class TournamentService {
       );
                 this.adminSSEService.notifyUser(
                         userId,
-                        NOTIFICATION_TEXT.TOURNAMENT.UPDATE(userName,''), 'tournament'
+                        { message:NOTIFICATION_TEXT.TOURNAMENT.UPDATE(userName,'')}, 'tournament'
                       );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Tournament '),
@@ -430,7 +430,7 @@ export class TournamentService {
 
                       this.adminSSEService.notifyUser(
                         userId,
-                        NOTIFICATION_TEXT.TOURNAMENT.DELETE(userName,''), 'tournament'
+                        { message:NOTIFICATION_TEXT.TOURNAMENT.DELETE(userName,'')}, 'tournament'
                       );
 
       return { message: MSG.COMMON.DELETE('Tournament ') };
@@ -485,7 +485,7 @@ export class TournamentService {
       // }); 
                     this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.GENERATE (userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.GENERATE (userDetails.userName)}, 'match'
                       )
       return { message: MSG.COMMON.CREATE('match') };
     } catch (error) {
@@ -514,7 +514,7 @@ export class TournamentService {
         );
               this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.SELECT_PLAYER(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.SELECT_PLAYER(userDetails.userName)}, 'match'
                       )
       return { message: MSG.COMMON.UPDATE('Player') };
     } catch (error) {
@@ -664,6 +664,9 @@ export class TournamentService {
 
       if (!isUpdate) {
 
+        if(participant1 != participant2)
+          throw new InternalServerErrorException('participant Id is same');
+
         const checkP1P2 = await await this.matchRepository.checkP1P2(participant1, participant2, match.roundIdx);
         if (checkP1P2.length) throw new InternalServerErrorException('already added');
 
@@ -709,7 +712,7 @@ export class TournamentService {
 
             this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.ADD_PLAYER(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.ADD_PLAYER(userDetails.userName)}, 'match'
                       )
 
       return { message: MSG.COMMON.UPDATE('Round') };
@@ -1160,7 +1163,7 @@ export class TournamentService {
       );
       this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.START(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.START(userDetails.userName)}, 'match'
                       )
       return { message: MSG.COMMON.UPDATE('Match Started') };
     } catch (error) {
@@ -1224,10 +1227,10 @@ export class TournamentService {
 
       type == 'resume' ? this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.RESUME_TIME(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.RESUME_TIME(userDetails.userName)}, 'match'
                       ) : this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.PAUSE_TIME(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.PAUSE_TIME(userDetails.userName)}, 'match'
                       )
                                   
       return { message: MSG.COMMON.UPDATE('Match Started') };
@@ -1305,7 +1308,7 @@ export class TournamentService {
       );
                             this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.STOP(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.STOP(userDetails.userName)}, 'match'
                       );
 
       return { message: MSG.COMMON.UPDATE('Match Completed') };
@@ -1438,7 +1441,7 @@ export class TournamentService {
       );
                       this.adminSSEService.notifyUser(
                         userDetails.id,
-                        NOTIFICATION_TEXT.MATCH.SCORE(userDetails.userName), 'match'
+                        { message:NOTIFICATION_TEXT.MATCH.SCORE(userDetails.userName)}, 'match'
                       );
       return { message: MSG.COMMON.UPDATE('Match score Updated') };
     } catch (error) {

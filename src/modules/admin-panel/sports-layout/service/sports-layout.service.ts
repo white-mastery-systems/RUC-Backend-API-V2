@@ -63,7 +63,7 @@ export class SportsLayoutService {
 
       this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name??'')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.CREATE('Sports Layout') };
@@ -99,7 +99,7 @@ export class SportsLayoutService {
 
             this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name??'')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.UPDATE('Sports Layout') };
@@ -126,7 +126,7 @@ export class SportsLayoutService {
 
                   this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Sports Layout Status') };
@@ -148,7 +148,7 @@ export class SportsLayoutService {
       );
                   this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, ''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, '')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.DELETE('Sports Layout') };
@@ -229,7 +229,7 @@ export class SportsLayoutService {
 
                 this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
@@ -291,7 +291,7 @@ export class SportsLayoutService {
 
                   this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.UPDATE(`Sports Layout ${type}`) };
@@ -324,7 +324,7 @@ export class SportsLayoutService {
 
                         this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
                   );
       return { message: MSG.COMMON.STATUS_UPDATE(`Sports Layout Section`) };
     } catch (error) {
@@ -363,7 +363,7 @@ export class SportsLayoutService {
 
       this.adminSSEService.notifyUser(
                     userId,
-                    NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??''), 'sports_layout'
+                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
                   );
 
       return { message: MSG.COMMON.DELETE(`Sports Layout Section`) };

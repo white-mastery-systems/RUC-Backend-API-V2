@@ -73,7 +73,7 @@ export class AdminUsersService {
 
     this.adminSSEService.notifyUser(
       userDetails.id,
-      NOTIFICATION_TEXT.ADMIN_USER.CREATE(userDetails.userName), 'user'
+      { message: NOTIFICATION_TEXT.ADMIN_USER.CREATE(userDetails.userName) }, 'user'
     );
 
     return { message: MSG.COMMON.CREATE('Admin User') };
@@ -162,7 +162,7 @@ export class AdminUsersService {
       );
       this.adminSSEService.notifyUser(
       userDetails.id,
-      NOTIFICATION_TEXT.ADMIN_USER.UPDATE(userDetails.userName), 'user'
+      { message:NOTIFICATION_TEXT.ADMIN_USER.UPDATE(userDetails.userName)}, 'user'
     );
       return new ObjectResponseDto(
         MSG.COMMON.UPDATE('Admin User'),
@@ -192,7 +192,7 @@ export class AdminUsersService {
       );
       this.adminSSEService.notifyUser(
       userId,
-      NOTIFICATION_TEXT.ADMIN_USER.UPDATE(userName), 'user'
+      { message:NOTIFICATION_TEXT.ADMIN_USER.UPDATE(userName)}, 'user'
     );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Admin User'),
@@ -278,7 +278,7 @@ export class AdminUsersService {
       );
       this.adminSSEService.notifyUser(
       userId,
-      NOTIFICATION_TEXT.ADMIN_USER.DELETE(userName), 'user'
+      { message:NOTIFICATION_TEXT.ADMIN_USER.DELETE(userName)}, 'user'
     );
       return { message: MSG.COMMON.DELETE('Admin User') };
     } catch (error) {

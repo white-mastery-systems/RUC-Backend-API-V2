@@ -60,7 +60,7 @@ export class EventsService {
 
           this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT.CREATE(userName, result.name ?? ''), 'events'
+            { message:NOTIFICATION_TEXT.EVENT.CREATE(userName, result.name ?? '')}, 'events'
           );
 
 
@@ -98,7 +98,7 @@ export class EventsService {
 
                   this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT.UPDATE(userName, result.name ?? ''), 'events'
+            { message:NOTIFICATION_TEXT.EVENT.UPDATE(userName, result.name ?? '')}, 'events'
           );
 
       return { message: MSG.COMMON.UPDATE('Event') }
@@ -178,7 +178,7 @@ export class EventsService {
 
       this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT.UPDATE(userName, result.name ?? ''), 'events'
+            { message:NOTIFICATION_TEXT.EVENT.UPDATE(userName, result.name ?? '')}, 'events'
           );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Event Status') };
@@ -202,7 +202,7 @@ export class EventsService {
       );
             this.adminSSEService.notifyUser(
             userId,
-            NOTIFICATION_TEXT.EVENT.DELETE(userName,''), 'events'
+            { message:NOTIFICATION_TEXT.EVENT.DELETE(userName,'')}, 'events'
           );
       return { message: MSG.COMMON.DELETE('Event') };
     } catch (error) {
