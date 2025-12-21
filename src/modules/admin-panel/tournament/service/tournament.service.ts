@@ -664,7 +664,7 @@ export class TournamentService {
 
       if (!isUpdate) {
 
-        if(participant1 != participant2)
+        if(participant1 == participant2)
           throw new InternalServerErrorException('participant Id is same');
 
         const checkP1P2 = await await this.matchRepository.checkP1P2(participant1, participant2, match.roundIdx);
