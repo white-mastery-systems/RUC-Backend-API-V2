@@ -327,6 +327,9 @@ export class Tournament extends Document {
         enum: Object.values(scoreType),
     })
     scoreType: scoreType;
+
+    @Prop({ type: Number })
+    winnerCount:number
 }
 
 export const TournamentSchema = SchemaFactory.createForClass(Tournament);

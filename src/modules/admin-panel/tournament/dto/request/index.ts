@@ -16,3 +16,8 @@ export * from './UpdateMatch.request.dto'
 
 export * from './update-sponsor.request.dto';
 
+
+
+
+export * from './leaderboard-generate-match.request.dto'
+export * from './leaderboard-stopmatch.request'

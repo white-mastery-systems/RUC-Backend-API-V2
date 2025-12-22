@@ -38,13 +38,13 @@ import { TournamentRepository } from '../repository';
 import { FileUploadService } from 'src/services';
 import { SportsRepository } from '../../sports/repository';
 import { SportsCategoryRepository } from '../../sport-category/repository';
-import { LiveMatches, Matches, MatchStatus, TournamentStatus } from 'src/common/schemas';
+import { LiveMatches, Matches, MatchStatus, sportType, TournamentStatus } from 'src/common/schemas';
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
 import { AdminSSEService, SSEService } from 'src/modules/common/sse/service';
 import { ActivityLogService } from 'src/modules/common/activity-log/service';
 import { TournamentParticipantRepository } from '../repository/tournament-participant.repository';
 import { pid } from 'process';
-import { FormatStage } from 'src/common/schemas/tournament/tournaments.schema';
+import { FormatStage, scoreType } from 'src/common/schemas/tournament/tournaments.schema';
 import { MatchGeneratorService } from './match-generate.service';
 import { MatchRepository } from '../repository/match.repository';
 import { AddPlayerMatchRequestDto } from '../dto/request/add-player-match.request.dto';
@@ -132,6 +132,12 @@ export class TournamentService {
     }
 
     createTournamentDto.sportType = sportsExists.sportType;
+
+    if(createTournamentDto.sportType==sportType.SCORE && [scoreType.DISTANCE, scoreType.TIME,scoreType.DISTANCE].includes(createTournamentDto.scoreType)){
+      throw new ConflictException(
+        MSG.ERROR.INVALID('Invalid scoreType'),
+      );
+    }
 
     const tournament =
       await this.tournamentRepository.create(createTournamentDto);

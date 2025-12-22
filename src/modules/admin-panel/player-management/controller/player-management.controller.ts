@@ -28,6 +28,7 @@ import { FileFieldsInterceptor, FilesInterceptor } from '@nest-lab/fastify-multe
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+@Auth()
 @Controller('admin/player')
 export class PlayerManagementController {
   constructor(private readonly playerManagementService: PlayerManagementService) { }
