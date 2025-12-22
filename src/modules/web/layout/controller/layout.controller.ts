@@ -44,4 +44,11 @@ export class LayoutController {
     return this.layoutService.findOneLayout(id);
   }
 
+  @Get('list')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('Events') })
+  @ApiPaginatedResponse(sportLayoutResponseDto, MSG.COMMON.FETCH_PAGINATED('Events'))
+  getPaginated(@Query(ValidationPipe) listRequestDto: ListRequestDto) {
+    return this.layoutService.getPaginated(listRequestDto);
+  }
+
 }

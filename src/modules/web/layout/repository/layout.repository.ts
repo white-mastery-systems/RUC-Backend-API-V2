@@ -134,6 +134,52 @@ export class LayoutRepository {
     }
   }
 
+   async getPaginated(
+        listRequestDto: ListRequestDto
+      ): Promise<{ count: number; list: Tournament[] }> {
+        try {
+          const query: any = {
+            isDeleted: false,
+            isActive: true
+          };
+    
+          if (listRequestDto.search && listRequestDto.search.trim() !== '') {
+            query['$or'] = [
+              { name: { $regex: listRequestDto.search, $options: 'i' } },
+              { email: { $regex: listRequestDto.search, $options: 'i' } },
+              { mobile: { $regex: listRequestDto.search, $options: 'i' } },
+            ];
+          }
+    
+          const totalCount = this.sportsLayoutModel.countDocuments(query);
+    
+          // sort
+          let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
+          if (listRequestDto.sort) {
+            const [field, order] = listRequestDto.sort.split(':');
+            if (field && ['asc', 'desc'].includes(order)) {
+              sortQuery = {
+                [field]: order === 'asc' ? 1 : -1,
+                _id: order === 'asc' ? 1 : -1,
+              };
+            }
+          }
+    
+          const List = this.sportsLayoutModel.aggregate([
+            { $match: query },
+            { $sort: sortQuery },
+            { $skip: listRequestDto.skip },
+            { $limit: listRequestDto.limit },
+          ]);
+    
+          const [count, list] = await Promise.all([totalCount, List]);
+    
+          return { count, list };
+        } catch (error) {
+          throw new InternalServerErrorException(error.message);
+        }
+      }
+
   // async getPaginated(
   //     listRequestDto: ListRequestDto
   //   ): Promise<{ count: number; list: Tournament[] }> {
