@@ -21,4 +21,7 @@ export class EventsResponseDto {
 
   @ApiProperty({ description: 'Updated timestamp' })
   updatedAt: Date;
+
+
+  slugName: string
 }

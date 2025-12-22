@@ -8,6 +8,7 @@ import { plainToInstance } from 'class-transformer';
 import {
   ObjectResponseDto,
   ArrayResponseDto,
+  PaginatedResponseDto,
 } from 'src/common/dtos';
 import { MSG } from 'src/common/constants';
 
@@ -17,6 +18,7 @@ import {
   sportLayoutResponseDto
 } from '../dto';
 import { LayoutRepository } from '../repository';
+import { getPaginationMetadata } from 'src/utils';
 
 @Injectable()
 export class LayoutService {
@@ -97,6 +99,23 @@ export class LayoutService {
     }
   }
 
+   async getPaginated(
+            listRequestDto: ListRequestDto
+          ): Promise<PaginatedResponseDto<sportLayoutResponseDto>> {
+            try {
+              const result = await this.layoutRepository.getPaginated(listRequestDto);
+              if (!result) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Events'));
+              const dataList = plainToInstance(sportLayoutResponseDto, result.list);
+              const metaData = getPaginationMetadata(
+                result.count,
+                listRequestDto.skip,
+                listRequestDto.limit,
+              );
+              return new PaginatedResponseDto(MSG.COMMON.FETCH_ALL('Events'), dataList, metaData);
+            } catch (error) {
+              throw new HttpException(error.message, error.status);
+            }
+          }
 //   async matchDetails(id: string): Promise<ObjectResponseDto<TournamentResponseDto>> {
 //     try {
 //       const catagory = await this.layoutRepository.findOne(id);
