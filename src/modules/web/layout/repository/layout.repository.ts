@@ -30,6 +30,7 @@ export class LayoutRepository {
 
   async findLayoutById(sportId): Promise<SportsLayout[] | null> {
       try {
+        console.log(sportId)
             return await this.sportsLayoutModel.aggregate([
         { $match: { sportId : new Types.ObjectId(sportId) } },
         {
@@ -151,7 +152,7 @@ export class LayoutRepository {
             ];
           }
     
-          const totalCount = this.sportsLayoutModel.countDocuments(query);
+          const totalCount = this.sportsModel.countDocuments(query);
     
           // sort
           let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
@@ -165,7 +166,7 @@ export class LayoutRepository {
             }
           }
     
-          const List = this.sportsLayoutModel.aggregate([
+          const List = this.sportsModel.aggregate([
             { $match: query },
             { $sort: sortQuery },
             { $skip: listRequestDto.skip },

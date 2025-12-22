@@ -158,7 +158,7 @@ export class EventLayoutRepository {
           ];
         }
   
-        const totalCount = this.eventsLayoutModel.countDocuments(query);
+        const totalCount = this.eventsModel.countDocuments(query);
   
         // sort
         let sortQuery: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
@@ -172,7 +172,7 @@ export class EventLayoutRepository {
           }
         }
   
-        const List = this.eventsLayoutModel.aggregate([
+        const List = this.eventsModel.aggregate([
           { $match: query },
           { $sort: sortQuery },
           { $skip: listRequestDto.skip },
