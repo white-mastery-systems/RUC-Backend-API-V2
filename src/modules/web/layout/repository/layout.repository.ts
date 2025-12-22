@@ -28,6 +28,29 @@ export class LayoutRepository {
   ) { }
 
 
+  async findLayoutById(sportId): Promise<SportsLayout[] | null> {
+      try {
+            return await this.sportsLayoutModel.aggregate([
+        { $match: { sportId : new Types.ObjectId(sportId) } },
+        {
+          $addFields: {
+            sportIdStr: { $toString: '$sportId' } // convert ObjectId to string
+            }
+          },
+        {
+          $lookup: {
+            from: 'tournaments',
+            localField: 'sportIdStr',
+            foreignField: 'sportsId',
+            as: 'tournamentDetails'
+          }
+        },
+        { $unwind: { path: '$tournamentDetails', preserveNullAndEmptyArrays: true } } // optional
+      ]);
+      } catch (error) {
+        throw new InternalServerErrorException(error.message);
+      }
+    }
   async findLayout(slugName): Promise<SportsLayout[] | null> {
     try {
           return await this.sportsLayoutModel.aggregate([

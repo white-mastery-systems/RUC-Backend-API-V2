@@ -36,4 +36,12 @@ export class LayoutController {
     return this.layoutService.getPlayerList(name);
   }
 
+
+  @Get('layout/:id')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_ONE('Events') })
+  @ApiObjectResponse(sportLayoutResponseDto, MSG.COMMON.FETCH_ONE('Events'))
+  async findOneLayoyt(@Request() req: AuthRequest, @Param(ValidationPipe) { id }: IsMongoIdDto) {
+    return this.layoutService.findOneLayout(id);
+  }
+
 }

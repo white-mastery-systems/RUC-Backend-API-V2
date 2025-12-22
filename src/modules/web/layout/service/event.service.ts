@@ -54,6 +54,19 @@ export class EventLayoutService {
     }
   }
 
+    async findOneLayout(id: string): Promise<ObjectResponseDto<sportLayoutResponseDto>> {
+    try {
+      const catagory = await this.layoutRepository.findLayoutById(id);
+      if (!catagory?.length) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Layout'));
+      return new ObjectResponseDto(
+        MSG.COMMON.FETCH_ONE('Layout'),
+        plainToInstance(sportLayoutResponseDto, catagory[0]),
+      );
+    } catch (error) {
+      throw new HttpException(error.message, error.status);
+    }
+  }
+
   async getPlayerList(slugName: string): Promise<ObjectResponseDto<sportLayoutResponseDto>> {
     try {
       const catagory = await this.layoutRepository.findLayout(slugName);

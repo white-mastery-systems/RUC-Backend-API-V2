@@ -58,6 +58,30 @@ export class EventLayoutRepository {
     }
   }
 
+    async findLayoutById(eventId): Promise<EventsLayout[] | null> {
+    try {
+          return await this.eventsLayoutModel.aggregate([
+      { $match: { eventId : new Types.ObjectId(eventId) } },
+      {
+        $addFields: {
+          sportIdStr: { $toString: '$sportId' } // convert ObjectId to string
+          }
+        },
+      {
+        $lookup: {
+          from: 'tournaments',
+          localField: 'sportIdStr',
+          foreignField: 'sportsId',
+          as: 'tournamentDetails'
+        }
+      },
+      { $unwind: { path: '$tournamentDetails', preserveNullAndEmptyArrays: true } } // optional
+    ]);
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
 
   async getAll() {
     try {
