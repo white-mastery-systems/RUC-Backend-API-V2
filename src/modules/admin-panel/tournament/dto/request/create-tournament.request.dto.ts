@@ -11,10 +11,11 @@ import {
   Min,
   Max,
   ValidateIf,
+  IsOptional,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { RegistrationStatus } from 'src/common/schemas';
-import { FormatStage, TournamentStructureType } from 'src/common/schemas/tournament/tournaments.schema';
+import { FormatStage, scoreType, TournamentStructureType } from 'src/common/schemas/tournament/tournaments.schema';
 
 
 class StageDetailsDto {
@@ -219,4 +220,9 @@ export class CreateTournamentDto {
 
   sponsorsLogoName: string[]
   sportType: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsEnum(scoreType)
+  scoreType: scoreType;
 }

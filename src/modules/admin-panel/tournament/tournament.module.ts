@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TournamentController } from './controller';
-import { TournamentService } from './service';
+import { LeaderboardService, TournamentService } from './service';
 import { TournamentRepository } from './repository';
 import { LiveMatches, LiveMatchesSchema, Participant, ParticipantSchema, Settings, SettingsSchema, TournamentStructure, TournamentStructureSchema } from 'src/common/schemas';
 import { Matches, MatchesSchema } from 'src/common/schemas/matches.schema';
@@ -13,6 +13,9 @@ import { Tournament, TournamentSchema } from 'src/common/schemas/tournament/tour
 import { MatchGeneratorService } from './service/match-generate.service';
 import { MatchRepository } from './repository/match.repository';
 import { Match, MatchSchema } from 'src/common/schemas/tournament/match.schema';
+import { LeaderboardController } from './controller/leaderboard.controller';
+import { LeaderboardRepository } from './repository/leaderboard.repository';
+import { Leaderboard, LeaderboardSchema } from 'src/common/schemas/tournament/leaderboard.schema';
 
 @Global()
 @Module({
@@ -23,10 +26,11 @@ import { Match, MatchSchema } from 'src/common/schemas/tournament/match.schema';
     { name: LiveMatches.name, schema: LiveMatchesSchema },
     { name: Participant.name, schema: ParticipantSchema },
     { name: Settings.name, schema: SettingsSchema },
-    { name: tournamentParticipant.name, schema: tournamentParticipantSchema }
+    { name: tournamentParticipant.name, schema: tournamentParticipantSchema },
+    { name: Leaderboard.name, schema: LeaderboardSchema }
   ])],
-  controllers: [TournamentController],
-  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService, MatchGeneratorService, MatchRepository],
-  exports: [TournamentService, TournamentRepository, TournamentParticipantRepository],
+  controllers: [TournamentController, LeaderboardController],
+  providers: [TournamentService, TournamentRepository, TournamentParticipantRepository, SSEService, MatchGeneratorService, MatchRepository, LeaderboardService,LeaderboardRepository],
+  exports: [TournamentService, TournamentRepository, TournamentParticipantRepository,LeaderboardService,LeaderboardRepository],
 })
 export class TournamentModule {}

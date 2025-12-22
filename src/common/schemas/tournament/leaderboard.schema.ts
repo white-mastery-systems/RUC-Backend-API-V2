@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import mongoose, { Document, Types } from 'mongoose';
 import { scoreType } from './tournaments.schema';
+import { MatchStatus } from './match.schema';
 
 @Schema({ _id: false })
 export class Set {
@@ -47,7 +48,18 @@ export class Leaderboard {
   @Prop()
   rank?: number;
 
+  @Prop({ type: Number })
+  winnerRank: number;
+
   // 🔹 Attempts (only for jump events)
   @Prop({ type: [Set], default: [] })
   sets?: Set[];
+
+    @Prop({
+      type: String,
+      enum: Object.values(MatchStatus),
+      default: MatchStatus.GENERATED
+    })
+    status: MatchStatus;
 }
+export const LeaderboardSchema = SchemaFactory.createForClass(Leaderboard);

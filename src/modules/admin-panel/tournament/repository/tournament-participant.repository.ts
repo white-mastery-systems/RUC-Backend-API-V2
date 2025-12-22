@@ -150,5 +150,12 @@ async updateMatchTournamentParticipant(tournaId, categoryId, participantId, fiel
     }
   }
 
+      async bulkWrite(matchList): Promise<any> {
+        try {
+            return await this.tournamentParticipantModel.bulkWrite(matchList);
+          } catch (error) {
+            throw new InternalServerErrorException(error.message);
+          }
+      }
   
 }

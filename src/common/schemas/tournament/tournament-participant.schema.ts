@@ -24,6 +24,9 @@ export class ParticipantList {
     @Prop({ type: Boolean, default: false })
     selected: boolean
 
+    @Prop({ type: Number })
+    winnerRank: number;
+
     @Prop({ type: Boolean, default: false })
     scheduled: boolean
 }
