@@ -85,6 +85,13 @@ export class SportsResponseDto {
 
   @Expose()
   @ApiProperty({
+    description: 'status of cumulativePoints',
+    example: true,
+  })
+  cumulativePoints: boolean;
+
+  @Expose()
+  @ApiProperty({
     description: 'Soft delete status of sport',
     example: false,
   })
@@ -106,4 +113,12 @@ export class SportsResponseDto {
 
   @Expose()
   webPage: boolean
+
+  @Expose()
+  @ApiPropertyOptional({
+    description: 'Sport Type',
+    example: 'versus',
+    nullable: true,
+  })
+  sportType?: string;
 }

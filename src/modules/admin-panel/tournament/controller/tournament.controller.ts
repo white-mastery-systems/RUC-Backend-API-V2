@@ -161,17 +161,7 @@ export class TournamentController {
     if (typeof body.formdata === 'string') {
       body.formdata = JSON.parse(body.formdata);
     }
-    // if (!files?.sponsorsLogo) {
-    //   throw new BadRequestException('No sponsorsLogo files uploaded');
-    // }
 
-    // if (!body?.formdata?.sponsorsLogoName) {
-    //   throw new BadRequestException('No sponsorsLogoName provided');
-    // }
-
-    // if (files.sponsorsLogo.length !== body.formdata.sponsorsLogoName.length) {
-    //   throw new BadRequestException('The file and its filename do not match');
-    // }
     let updateRequestDto = plainToInstance(
       UpdateTournamentDto,
       body.formdata,

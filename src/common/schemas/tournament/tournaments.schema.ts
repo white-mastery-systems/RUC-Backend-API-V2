@@ -4,16 +4,16 @@ import { sportType } from '../sports.schema';
 
 
 export enum scoreType {
-  TIME = 'time',
-  HEIGHT = 'height',
-  DISTANCE = 'distance',
+    TIME = 'time',
+    HEIGHT = 'height',
+    DISTANCE = 'distance',
 }
 
 export enum TournamentStructureType {
-  SINGLE_ELIMINATION = 'single_elimination',
-  DOUBLE_ELIMINATION = 'double_elimination',
-  ROUND_ROBIN = 'round_robin',
-  LEADERBOARD = 'leaderboard',
+    SINGLE_ELIMINATION = 'single_elimination',
+    DOUBLE_ELIMINATION = 'double_elimination',
+    ROUND_ROBIN = 'round_robin',
+    LEADERBOARD = 'leaderboard',
 }
 
 // Enums for better type safety
@@ -55,49 +55,22 @@ export class SponsorImage {
 
 @Schema({ _id: false })
 export class SponsorInfo {
-  @Prop({ type: String })
-  type: string;
+    @Prop({ type: String })
+    type: string;
 
-  @Prop({ type: Number })
-  rank: number;
+    @Prop({ type: Number })
+    rank: number;
 
-  @Prop({
-    type: [
-      SponsorImage
-    ],
-    default: [],
-  })
-  images: SponsorImage[];
+    @Prop({
+        type: [
+            SponsorImage
+        ],
+        default: [],
+    })
+    images: SponsorImage[];
 }
 export const SponsorInfoSchema = SchemaFactory.createForClass(SponsorInfo);
 
-// @Schema({ _id: true })
-// export class ParticipantList {
-//     @Prop({ type: [Types.ObjectId], required: true })
-//     ids: Types.ObjectId[]; // Reference to SportsCategory.playerFormats[i]._id
-
-//     @Prop({ type: Boolean, default: false })
-//     selected: boolean
-
-//     @Prop({ type: Boolean, default: false })
-//     scheduled: boolean
-// }
-
-
-// @Schema({ _id: false })
-// export class ParticipantCategory {
-//     @Prop({ type: Types.ObjectId, required: true })
-//     FormatId: Types.ObjectId; // Reference to SportsCategory.playerFormats[i]._id
-
-//     @Prop()
-//     name: string; // e.g., "Men's Singles", "Women's Doubles", "Mixed Doubles"
-
-//     @Prop({ type: Number })
-//     rounds?: number;
-
-//     @Prop({type: [ParticipantList] , default: [] })
-//     participant: ParticipantList[]
-// }
 
 @Schema({ _id: false })
 export class SubLocation {
@@ -329,7 +302,7 @@ export class Tournament extends Document {
     scoreType: scoreType;
 
     @Prop({ type: Number })
-    winnerCount:number
+    winnerCount: number
 }
 
 export const TournamentSchema = SchemaFactory.createForClass(Tournament);

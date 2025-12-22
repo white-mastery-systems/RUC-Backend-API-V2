@@ -133,7 +133,14 @@ export class TournamentService {
 
     createTournamentDto.sportType = sportsExists.sportType;
 
-    if(createTournamentDto.sportType==sportType.SCORE && [scoreType.DISTANCE, scoreType.TIME,scoreType.DISTANCE].includes(createTournamentDto.scoreType)){
+    console.log("data", createTournamentDto)
+
+    if (
+      createTournamentDto.sportType === sportType.SCORE &&
+      ![scoreType.DISTANCE, scoreType.TIME, scoreType.HEIGHT].includes(
+        createTournamentDto.scoreType
+      )
+    ) {
       throw new ConflictException(
         MSG.ERROR.INVALID('Invalid scoreType'),
       );
@@ -194,10 +201,10 @@ export class TournamentService {
       ACTIVITY.TOURNAMENT.CREATE.description,
     );
 
-          this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userDetails.userName, name??'')}, 'tournament'
-                      );
+    this.adminSSEService.notifyUser(
+      userDetails.id,
+      { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userDetails.userName, name ?? '') }, 'tournament'
+    );
 
     return { message: MSG.COMMON.CREATE('Tournament ') };
   }
@@ -254,9 +261,7 @@ export class TournamentService {
     }
   }
 
-  async update(
-    updateTournamentDto, files, userId
-  ): Promise<ObjectResponseDto<TournamentResponseDto>> {
+  async update( updateTournamentDto, files, userId ): Promise<ObjectResponseDto<TournamentResponseDto>> {
     try {
       const {
         _id,
@@ -291,15 +296,23 @@ export class TournamentService {
           MSG.ERROR.NOT_FOUND('Invalid Sport Category'),
         );
 
-      if (
-        !sportsExists.tournamentFormats?.some(
-          (el) => el._id.toString() == tournamentStructureId,
-        )
-      ) {
-        throw new ConflictException(
-          MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
-        );
-      }
+      //   console.log("ttttt", tournament)
+
+      // if (!updateTournamentDto.tournamentStructureId) {
+      //   updateTournamentDto.tournamentStructureId =
+      //     tournament.tournamentStructureId;
+      // }
+
+      // if (
+      //   !sportsExists.tournamentFormats?.some(
+      //     (el) => el._id.toString() ===
+      //       updateTournamentDto.tournamentStructureId.toString(),
+      //   )
+      // ) {
+      //   throw new ConflictException(
+      //     MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
+      //   );
+      // }
 
       const isValid = participantCategoryId.every((pc: any) =>
         category?.playerFormats?.some(
@@ -349,22 +362,11 @@ export class TournamentService {
           if (name == 'scheduleFileUrl') {
             updateTournamentDto.schedule.scheduleFileUrl = fileList[0].url;
           }
-          // else if (name == 'bannerImage') {
-          //   fileData.mediaAssets.bannerImage = fileList[0].url;
-          // } 
           else if (name == 'logo') {
             updateTournamentDto.mediaAssets.logo = fileList[0].url;
           } else if (name == 'rulebookUrl') {
             updateTournamentDto.rules.rulebookUrl = fileList[0].url;
           }
-          // else if (name == 'sponsorsLogo' && fileList.length) {
-          //   fileList.forEach((nf) => {
-          //     const index = fileData.sponsors.findIndex(
-          //       (el) => el.name == nf.name,
-          //     );
-          //     if (index > -1) fileData.sponsors[index].logo = nf.url;
-          //   });
-          // }
         }
       }
       const catagory =
@@ -380,10 +382,10 @@ export class TournamentService {
         ACTIVITY.TOURNAMENT.UPDATE.description,
       );
 
-                this.adminSSEService.notifyUser(
-                        userId.id,
-                        { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userId.userName, name??'')}, 'tournament'
-                      );
+      this.adminSSEService.notifyUser(
+        userId.id,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userId.userName, name ?? '') }, 'tournament'
+      );
 
       return new ObjectResponseDto(
         MSG.COMMON.UPDATE('Tournament '),
@@ -410,10 +412,10 @@ export class TournamentService {
         updateTournamentStatusDto.isActive ? ACTIVITY.TOURNAMENT.STATUS_CHANGE_ACTIVE.action : ACTIVITY.TOURNAMENT.STATUS_CHANGE_INACTIVE.action,
         updateTournamentStatusDto.isActive ? ACTIVITY.TOURNAMENT.STATUS_CHANGE_ACTIVE.description : ACTIVITY.TOURNAMENT.STATUS_CHANGE_INACTIVE.description,
       );
-                this.adminSSEService.notifyUser(
-                        userId,
-                        { message:NOTIFICATION_TEXT.TOURNAMENT.UPDATE(userName,'')}, 'tournament'
-                      );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.TOURNAMENT.UPDATE(userName, '') }, 'tournament'
+      );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Tournament '),
         plainToInstance(TournamentResponseDto, result),
@@ -434,10 +436,10 @@ export class TournamentService {
         ACTIVITY.TOURNAMENT.DELETE.description,
       );
 
-                      this.adminSSEService.notifyUser(
-                        userId,
-                        { message:NOTIFICATION_TEXT.TOURNAMENT.DELETE(userName,'')}, 'tournament'
-                      );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.TOURNAMENT.DELETE(userName, '') }, 'tournament'
+      );
 
       return { message: MSG.COMMON.DELETE('Tournament ') };
     } catch (error) {
@@ -489,10 +491,10 @@ export class TournamentService {
       //   sportId: "65f1a0b99999abcd5678ef902",
       //   tournamentId: "65f1a0bb8888abcd5678ef903"
       // }); 
-                    this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.GENERATE (userDetails.userName)}, 'match'
-                      )
+      this.adminSSEService.notifyUser(
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.GENERATE(userDetails.userName) }, 'match'
+      )
       return { message: MSG.COMMON.CREATE('match') };
     } catch (error) {
       throw new InternalServerErrorException(error.message);
@@ -500,7 +502,7 @@ export class TournamentService {
   }
 
   async playerSelect(
-    updatePlayerSelectDto: UpdatePlayerSelectDto,userDetails
+    updatePlayerSelectDto: UpdatePlayerSelectDto, userDetails
   ): Promise<StringResponseDto> {
     try {
       const { tournamentId, participantCategoriesId, participantIds } = updatePlayerSelectDto;
@@ -518,10 +520,10 @@ export class TournamentService {
         throw new InternalServerErrorException(
           MSG.ERROR.NOT_FOUND('Tournament '),
         );
-              this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.SELECT_PLAYER(userDetails.userName)}, 'match'
-                      )
+      this.adminSSEService.notifyUser(
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.SELECT_PLAYER(userDetails.userName) }, 'match'
+      )
       return { message: MSG.COMMON.UPDATE('Player') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -670,7 +672,7 @@ export class TournamentService {
 
       if (!isUpdate) {
 
-        if(participant1 == participant2)
+        if (participant1 == participant2)
           throw new InternalServerErrorException('participant Id is same');
 
         const checkP1P2 = await await this.matchRepository.checkP1P2(participant1, participant2, match.roundIdx);
@@ -716,10 +718,10 @@ export class TournamentService {
         if (!tournamentParticipant) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match'));
       }
 
-            this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.ADD_PLAYER(userDetails.userName)}, 'match'
-                      )
+      this.adminSSEService.notifyUser(
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.ADD_PLAYER(userDetails.userName) }, 'match'
+      )
 
       return { message: MSG.COMMON.UPDATE('Round') };
     } catch (error) {
@@ -1168,9 +1170,9 @@ export class TournamentService {
         ACTIVITY.MATCH.START.description,
       );
       this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.START(userDetails.userName)}, 'match'
-                      )
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.START(userDetails.userName) }, 'match'
+      )
       return { message: MSG.COMMON.UPDATE('Match Started') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1232,13 +1234,13 @@ export class TournamentService {
       );
 
       type == 'resume' ? this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.RESUME_TIME(userDetails.userName)}, 'match'
-                      ) : this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.PAUSE_TIME(userDetails.userName)}, 'match'
-                      )
-                                  
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.RESUME_TIME(userDetails.userName) }, 'match'
+      ) : this.adminSSEService.notifyUser(
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.PAUSE_TIME(userDetails.userName) }, 'match'
+      )
+
       return { message: MSG.COMMON.UPDATE('Match Started') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1312,10 +1314,10 @@ export class TournamentService {
         ACTIVITY.MATCH.STOP.action,
         ACTIVITY.MATCH.STOP.description,
       );
-                            this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.STOP(userDetails.userName)}, 'match'
-                      );
+      this.adminSSEService.notifyUser(
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.STOP(userDetails.userName) }, 'match'
+      );
 
       return { message: MSG.COMMON.UPDATE('Match Completed') };
     } catch (error) {
@@ -1445,10 +1447,10 @@ export class TournamentService {
         ACTIVITY.MATCH.SCORE.action,
         ACTIVITY.MATCH.SCORE.description,
       );
-                      this.adminSSEService.notifyUser(
-                        userDetails.id,
-                        { message:NOTIFICATION_TEXT.MATCH.SCORE(userDetails.userName)}, 'match'
-                      );
+      this.adminSSEService.notifyUser(
+        userDetails.id,
+        { message: NOTIFICATION_TEXT.MATCH.SCORE(userDetails.userName) }, 'match'
+      );
       return { message: MSG.COMMON.UPDATE('Match score Updated') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
