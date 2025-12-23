@@ -1,7 +1,7 @@
 import { HttpException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { Observable, Subject } from 'rxjs';
 import { AdminUserRepository } from '../repository';
-import { StringResponseDto } from 'src/common/dtos';
+import { ObjectResponseDto, StringResponseDto } from 'src/common/dtos';
 import { MSG } from 'src/common/constants';
 import { adminSubscribedUsers } from './store';
 
@@ -168,6 +168,68 @@ export class AdminSSEService {
       if (notificationData) await this.adminUserRepository.updateNotification(user._id, data);
       else await this.create(user._id, data);
       this.publishToUser(user._id, data);
+    }
+  }
+
+    async get(userDetails): Promise<ObjectResponseDto<any>> {
+    try {
+      const notificationData = await this.adminUserRepository.getList(
+        userDetails.id,
+      );
+      if (notificationData?.list?.length) {
+        notificationData.list.sort((a: any, b: any) => {
+          const dateA = new Date(a.createdAt).getTime();
+          const dateB = new Date(b.createdAt).getTime();
+          return dateB - dateA;
+        });
+        // notificationData?.list.sort(
+        //   (a: any, b: any) =>
+        //     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        // );
+      }
+      return new ObjectResponseDto(
+        MSG.COMMON.FETCH_ALL('notification'),
+        notificationData?.list,
+      );
+    } catch (error) {
+      throw new HttpException(error.message, error.status);
+    }
+  }
+
+    async updateStatus(userDetails, recordId): Promise<ObjectResponseDto<any>> {
+    try {
+      const record = await this.adminUserRepository.statusUpdate(
+        userDetails.id,
+        recordId,
+      );
+      if (!record)
+        throw new InternalServerErrorException(
+          MSG.ERROR.UPDATE_ERROR('notification'),
+        );
+      return new ObjectResponseDto(
+        MSG.COMMON.FETCH_ALL('notification'),
+        record?.list,
+      );
+    } catch (error) {
+      throw new HttpException(error.message, error.status);
+    }
+  }
+
+  async markAsAllRead(userDetails): Promise<ObjectResponseDto<any>> {
+    try {
+      const record = await this.adminUserRepository.markAsAllRead(
+        userDetails.id
+      );
+      if (!record)
+        throw new InternalServerErrorException(
+          MSG.ERROR.UPDATE_ERROR('notification'),
+        );
+      return new ObjectResponseDto(
+        MSG.COMMON.FETCH_ALL('notification'),
+        record?.list,
+      );
+    } catch (error) {
+      throw new HttpException(error.message, error.status);
     }
   }
 }
