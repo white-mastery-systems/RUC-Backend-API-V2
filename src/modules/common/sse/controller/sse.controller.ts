@@ -9,7 +9,7 @@ export class SSEController {
   constructor(private readonly events: SSEService, private readonly adminEvents: AdminSSEService) {}
 
   // 🔐 Admin stream (permission required)
-  @Auth()
+  // @Auth()
   @Sse('admin/stream')
   adminStream(@Req() req): Observable<any> | undefined {
     return this.adminEvents.streamForUser(req.user.id.toString());

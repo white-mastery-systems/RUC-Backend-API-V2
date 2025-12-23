@@ -10,6 +10,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import multipart from '@fastify/multipart';
 import * as fastifyStatic from '@fastify/static';
 import { ConfigService } from '@nestjs/config';
+import cookie from "@fastify/cookie";
 import helmet from 'helmet';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 
@@ -40,6 +41,8 @@ async function bootstrap() {
       bodyLimit: 100 * 1024 * 1024, // 100 MB
     }),
   );
+
+  await app.register(cookie);
 
   // Register global exception filter
   // app.useGlobalFilters(new GlobalExceptionFilter());
@@ -86,37 +89,52 @@ async function bootstrap() {
 
   console.log("origin", allowedOrigins)
 
-  app.enableCors({
-    // origin: (origin, callback) => {
-    //   if (!origin || allowedOrigins.includes(origin)) {
-    //     callback(null, true);
-    //   } else {
-    //     callback(new Error('CORS not allowed for this origin'), false);
-    //   }
-    // },
-    origin: '*',
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Requested-With',
-      'Accept',
-      'Origin',
-      'Cache-Control',
-      'Range', // For partial content requests
-      'If-Range',
-      'If-Modified-Since'
-    ],
-    exposedHeaders: [
-      'Content-Disposition',
-      'Content-Length',
-      'Content-Range',
-      'Accept-Ranges'
-    ],
-    credentials: true,
-    preflightContinue: false,
-    optionsSuccessStatus: 204
-  });
+  // app.enableCors({
+  //   // origin: (origin, callback) => {
+  //   //   if (!origin || allowedOrigins.includes(origin)) {
+  //   //     callback(null, true);
+  //   //   } else {
+  //   //     callback(new Error('CORS not allowed for this origin'), false);
+  //   //   }
+  //   // },
+  //   origin: '*',
+  //   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+  //   allowedHeaders: [
+  //     'Content-Type',
+  //     'Authorization',
+  //     'X-Requested-With',
+  //     'Accept',
+  //     'Origin',
+  //     'Cache-Control',
+  //     'Range', // For partial content requests
+  //     'If-Range',
+  //     'If-Modified-Since'
+  //   ],
+  //   exposedHeaders: [
+  //     'Content-Disposition',
+  //     'Content-Length',
+  //     'Content-Range',
+  //     'Accept-Ranges'
+  //   ],
+  //   credentials: true,
+  //   preflightContinue: false,
+  //   optionsSuccessStatus: 204
+  // });
+
+  // const allowedOrigins = process.env.CORS_ORIGINS
+  // ? process.env.CORS_ORIGINS.split(",").map(o => o.trim())
+  // : [];
+
+app.enableCors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("CORS not allowed"), false);
+    }
+  },
+  credentials: true,
+});
 
   // await app.register(multipart);
   await app.register(multipart, {
