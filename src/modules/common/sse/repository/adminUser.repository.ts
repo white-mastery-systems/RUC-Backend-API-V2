@@ -15,6 +15,49 @@ export class AdminUserRepository {
     private readonly notificationsModel: Model<Notifications>,
   ) { }
 
+    async statusUpdate(userId, recordId): Promise<Notifications | null> {
+    try {
+      const notification = await this.notificationsModel.findOneAndUpdate(
+        { userId: new Types.ObjectId(userId), 'list._id': recordId },
+        {
+          $set: { 'list.$.viewed': true },
+        },
+      );
+      return notification;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async markAsAllRead(userId): Promise<Notifications | null> {
+    try {
+      const notification = await this.notificationsModel.findOneAndUpdate(
+        { userId: new Types.ObjectId(userId) },
+        {
+          $set: { 'list.$[].viewed': true }
+        },
+        {
+          new: true
+        }
+      );
+      return notification;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async getList(userId): Promise<Notifications | null> {
+    try {
+      const notification = await this.notificationsModel
+        .findOne({ userId: new Types.ObjectId(userId) })
+        .lean()
+        .exec();
+      return notification;
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
   async getPermissionBasedList(permission): Promise<AdminRoles[] | null>{
     try {
       const record = await this.adminRolesModel

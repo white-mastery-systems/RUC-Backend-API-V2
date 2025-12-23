@@ -1,9 +1,33 @@
-import { Controller, Query, Req, Sse, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Patch,
+  Param,
+  Body,
+  ValidationPipe, Query, Request,
+  UseGuards,
+  Sse,
+  Req
+} from '@nestjs/common';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiObjectResponse,
+  ApiPaginatedResponse,
+  Auth
+} from 'src/common/decorators';
+import {
+  StringResponseDto,
+  IsMongoIdDto,
+  ListRequestDto,
+} from 'src/common/dtos';
 import { AdminSSEService, SSEService } from "../service";
 import { Observable } from "rxjs";
 import { Request as ExpressRequest } from 'express';
-import { Auth } from "src/common/decorators";
 import { SseAuthGuard } from "../sse.guard";
+import { MSG, TITLE } from "src/common/constants";
+import { AuthRequest } from 'src/common/interfaces';
 
 @Controller('sse')
 export class SSEController {
@@ -38,5 +62,31 @@ export class SSEController {
         this.events.removeUser(ip);
       };
     });
+  }
+
+  @Auth()
+  @Get('notification')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_PAGINATE('notification') })
+  get(@Request() req: AuthRequest) {
+    return this.adminEvents.get(req.user);
+  }
+
+  @Auth()
+  @Put('notification/:id')
+  @ApiOperation({ summary: TITLE.COMMON.FETCH_ALL('notification') })
+  updateStatus(
+    @Request() req: AuthRequest,
+    @Param(ValidationPipe) { id }: IsMongoIdDto,
+  ) {
+    return this.adminEvents.updateStatus(req.user, id);
+  }
+
+  @Auth()
+  @Put('notification/markasallread')
+  @ApiOperation({ summary: TITLE.COMMON.UPDATE('notification') })
+  markAsAllRead(
+    @Request() req: AuthRequest,
+  ) {
+    return this.adminEvents.markAsAllRead(req.user);
   }
 }
