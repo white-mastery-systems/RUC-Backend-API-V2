@@ -4,6 +4,7 @@ import { AdminSSEService, SSEService } from './service';
 import { AdminUserRepository } from './repository';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AdminRoles, AdminRolesSchema, AdminUsers, AdminUsersSchema, Notifications, NotificationsSchema } from 'src/common/schemas';
+import { SseAuthGuard } from './sse.guard';
 
 
 
@@ -16,7 +17,7 @@ import { AdminRoles, AdminRolesSchema, AdminUsers, AdminUsersSchema, Notificatio
       ])
   ],
   controllers: [SSEController],
-  providers: [SSEService, AdminSSEService, AdminUserRepository],
+  providers: [SSEService, AdminSSEService, AdminUserRepository, SseAuthGuard],
   exports: [SSEService, AdminSSEService],
 })
 export class SSEModule {}

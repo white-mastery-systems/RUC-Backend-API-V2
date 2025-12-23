@@ -3,6 +3,7 @@ import { AdminSSEService, SSEService } from "../service";
 import { Observable } from "rxjs";
 import { Request as ExpressRequest } from 'express';
 import { Auth } from "src/common/decorators";
+import { SseAuthGuard } from "../sse.guard";
 
 @Controller('sse')
 export class SSEController {
@@ -10,6 +11,7 @@ export class SSEController {
 
   // 🔐 Admin stream (permission required)
   // @Auth()
+  @UseGuards(SseAuthGuard)
   @Sse('admin/stream')
   adminStream(@Req() req): Observable<any> | undefined {
     return this.adminEvents.streamForUser(req.user.id.toString());
