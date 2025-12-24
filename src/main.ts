@@ -13,6 +13,7 @@ import { ConfigService } from '@nestjs/config';
 import cookie from "@fastify/cookie";
 import helmet from 'helmet';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
+import cors from '@fastify/cors';
 
 import { AuthModule } from './modules/auth/auth.module';
 
@@ -84,8 +85,27 @@ async function bootstrap() {
   });
 
   const allowedOrigins = process.env.CORS_ORIGINS
-    ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim())
+    ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
     : [];
+
+  await app.register(cors, {
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        cb(null, true);
+      } else {
+        cb(new Error('CORS not allowed'), false);
+      }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+      'Accept',
+      'Origin',
+    ],
+  });
 
   // console.log("origin", allowedOrigins)
 
@@ -125,16 +145,16 @@ async function bootstrap() {
   // ? process.env.CORS_ORIGINS.split(",").map(o => o.trim())
   // : [];
 
-app.enableCors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("CORS not allowed"), false);
-    }
-  },
-  credentials: true,
-});
+  // app.enableCors({
+  //   origin: (origin, callback) => {
+  //     if (!origin || allowedOrigins.includes(origin)) {
+  //       callback(null, true);
+  //     } else {
+  //       callback(new Error("CORS not allowed"), false);
+  //     }
+  //   },
+  //   credentials: true,
+  // });
 
   // await app.register(multipart);
   await app.register(multipart, {

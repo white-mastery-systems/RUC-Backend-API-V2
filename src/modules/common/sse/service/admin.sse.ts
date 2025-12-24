@@ -107,7 +107,6 @@ export class AdminSSEService {
       existing.eventSubject.push(subject); // ✅ correct name
     }
 
-    console.log(adminSubscribedUsers.get(userId), adminSubscribedUsers.size);
     return subject;
   }
 
@@ -116,7 +115,6 @@ export class AdminSSEService {
   }
 
   publishToUser(userId: string, event: any) {
-    console.log(adminSubscribedUsers, userId.toString())
     const admin = adminSubscribedUsers.get(userId.toString());
     if (!admin) return;
 
@@ -162,7 +160,6 @@ export class AdminSSEService {
   }
 
   async saveNotifyData(userList, data) {
-    console.log(userList)
     for (const user of userList) {
       const notificationData = await this.adminUserRepository.findOneNotification(user._id);
       if (notificationData) await this.adminUserRepository.updateNotification(user._id, data);
