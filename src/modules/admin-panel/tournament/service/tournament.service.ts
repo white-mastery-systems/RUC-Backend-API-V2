@@ -133,8 +133,6 @@ export class TournamentService {
 
     createTournamentDto.sportType = sportsExists.sportType;
 
-    console.log("data", createTournamentDto)
-
     if (
       createTournamentDto.sportType === sportType.SCORE &&
       ![scoreType.DISTANCE, scoreType.TIME, scoreType.HEIGHT].includes(
@@ -330,8 +328,6 @@ export class TournamentService {
 
       const addedIds = newIds.filter(id => !oldIds.includes(id));
       const removedIds = oldIds.filter(id => !newIds.includes(id));
-
-      console.log({ addedIds, removedIds });
 
       const addCategories = addedIds.map((el) => {
         return {

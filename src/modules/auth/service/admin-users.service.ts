@@ -164,7 +164,6 @@ export class AdminUsersService {
         resetTokenExpiry: new Date(),
         _id: user._id,
       };
-      // console.log('updateddate', updateData);
 
       await this.adminUsersRepository.otpUpdate(updateData);
 

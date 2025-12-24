@@ -33,7 +33,6 @@ export class SSEService {
   private readonly logger = new Logger(SSEService.name);
 
   events(key: any) {
-    console.log(allSubscribedUsers)
     return allSubscribedUsers.get(key)?.eventSubject.asObservable();
   }
 
@@ -53,7 +52,7 @@ export class SSEService {
     }
     this.logger.log(`User added: ${key}`);
     setTimeout(() => {
-      this.broadcastToAll({msg: "test"})
+      this.broadcastToAll({ msg: "test" })
     }, 3000);
   }
 
@@ -74,9 +73,7 @@ export class SSEService {
   }
 
   broadcastToAll(data: any) {
-     console.log("data", data, allSubscribedUsers.size)
-    allSubscribedUsers.forEach((user) =>{
-      console.log("user", user.count)
+    allSubscribedUsers.forEach((user) => {
       user.eventSubject.next({ data } as MessageEvent)
     })
   }

@@ -105,8 +105,6 @@ export class TournamentRepository {
         }
       }
 
-      console.log("query", query)
-
       const List = this.tournamentModel.aggregate([
         { $match: query },
         { $sort: sortQuery },

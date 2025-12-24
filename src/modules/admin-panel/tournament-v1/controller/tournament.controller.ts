@@ -90,7 +90,6 @@ export class TournamentController {
     );
 
     const errors = await validate(createRequestDto);
-    console.log(errors);
     if (errors.length) {
       const errorMessages = errors.flatMap((error) => {
         const messages: any = [];
@@ -452,7 +451,6 @@ export class TournamentController {
     );
 
     const errors = await validate(updateRequestDto);
-    console.log(errors);
     if (errors.length) {
       const errorMessages = errors.flatMap((error) => {
         const messages: any = [];
@@ -491,7 +489,6 @@ export class TournamentController {
     );
 
     const errors = await validate(updateRequestDto);
-    console.log(errors);
     if (errors.length) {
       const errorMessages = errors.flatMap((error) => {
         const messages: any = [];

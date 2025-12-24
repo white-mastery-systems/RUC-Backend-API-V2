@@ -106,7 +106,6 @@ export class AdminUserRepository {
 
     async update(updateAdminUserDto: UpdateAdminUserDto): Promise<AdminUsers | null> {
         try {
-            console.log("data repo", updateAdminUserDto)
             return await this.adminUsersModel.findOneAndUpdate(
                 { _id: new Types.ObjectId(updateAdminUserDto._id) },
                 { $set: updateAdminUserDto },

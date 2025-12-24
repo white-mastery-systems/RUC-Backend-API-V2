@@ -19,7 +19,7 @@ export class SseAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const token = request?.cookies?.access_token; // Bearer <token>
+    const token = request?.cookies?.authToken; // Bearer <token>
     // const token = authorization?.split(' ')[1];
 
     const Public = this.reflector.get<string[]>(

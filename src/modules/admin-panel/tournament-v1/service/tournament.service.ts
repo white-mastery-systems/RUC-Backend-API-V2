@@ -174,8 +174,6 @@ export class TournamentService {
       };
     });
 
-    console.log("match", matches)
-
     await this.tournamentRepository.createMatchBulk(matches);
 
     const updatetournament =
@@ -1799,7 +1797,7 @@ export class TournamentService {
             })
           }
         })
-        console.log(el.live, el.completed, el.total);
+
         matchCount.completed += el.completed
         matchCount.live += el.live
         matchCount.total += el.total

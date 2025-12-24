@@ -6,8 +6,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AdminRoles, AdminRolesSchema, AdminUsers, AdminUsersSchema, Notifications, NotificationsSchema } from 'src/common/schemas';
 import { SseAuthGuard } from './sse.guard';
 
-
-
 @Module({
   imports: [
     MongooseModule.forFeature([

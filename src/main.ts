@@ -87,7 +87,7 @@ async function bootstrap() {
     ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim())
     : [];
 
-  console.log("origin", allowedOrigins)
+  // console.log("origin", allowedOrigins)
 
   // app.enableCors({
   //   // origin: (origin, callback) => {
