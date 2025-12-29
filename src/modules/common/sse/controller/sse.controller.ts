@@ -9,7 +9,8 @@ import {
   ValidationPipe, Query, Request,
   UseGuards,
   Sse,
-  Req
+  Req,
+  Res
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import {
@@ -31,21 +32,31 @@ import { AuthRequest } from 'src/common/interfaces';
 
 @Controller('sse')
 export class SSEController {
-  constructor(private readonly events: SSEService, private readonly adminEvents: AdminSSEService) {}
+  constructor(private readonly events: SSEService, private readonly adminEvents: AdminSSEService) { }
 
   // 🔐 Admin stream (permission required)
   // @Auth()
   @UseGuards(SseAuthGuard)
   @Sse('admin/stream')
-  adminStream(@Req() req): Observable<any> | undefined {
+  adminStream(@Req() req, @Res({ passthrough: true }) res): Observable<any> {
+    res.header("Content-Type", "text/event-stream");
+    res.header("Cache-Control", "no-cache");
+    res.header("Connection", "keep-alive");
+
+    // Dynamic CORS based on request origin
+    const allowedOrigins = [
+      "http://localhost:3000",
+      "https://ruc-admin.pripod.com"
+    ];
+
+    const origin = req.headers.origin;
+    if (allowedOrigins.includes(origin)) {
+      res.header("Access-Control-Allow-Origin", origin);
+    }
+    res.header("Access-Control-Allow-Credentials", "true");
+
     return this.adminEvents.streamForUser(req.user.id.toString());
   }
-
-  // 🌍 Public website stream (no auth, all updates)
-  // @Sse('public/stream')
-  // publicStream(): Observable<any> {
-  //   return this.events.streamForPublic();
-  // }
 
   @Sse('public/stream')
   subscribe(@Req() req: ExpressRequest): Observable<MessageEvent> {

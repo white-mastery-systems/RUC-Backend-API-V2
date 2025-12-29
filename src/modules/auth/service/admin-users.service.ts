@@ -55,12 +55,15 @@ export class AdminUsersService {
       const ip = req.headers['x-forwarded-for']?.toString().split(',')[0].trim() || req.socket.remoteAddress || 'Unknown';
 
       const token = this.jwtService.sign(payload, { expiresIn: '1d' });
-      reply.setCookie("access_token", token, {
+      const isDev = process.env.NODE_ENV !== "production";
+
+      reply.setCookie("authToken", token, {
         httpOnly: true,
-        secure: false,     // true ONLY in HTTPS
-        sameSite: "lax",   // REQUIRED for SSE
+        secure: true,  // Must be true when sameSite is "none"
+        sameSite: "none",  // Required for cross-origin cookies
+        domain: isDev ? undefined : ".pripod.com",
         path: "/",
-        maxAge: 60 * 60 * 24, // seconds
+        maxAge: 86400,
       });
 
       await this.loginHistoryRepository.create({ userId: user._id, ipAddress: ip, userAgent, status: LoginStatus.SUCCESS });

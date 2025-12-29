@@ -40,11 +40,24 @@ async function bootstrap() {
     AppModule,
     new FastifyAdapter({
       bodyLimit: 100 * 1024 * 1024, // 100 MB
+      trustProxy: true
     }),
   );
 
-  await app.register(cookie);
+  const allowedOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(",").map(o => o.trim())
+    : [];
 
+  await app.register(cors, {
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  });
+
+  await app.register(cookie, {
+    secret: "RUC_SECRET"
+  });
   // Register global exception filter
   // app.useGlobalFilters(new GlobalExceptionFilter());
 
@@ -58,21 +71,13 @@ async function bootstrap() {
     }),
   );
 
+
+
   app.use(
     helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
-          imgSrc: ["'self'", 'data:', '*'], // Allow images from any origin
-          connectSrc: ["'self'"],
-          fontSrc: ["'self'", 'https:', 'data:'],
-        },
-      },
-      crossOriginEmbedderPolicy: false,
-      crossOriginResourcePolicy: { policy: "cross-origin" }, // Add this line
-    }),
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    })
   );
 
   app.register(fastifyStatic, {
@@ -84,79 +89,6 @@ async function bootstrap() {
     },
   });
 
-  const allowedOrigins = process.env.CORS_ORIGINS
-    ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
-    : [];
-
-  await app.register(cors, {
-    origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        cb(null, true);
-      } else {
-        cb(new Error('CORS not allowed'), false);
-      }
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Requested-With',
-      'Accept',
-      'Origin',
-    ],
-  });
-
-  // console.log("origin", allowedOrigins)
-
-  // app.enableCors({
-  //   // origin: (origin, callback) => {
-  //   //   if (!origin || allowedOrigins.includes(origin)) {
-  //   //     callback(null, true);
-  //   //   } else {
-  //   //     callback(new Error('CORS not allowed for this origin'), false);
-  //   //   }
-  //   // },
-  //   origin: '*',
-  //   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-  //   allowedHeaders: [
-  //     'Content-Type',
-  //     'Authorization',
-  //     'X-Requested-With',
-  //     'Accept',
-  //     'Origin',
-  //     'Cache-Control',
-  //     'Range', // For partial content requests
-  //     'If-Range',
-  //     'If-Modified-Since'
-  //   ],
-  //   exposedHeaders: [
-  //     'Content-Disposition',
-  //     'Content-Length',
-  //     'Content-Range',
-  //     'Accept-Ranges'
-  //   ],
-  //   credentials: true,
-  //   preflightContinue: false,
-  //   optionsSuccessStatus: 204
-  // });
-
-  // const allowedOrigins = process.env.CORS_ORIGINS
-  // ? process.env.CORS_ORIGINS.split(",").map(o => o.trim())
-  // : [];
-
-  // app.enableCors({
-  //   origin: (origin, callback) => {
-  //     if (!origin || allowedOrigins.includes(origin)) {
-  //       callback(null, true);
-  //     } else {
-  //       callback(new Error("CORS not allowed"), false);
-  //     }
-  //   },
-  //   credentials: true,
-  // });
-
-  // await app.register(multipart);
   await app.register(multipart, {
     limits: {
       fileSize: 100 * 1024 * 1024,  // 100 MB

@@ -15,38 +15,49 @@ export class SseAuthGuard implements CanActivate {
     private jwtService: JwtService,
     private adminUsersService: AdminUsersService,
     private readonly reflector: Reflector,
-  ) {}
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const token = request?.cookies?.authToken; // Bearer <token>
-    // const token = authorization?.split(' ')[1];
 
-    const Public = this.reflector.get<string[]>(
-      'isPublic',
-      context.getHandler(),
-    );
-    if(Public) return true
+    const Public = this.reflector.get<string[]>('isPublic', context.getHandler());
+    if (Public) return true;
+
+    const token =
+      request.headers.authorization?.replace('Bearer ', '') ||
+      request.cookies?.authToken;
+
+    console.log("SSE Auth Debug:", {
+      hasAuthHeader: !!request.headers.authorization,
+      hasCookie: !!request.cookies?.authToken,
+      tokenFound: !!token,
+    });
 
     if (!token) {
-      throw new UnauthorizedException('Token not provided');
+      throw new UnauthorizedException('No auth token found');
     }
 
     try {
-      // Verify token and attach decoded data to request
       const decoded = await this.jwtService.verifyAsync(token);
-      
-      if (decoded.type == 'AdminUser') {
+      console.log("Token decoded successfully:", { userId: decoded.id, type: decoded.type });
+
+      if (decoded.type === 'AdminUser') {
         const adminUser = await this.adminUsersService.findByIdAndSessionKey(
           decoded.id,
           decoded.sessionKey,
         );
-        if (!adminUser)
+        console.log("Admin user lookup result:", !!adminUser);
+
+        if (!adminUser) {
           throw new UnauthorizedException(MSG.ERROR.INVALID('User'));
+        }
       }
+
       request.user = decoded;
+      console.log("SSE Auth PASSED");
       return true;
     } catch (error) {
+      console.error("SSE Auth FAILED:", error.message);
       throw new UnauthorizedException('Invalid or expired token');
     }
   }
