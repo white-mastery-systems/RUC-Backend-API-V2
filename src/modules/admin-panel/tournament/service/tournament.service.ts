@@ -259,7 +259,7 @@ export class TournamentService {
     }
   }
 
-  async update( updateTournamentDto, files, userId ): Promise<ObjectResponseDto<TournamentResponseDto>> {
+  async update(updateTournamentDto, files, userId): Promise<ObjectResponseDto<TournamentResponseDto>> {
     try {
       const {
         _id,
@@ -2009,6 +2009,41 @@ export class TournamentService {
     };
   }
 
+  async deleteSponsor(tournamentId: string, type: string, userId: string) {
+    const tournament = await this.tournamentRepository.findOne(tournamentId);
+    if (!tournament) throw new NotFoundException('Tournament not found');
+
+    let sponsors = tournament.sponsors ?? [];
+    const index = sponsors.findIndex(s => s.type === type);
+
+    if (index === -1) throw new NotFoundException('Sponsor not found');
+
+    const removedRank = sponsors[index].rank;
+    sponsors.splice(index, 1);
+
+    // Rank reorder
+    sponsors = sponsors.map(s => {
+      if (s.rank > removedRank) return { ...s, rank: s.rank - 1 };
+      return s;
+    }).sort((a, b) => a.rank - b.rank);
+
+    const result = await this.tournamentRepository.updateTournamentSponsor({
+      tournamentId,
+      sponsors,
+    });
+
+    if (!result) {
+      throw new NotFoundException('Tournament not found');
+    }
+
+    return {
+      status: true,
+      message: 'Tournament sponsors updated',
+      data: result.sponsors,
+    };
+
+  }
+
 
   async updatePartner(
     updateDto,
@@ -2124,6 +2159,41 @@ export class TournamentService {
       message: 'Tournament partners updated',
       data: result.partners,
     };
+  }
+
+  async deletePartner(tournamentId: string, type: string, userId: string) {
+    const tournament = await this.tournamentRepository.findOne(tournamentId);
+    if (!tournament) throw new NotFoundException('Tournament not found');
+
+    let partners = tournament.partners ?? [];
+    const index = partners.findIndex(s => s.type === type);
+
+    if (index === -1) throw new NotFoundException('Partner not found');
+
+    const removedRank = partners[index].rank;
+    partners.splice(index, 1);
+
+    // Rank reorder
+    partners = partners.map(s => {
+      if (s.rank > removedRank) return { ...s, rank: s.rank - 1 };
+      return s;
+    }).sort((a, b) => a.rank - b.rank);
+
+    const result = await this.tournamentRepository.updateTournamentPartner({
+      tournamentId,
+      partners,
+    });
+
+    if (!result) {
+      throw new NotFoundException('Tournament not found');
+    }
+
+    return {
+      status: true,
+      message: 'Tournament partner updated',
+      data: result.partners,
+    };
+
   }
 
 

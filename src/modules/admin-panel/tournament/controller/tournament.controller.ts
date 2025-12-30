@@ -39,7 +39,6 @@ import {
 } from '../dto';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { Public } from 'src/common/decorators';
 import { GetRoundListRequestDto } from '../dto/request/get-rount-list.request.dto';
 import { GenerateMatchDto } from '../dto/request/generate-match.request.dto';
 import { AddPlayerMatchRequestDto } from '../dto/request/add-player-match.request.dto';
@@ -461,6 +460,7 @@ export class TournamentController {
     return this.tournamentService.getDashboard();
   }
 
+
   @Put('sponsor')
   @UseInterceptors(FilesInterceptor('files'))
   async updateSponsor(
@@ -472,6 +472,18 @@ export class TournamentController {
       body.formdata = JSON.parse(body.formdata);
     }
 
+    const { action } = body.formdata;
+
+    // DELETE SPONSOR IN SAME API
+    if (action === 'delete') {
+      return this.tournamentService.deleteSponsor(
+        body.formdata.tournamentId,
+        body.formdata.type,
+        req.user.id,
+      );
+    }
+
+    // EXISTING UPDATE LOGIC CONTINUES HERE
     if (files.length !== body.formdata.fileNames.length) {
       throw new BadRequestException('Files and filenames count mismatch');
     }
@@ -481,18 +493,27 @@ export class TournamentController {
 
     if (errors.length) {
       const messages: string[] = [];
-      const walk = (e) => {
-        if (e.constraints) {
-          messages.push(...Object.values(e.constraints).map(v => String(v)));
+
+      const walk = (e: any) => {
+        if (e.constraints && typeof e.constraints === 'object') {
+          messages.push(
+            ...Object.values(e.constraints as Record<string, string>)
+          );
         }
-        if (e.children) e.children.forEach(walk);
+
+        if (Array.isArray(e.children)) {
+          e.children.forEach((child: any) => walk(child));
+        }
       };
-      errors.forEach(walk);
+
+      errors.forEach((item: any) => walk(item));
+
       throw new BadRequestException(messages);
     }
 
     return this.tournamentService.updateSponsor(dto, files, req.user.id);
   }
+
 
   @Put('partner')
   @UseInterceptors(FilesInterceptor('files'))
@@ -505,6 +526,18 @@ export class TournamentController {
       body.formdata = JSON.parse(body.formdata);
     }
 
+    const { action } = body.formdata;
+
+    // DELETE PARTNER IN SAME API
+    if (action === 'delete') {
+      return this.tournamentService.deletePartner(
+        body.formdata.tournamentId,
+        body.formdata.type,
+        req.user.id,
+      );
+    }
+
+    // EXISTING UPDATE LOGIC CONTINUES HERE
     if (files.length !== body.formdata.fileNames.length) {
       throw new BadRequestException('Files and filenames count mismatch');
     }
@@ -514,11 +547,21 @@ export class TournamentController {
 
     if (errors.length) {
       const messages: string[] = [];
-      const walk = (e) => {
-        if (e.constraints) messages.push(...Object.values(e.constraints).map(v => String(v)));
-        if (e.children) e.children.forEach(walk);
+
+      const walk = (e: any) => {
+        if (e.constraints && typeof e.constraints === 'object') {
+          messages.push(
+            ...Object.values(e.constraints as Record<string, string>)
+          );
+        }
+
+        if (Array.isArray(e.children)) {
+          e.children.forEach((child: any) => walk(child));
+        }
       };
-      errors.forEach(walk);
+
+      errors.forEach((item: any) => walk(item));
+
       throw new BadRequestException(messages);
     }
 

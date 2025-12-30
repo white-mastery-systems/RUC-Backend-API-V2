@@ -2,7 +2,7 @@ import { IsString, IsOptional, IsMongoId, IsNotEmpty, IsBoolean } from 'class-va
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateLayoutSportRequestDto {
-  
+
   @ApiPropertyOptional({
     description: 'Name of the layout',
     example: 'Default Layout'

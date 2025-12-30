@@ -59,14 +59,14 @@ export class SportsResponseDto {
   @Type(() => SportsCategoryLightResponseDto)
   categoryId: SportsCategoryLightResponseDto | string;
 
-  @Expose()
-  @ApiPropertyOptional({
-    description: 'Linked tournament formats',
-    type: () => [TournamentFormatResponseDto],
-    nullable: true,
-  })
-  @Type(() => TournamentFormatResponseDto)
-  tournamentFormats?: TournamentFormatResponseDto[];
+  // @Expose()
+  // @ApiPropertyOptional({
+  //   description: 'Linked tournament formats',
+  //   type: () => [TournamentFormatResponseDto],
+  //   nullable: true,
+  // })
+  // @Type(() => TournamentFormatResponseDto)
+  // tournamentFormats?: TournamentFormatResponseDto[];
 
   @Expose()
   @ApiPropertyOptional({

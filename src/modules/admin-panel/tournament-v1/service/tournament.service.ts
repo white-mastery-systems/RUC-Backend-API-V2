@@ -3,8 +3,7 @@ import {
   HttpException,
   NotFoundException,
   InternalServerErrorException,
-  ConflictException,
-  BadRequestException,
+  ConflictException
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import {
@@ -19,12 +18,10 @@ import { getPaginationMetadata } from 'src/utils';
 
 import {
   CreateTournamentDto,
-  UpdateTournamentDto,
   UpdateTournamentStatusDto,
   TournamentResponseDto,
   UpdatePlayerSelectDto,
   AddMatchRoundDto,
-  ScheduleMatchDto,
   UpdateMatchScoreDto,
   StartMatchDto,
   UpdateServerMatchDto,
@@ -62,7 +59,6 @@ export class TournamentService {
       name,
       sportsId,
       sportsCategoryId,
-      tournamentStructureId,
       participantCategories,
     } = createTournamentDto;
     const isExists = await this.tournamentRepository.findByName('', name);
@@ -87,15 +83,15 @@ export class TournamentService {
         MSG.ERROR.NOT_FOUND('Invalid Sport Category'),
       );
 
-    if (
-      !sportsExists.tournamentFormats?.some(
-        (el) => el._id.toString() == tournamentStructureId,
-      )
-    ) {
-      throw new ConflictException(
-        MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
-      );
-    }
+    // if (
+    //   !sportsExists.tournamentFormats?.some(
+    //     (el) => el._id.toString() == tournamentStructureId,
+    //   )
+    // ) {
+    //   throw new ConflictException(
+    //     MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
+    //   );
+    // }
 
     const isValid = participantCategories.every((pc: any) =>
       category?.playerFormats?.some(
@@ -133,7 +129,7 @@ export class TournamentService {
         );
         if (name == 'scheduleFileUrl') {
           fileData.schedule.scheduleFileUrl = fileList[0].url;
-        } 
+        }
         // else if (name == 'bannerImage') {
         //   fileData.mediaAssets.bannerImage = fileList[0].url;
         // } 
@@ -141,7 +137,7 @@ export class TournamentService {
           fileData.mediaAssets.logo = fileList[0].url;
         } else if (name == 'rulebookUrl') {
           fileData.rules.rulebookUrl = fileList[0].url;
-        } 
+        }
         // else if (name == 'sponsorsLogo' && fileList.length) {
         //   fileList.forEach((nf) => {
         //     const index = fileData.sponsors.findIndex(
@@ -182,10 +178,10 @@ export class TournamentService {
       throw new ConflictException(MSG.ERROR.NOT_FOUND('Tournament '));
 
     await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.TOURNAMENT.CREATE.action,
-  ACTIVITY.TOURNAMENT.CREATE.description,
-);
+      userDetails.id,
+      ACTIVITY.TOURNAMENT.CREATE.action,
+      ACTIVITY.TOURNAMENT.CREATE.description,
+    );
 
     return { message: MSG.COMMON.CREATE('Tournament ') };
   }
@@ -246,100 +242,99 @@ export class TournamentService {
     updateTournamentDto, files, userId
   ): Promise<ObjectResponseDto<TournamentResponseDto>> {
     try {
-    const {
-      _id,
-      name,
-      sportsId,
-      sportsCategoryId,
-      tournamentStructureId,
-      participantCategories,
-    } = updateTournamentDto;
-    const isExists = await this.tournamentRepository.findByName(_id, name);
-    if (isExists?.length)
-      throw new ConflictException(MSG.ERROR.CONFLICT('Tournament '));
+      const {
+        _id,
+        name,
+        sportsId,
+        sportsCategoryId,
+        participantCategories,
+      } = updateTournamentDto;
+      const isExists = await this.tournamentRepository.findByName(_id, name);
+      if (isExists?.length)
+        throw new ConflictException(MSG.ERROR.CONFLICT('Tournament '));
 
-    const tournament: any = await this.tournamentRepository.findOne(_id);
-    if(!tournament)  throw new NotFoundException(MSG.ERROR.NOT_FOUND('Tournament '));
+      const tournament: any = await this.tournamentRepository.findOne(_id);
+      if (!tournament) throw new NotFoundException(MSG.ERROR.NOT_FOUND('Tournament '));
 
-    const sportsPromise = await this.sportsRepository.findOne(sportsId);
+      const sportsPromise = await this.sportsRepository.findOne(sportsId);
 
-    const categoryPromise =
-      this.sportsCategoryRepository.findOne(sportsCategoryId);
+      const categoryPromise =
+        this.sportsCategoryRepository.findOne(sportsCategoryId);
 
-    var [sportsExists, category] = await Promise.all([
-      sportsPromise,
-      categoryPromise,
-    ]);
+      var [sportsExists, category] = await Promise.all([
+        sportsPromise,
+        categoryPromise,
+      ]);
 
-    if (!sportsExists)
-      throw new ConflictException(MSG.ERROR.NOT_FOUND('Sport'));
+      if (!sportsExists)
+        throw new ConflictException(MSG.ERROR.NOT_FOUND('Sport'));
 
-    if (!category)
-      throw new ConflictException(
-        MSG.ERROR.NOT_FOUND('Invalid Sport Category'),
-      );
-
-    if (
-      !sportsExists.tournamentFormats?.some(
-        (el) => el._id.toString() == tournamentStructureId,
-      )
-    ) {
-      throw new ConflictException(
-        MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
-      );
-    }
-
-    const isValid = participantCategories.every((pc: any) =>
-      category?.playerFormats?.some(
-        (pf: any) => pf._id.toString() === pc.FormatId.toString(),
-      ),
-    );
-    if (!isValid) {
-      throw new ConflictException(
-        MSG.ERROR.INVALID('Invalid participant category IDs'),
-      );
-    }
-
-
-    for (const name in files) {
-      if (files[name]?.length) {
-        const rootPath = `uploads/${_id}/tournament/${name}`;
-        const fileList = await this.fileUploadService.saveFilesLocally(
-          rootPath,
-          files[name],
-          name == 'sponsorsLogo' ? updateTournamentDto.sponsorsLogoName : [],
+      if (!category)
+        throw new ConflictException(
+          MSG.ERROR.NOT_FOUND('Invalid Sport Category'),
         );
-        if (name == 'scheduleFileUrl') {
-          updateTournamentDto.schedule.scheduleFileUrl = fileList[0].url;
-        } 
-        // else if (name == 'bannerImage') {
-        //   fileData.mediaAssets.bannerImage = fileList[0].url;
-        // } 
-        else if (name == 'logo') {
-          updateTournamentDto.mediaAssets.logo = fileList[0].url;
-        } else if (name == 'rulebookUrl') {
-          updateTournamentDto.rules.rulebookUrl = fileList[0].url;
-        } 
-        // else if (name == 'sponsorsLogo' && fileList.length) {
-        //   fileList.forEach((nf) => {
-        //     const index = fileData.sponsors.findIndex(
-        //       (el) => el.name == nf.name,
-        //     );
-        //     if (index > -1) fileData.sponsors[index].logo = nf.url;
-        //   });
-        // }
+
+      // if (
+      //   !sportsExists.tournamentFormats?.some(
+      //     (el) => el._id.toString() == tournamentStructureId,
+      //   )
+      // ) {
+      //   throw new ConflictException(
+      //     MSG.ERROR.NOT_FOUND('Invalid tournament Structure'),
+      //   );
+      // }
+
+      const isValid = participantCategories.every((pc: any) =>
+        category?.playerFormats?.some(
+          (pf: any) => pf._id.toString() === pc.FormatId.toString(),
+        ),
+      );
+      if (!isValid) {
+        throw new ConflictException(
+          MSG.ERROR.INVALID('Invalid participant category IDs'),
+        );
       }
-    }    
+
+
+      for (const name in files) {
+        if (files[name]?.length) {
+          const rootPath = `uploads/${_id}/tournament/${name}`;
+          const fileList = await this.fileUploadService.saveFilesLocally(
+            rootPath,
+            files[name],
+            name == 'sponsorsLogo' ? updateTournamentDto.sponsorsLogoName : [],
+          );
+          if (name == 'scheduleFileUrl') {
+            updateTournamentDto.schedule.scheduleFileUrl = fileList[0].url;
+          }
+          // else if (name == 'bannerImage') {
+          //   fileData.mediaAssets.bannerImage = fileList[0].url;
+          // } 
+          else if (name == 'logo') {
+            updateTournamentDto.mediaAssets.logo = fileList[0].url;
+          } else if (name == 'rulebookUrl') {
+            updateTournamentDto.rules.rulebookUrl = fileList[0].url;
+          }
+          // else if (name == 'sponsorsLogo' && fileList.length) {
+          //   fileList.forEach((nf) => {
+          //     const index = fileData.sponsors.findIndex(
+          //       (el) => el.name == nf.name,
+          //     );
+          //     if (index > -1) fileData.sponsors[index].logo = nf.url;
+          //   });
+          // }
+        }
+      }
       const catagory =
         await this.tournamentRepository.update(updateTournamentDto);
       if (!catagory)
         throw new ConflictException(MSG.ERROR.UPDATE_ERROR('Tournament '));
 
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.TOURNAMENT.UPDATE.action,
-  ACTIVITY.TOURNAMENT.UPDATE.description,
-);
+        userId,
+        ACTIVITY.TOURNAMENT.UPDATE.action,
+        ACTIVITY.TOURNAMENT.UPDATE.description,
+      );
 
       return new ObjectResponseDto(
         MSG.COMMON.UPDATE('Tournament '),
@@ -361,11 +356,11 @@ export class TournamentService {
         throw new InternalServerErrorException(
           MSG.ERROR.NOT_FOUND('Tournament '),
         );
-        await this.activityLogService.logActivity(
-  userId,
-   updateTournamentStatusDto.isActive ?  ACTIVITY.TOURNAMENT.STATUS_CHANGE_ACTIVE.action: ACTIVITY.TOURNAMENT.STATUS_CHANGE_INACTIVE.action,
-   updateTournamentStatusDto.isActive ?  ACTIVITY.TOURNAMENT.STATUS_CHANGE_ACTIVE.description: ACTIVITY.TOURNAMENT.STATUS_CHANGE_INACTIVE.description,
-);
+      await this.activityLogService.logActivity(
+        userId,
+        updateTournamentStatusDto.isActive ? ACTIVITY.TOURNAMENT.STATUS_CHANGE_ACTIVE.action : ACTIVITY.TOURNAMENT.STATUS_CHANGE_INACTIVE.action,
+        updateTournamentStatusDto.isActive ? ACTIVITY.TOURNAMENT.STATUS_CHANGE_ACTIVE.description : ACTIVITY.TOURNAMENT.STATUS_CHANGE_INACTIVE.description,
+      );
       return new ObjectResponseDto(
         MSG.COMMON.STATUS_UPDATE('Tournament '),
         plainToInstance(TournamentResponseDto, result),
@@ -380,11 +375,11 @@ export class TournamentService {
       const result = await this.tournamentRepository.delete(id);
       if (!result)
         throw new ConflictException(MSG.ERROR.DELETE_ERROR('Tournament '));
-       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.TOURNAMENT.DELETE.action,
-  ACTIVITY.TOURNAMENT.DELETE.description,
-);
+      await this.activityLogService.logActivity(
+        userId,
+        ACTIVITY.TOURNAMENT.DELETE.action,
+        ACTIVITY.TOURNAMENT.DELETE.description,
+      );
 
       return { message: MSG.COMMON.DELETE('Tournament ') };
     } catch (error) {
@@ -551,7 +546,7 @@ export class TournamentService {
   }
 
   async addMatch(
-    addMatchRoundDto: AddMatchRoundDto, 
+    addMatchRoundDto: AddMatchRoundDto,
     userDetails
   ): Promise<StringResponseDto> {
     try {
@@ -698,10 +693,10 @@ export class TournamentService {
       await this.ScheduleMatch({ tournamentId, playerFormatId, matchId: result?._id.toString(), roundId: updateCompleted?.matches[updateCompleted?.matches.length - 1]._id.toString() }, userDetails)
       // this.sSEService.broadcastToAll({ message: 'Match Added' })
       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.CREATE.action,
-  ACTIVITY.MATCH.CREATE.description,
-);
+        userDetails.id,
+        ACTIVITY.MATCH.CREATE.action,
+        ACTIVITY.MATCH.CREATE.description,
+      );
       return { message: MSG.COMMON.UPDATE('Round') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -831,10 +826,10 @@ export class TournamentService {
       }
       // this.sSEService.broadcastToAll({ message: 'Match Updated' })
       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.UPDATE.action,
-  ACTIVITY.MATCH.UPDATE.description,
-);
+        userDetails.id,
+        ACTIVITY.MATCH.UPDATE.action,
+        ACTIVITY.MATCH.UPDATE.description,
+      );
       return { message: MSG.COMMON.UPDATE('Round') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -927,11 +922,11 @@ export class TournamentService {
           MSG.ERROR.CREATION_ERROR('live Match'),
         );
       // this.sSEService.broadcastToAll({ message: 'Match Scheduled' })
-       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.SCHEDULE.action,
-  ACTIVITY.MATCH.SCHEDULE.description,
-);
+      await this.activityLogService.logActivity(
+        userDetails.id,
+        ACTIVITY.MATCH.SCHEDULE.action,
+        ACTIVITY.MATCH.SCHEDULE.description,
+      );
       return { message: MSG.COMMON.UPDATE('Match Scheduled') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1012,11 +1007,11 @@ export class TournamentService {
         );
       }
       // this.sSEService.broadcastToAll({ message: 'start match' })
-       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.START.action,
-  ACTIVITY.MATCH.START.description,
-);
+      await this.activityLogService.logActivity(
+        userDetails.id,
+        ACTIVITY.MATCH.START.action,
+        ACTIVITY.MATCH.START.description,
+      );
       return { message: MSG.COMMON.UPDATE('Match Started') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1080,10 +1075,10 @@ export class TournamentService {
       );
       // this.sSEService.broadcastToAll({ message: 'match ' + type })
       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.TIME.action,
-  ACTIVITY.MATCH.TIME.description,
-);
+        userDetails.id,
+        ACTIVITY.MATCH.TIME.action,
+        ACTIVITY.MATCH.TIME.description,
+      );
       return { message: MSG.COMMON.UPDATE('Match Started') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1172,17 +1167,17 @@ export class TournamentService {
               notcompleted.roundNumber
             );
           }
-          if(matchDetails?.rounds.length > roundNumber && roundNumber!= 0){
-          let participantDoc: any
-          if (round.participant1.toString() == winnerId) {
-            participantDoc = round.p1Details
-          } else if (round.participant2.toString() == winnerId) {
-            participantDoc = round.p2Details
-          }
-          
-          await this.generateNextRound(matchId,
-            playerFormatId,
-            tournamentId, matchDetails, notcompleted, notcompleted.roundNumber, roundIndex, participantDoc)
+          if (matchDetails?.rounds.length > roundNumber && roundNumber != 0) {
+            let participantDoc: any
+            if (round.participant1.toString() == winnerId) {
+              participantDoc = round.p1Details
+            } else if (round.participant2.toString() == winnerId) {
+              participantDoc = round.p2Details
+            }
+
+            await this.generateNextRound(matchId,
+              playerFormatId,
+              tournamentId, matchDetails, notcompleted, notcompleted.roundNumber, roundIndex, participantDoc)
           }
         }
       }
@@ -1190,10 +1185,10 @@ export class TournamentService {
       // this.sSEService.broadcastToAll({ message: 'match Completed' })
 
       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.STOP.action,
-  ACTIVITY.MATCH.STOP.description,
-);
+        userDetails.id,
+        ACTIVITY.MATCH.STOP.action,
+        ACTIVITY.MATCH.STOP.description,
+      );
 
       return { message: MSG.COMMON.UPDATE('Match Completed') };
     } catch (error) {
@@ -1266,10 +1261,10 @@ export class TournamentService {
       );
       // this.sSEService.broadcastToAll({ message: 'Update Match' })
       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.UPDATESERVE.action,
-  ACTIVITY.MATCH.UPDATESERVE.description,
-);
+        userDetails.id,
+        ACTIVITY.MATCH.UPDATESERVE.action,
+        ACTIVITY.MATCH.UPDATESERVE.description,
+      );
       return { message: MSG.COMMON.UPDATE('Serve Update') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1347,10 +1342,10 @@ export class TournamentService {
       );
       // this.sSEService.broadcastToAll({ message: 'Match score Updated' })
       await this.activityLogService.logActivity(
-  userDetails.id,
-  ACTIVITY.MATCH.SCORE.action,
-  ACTIVITY.MATCH.SCORE.description,
-);
+        userDetails.id,
+        ACTIVITY.MATCH.SCORE.action,
+        ACTIVITY.MATCH.SCORE.description,
+      );
       return { message: MSG.COMMON.UPDATE('Match score Updated') };
     } catch (error) {
       throw new HttpException(error.message, error.status);
@@ -1560,7 +1555,7 @@ export class TournamentService {
       const liveMatch = await this.tournamentRepository.findLiveMatchByTournamentId(tournamentIds);
 
       const tournamentListData = await this.tournamentData(tournamentList, matchList, liveMatch, formatList)
-       this.sSEService.broadcastToAll({ message: 'Match Updated' })
+      this.sSEService.broadcastToAll({ message: 'Match Updated' })
 
       return new ArrayResponseDto(MSG.COMMON.FETCH_ALL('Tournament'), tournamentListData);
     } catch (error) {
@@ -1638,7 +1633,7 @@ export class TournamentService {
     }
   }
 
-   async getLiveTournamentDetails(id): Promise<ArrayResponseDto<any>> {
+  async getLiveTournamentDetails(id): Promise<ArrayResponseDto<any>> {
     try {
       const tournament: any = await this.tournamentRepository.findOne(id);
       if (!tournament) throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
@@ -1650,13 +1645,13 @@ export class TournamentService {
       // if (!sportsCategory) throw new InternalServerErrorException(MSG.ERROR.INVALID('sports Category'));
 
       const [matchList, sportsCategory, liveMatch] = await Promise.all([
-      this.tournamentRepository.findManyMatch([id]),
-      this.sportsCategoryRepository.findOne(tournament.sportsCategoryId),
-      this.tournamentRepository.findLiveMatchByTournamentId(id),
-    ]);
+        this.tournamentRepository.findManyMatch([id]),
+        this.sportsCategoryRepository.findOne(tournament.sportsCategoryId),
+        this.tournamentRepository.findLiveMatchByTournamentId(id),
+      ]);
 
-        if (!matchList?.length) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match List'));
-    if (!sportsCategory) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Category'));
+      if (!matchList?.length) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match List'));
+      if (!sportsCategory) throw new InternalServerErrorException(MSG.ERROR.INVALID('Sports Category'));
 
       const participantIds = [...new Set(
         tournament.participantCategories.flatMap((paca) =>
@@ -1669,13 +1664,13 @@ export class TournamentService {
       const roundList: any = matchList.flatMap((ma) =>
         ma.rounds.flatMap((ro) =>
           ro.matches
-      .filter((match) => match.participant1 && match.participant2)
-      .map((match) => ({
-            ...match,
-            matchRoundNumber: ro.roundNumber,
-            playerFormatId: ma.playerFormatId,
-            tournamentId: ma.tournamentId,
-          }))
+            .filter((match) => match.participant1 && match.participant2)
+            .map((match) => ({
+              ...match,
+              matchRoundNumber: ro.roundNumber,
+              playerFormatId: ma.playerFormatId,
+              tournamentId: ma.tournamentId,
+            }))
         )
       );
       if (!roundList) throw new InternalServerErrorException(MSG.ERROR.INVALID('Match List'));
@@ -1683,7 +1678,7 @@ export class TournamentService {
       // const liveMatch = await this.tournamentRepository.findLiveMatchByTournamentId(id);
 
       // roundList.forEach((roel) => {
-        for (const roel of roundList) {
+      for (const roel of roundList) {
         const cateDetails = tournament.participantCategories.find((tpcate) => tpcate.FormatId === roel.playerFormatId);
         if (cateDetails) {
           roel.playerFormatName = sportsCategory.playerFormats?.find((el: any) => el._id == roel.playerFormatId)?.formatName ?? ''
@@ -1813,64 +1808,64 @@ export class TournamentService {
     try {
       const { tournamentId, type, rank, images, fileNames } = updateDto;
       const tournament = await this.tournamentRepository.findOne(tournamentId);
-      if(!tournament) throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
+      if (!tournament) throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
 
       const settings = await this.tournamentRepository.getSettings();
-      if(!settings) throw new InternalServerErrorException(MSG.ERROR.INVALID('Settings'));
+      if (!settings) throw new InternalServerErrorException(MSG.ERROR.INVALID('Settings'));
 
       const sponsorTypes = settings.sportSponsorTypes;
 
-      if(!sponsorTypes.includes(type)) 
+      if (!sponsorTypes.includes(type))
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Sport Sponsor Types'));
 
       const tournamentSponsor = tournament.sponsors ?? [];
 
-      const sponsorIndex = tournamentSponsor.findIndex(el=>el.type==type);
+      const sponsorIndex = tournamentSponsor.findIndex(el => el.type == type);
 
-      if(files.length){
+      if (files.length) {
         const rootPath = `uploads/sponsor/${tournamentId}`
         const imageList = await this.fileUploadService.saveFilesLocally(rootPath, files, fileNames);
-        images.forEach((el)=>{
-          const newImage = imageList.find((im)=> im.name==el.name)
-          if(newImage) el.logo = newImage.url;
+        images.forEach((el) => {
+          const newImage = imageList.find((im) => im.name == el.name)
+          if (newImage) el.logo = newImage.url;
         })
       }
 
-      if(sponsorIndex == -1){
-      if(rank > tournamentSponsor.length+1)
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
-        tournamentSponsor.forEach((el)=>{
+      if (sponsorIndex == -1) {
+        if (rank > tournamentSponsor.length + 1)
+          throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+        tournamentSponsor.forEach((el) => {
           if (rank <= el.rank) el.rank++;
         })
         tournamentSponsor.push(updateDto);
-      }else {
-      if(rank > tournamentSponsor.length)
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
-        const prevRank = tournamentSponsor[sponsorIndex].rank; 
-      if(prevRank < rank) {
-        // dec rank
-        tournamentSponsor.forEach((el: any) => {
-          if(prevRank < el.rank && rank >= el.rank) el.rank--;
-        });
+      } else {
+        if (rank > tournamentSponsor.length)
+          throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+        const prevRank = tournamentSponsor[sponsorIndex].rank;
+        if (prevRank < rank) {
+          // dec rank
+          tournamentSponsor.forEach((el: any) => {
+            if (prevRank < el.rank && rank >= el.rank) el.rank--;
+          });
+        }
+        else if (prevRank > rank) {
+          // inc rank
+          tournamentSponsor.forEach((el: any) => {
+            if (prevRank > el.rank && rank <= el.rank) el.rank++;
+          });
+        }
+        Object.assign(tournamentSponsor[sponsorIndex], updateDto);
       }
-      else if(prevRank > rank) {
-        // inc rank
-        tournamentSponsor.forEach((el: any) => {
-          if(prevRank > el.rank && rank <= el.rank) el.rank++;
-        });
-      }
-      Object.assign(tournamentSponsor[sponsorIndex], updateDto);
-      }
-      
+
       const result = await this.tournamentRepository.updateTournamentSponsor({ tournamentId, sponsors: tournamentSponsor });
       if (!result)
         throw new NotFoundException(MSG.ERROR.NOT_FOUND('Tournament '));
 
       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.MATCH.SPONSOR.action,
-  ACTIVITY.MATCH.SPONSOR.description,
-);
+        userId,
+        ACTIVITY.MATCH.SPONSOR.action,
+        ACTIVITY.MATCH.SPONSOR.description,
+      );
       return new ArrayResponseDto(
         MSG.COMMON.UPDATE('Tournament Sponsor'),
         result.sponsors,
@@ -1884,63 +1879,63 @@ export class TournamentService {
     try {
       const { tournamentId, type, rank, images, fileNames } = updateDto;
       const tournament = await this.tournamentRepository.findOne(tournamentId);
-      if(!tournament) throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
+      if (!tournament) throw new InternalServerErrorException(MSG.ERROR.INVALID('Tournament'));
 
       const settings = await this.tournamentRepository.getSettings();
-      if(!settings) throw new InternalServerErrorException(MSG.ERROR.INVALID('Settings'));
+      if (!settings) throw new InternalServerErrorException(MSG.ERROR.INVALID('Settings'));
 
       const partnerTypes = settings.sportPartnersTypes;
 
-      if(!partnerTypes.includes(type)) 
+      if (!partnerTypes.includes(type))
         throw new InternalServerErrorException(MSG.ERROR.INVALID('Sport Sponsor Types'));
 
       const tournamentPartner = tournament.partners ?? [];
 
-      const sponsorIndex = tournamentPartner.findIndex(el=>el.type==type);
+      const sponsorIndex = tournamentPartner.findIndex(el => el.type == type);
 
-      if(files.length){
+      if (files.length) {
         const rootPath = `uploads/sponsor/${tournamentId}`
         const imageList = await this.fileUploadService.saveFilesLocally(rootPath, files, fileNames);
-        images.forEach((el)=>{
-          const newImage = imageList.find((im)=> im.name==el.name)
-          if(newImage) el.logo = newImage.url;
+        images.forEach((el) => {
+          const newImage = imageList.find((im) => im.name == el.name)
+          if (newImage) el.logo = newImage.url;
         })
       }
 
-      if(sponsorIndex == -1){
-      if(rank > tournamentPartner.length+1)
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
-        tournamentPartner.forEach((el)=>{
+      if (sponsorIndex == -1) {
+        if (rank > tournamentPartner.length + 1)
+          throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+        tournamentPartner.forEach((el) => {
           if (rank <= el.rank) el.rank++;
         })
         tournamentPartner.push(updateDto);
-      }else {
-      if(rank > tournamentPartner.length)
-        throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
-        const prevRank = tournamentPartner[sponsorIndex].rank; 
-      if(prevRank < rank) {
-        // dec rank
-        tournamentPartner.forEach((el: any) => {
-          if(prevRank < el.rank && rank >= el.rank) el.rank--;
-        });
+      } else {
+        if (rank > tournamentPartner.length)
+          throw new InternalServerErrorException(MSG.ERROR.INVALID('Rank'));
+        const prevRank = tournamentPartner[sponsorIndex].rank;
+        if (prevRank < rank) {
+          // dec rank
+          tournamentPartner.forEach((el: any) => {
+            if (prevRank < el.rank && rank >= el.rank) el.rank--;
+          });
+        }
+        else if (prevRank > rank) {
+          // inc rank
+          tournamentPartner.forEach((el: any) => {
+            if (prevRank > el.rank && rank <= el.rank) el.rank++;
+          });
+        }
+        Object.assign(tournamentPartner[sponsorIndex], updateDto);
       }
-      else if(prevRank > rank) {
-        // inc rank
-        tournamentPartner.forEach((el: any) => {
-          if(prevRank > el.rank && rank <= el.rank) el.rank++;
-        });
-      }
-      Object.assign(tournamentPartner[sponsorIndex], updateDto);
-      }
-      
+
       const result = await this.tournamentRepository.updateTournamentPartner({ tournamentId, partners: tournamentPartner });
       if (!result)
         throw new NotFoundException(MSG.ERROR.NOT_FOUND('Tournament '));
-       await this.activityLogService.logActivity(
-  userId,
-  ACTIVITY.MATCH.PARTNER.action,
-  ACTIVITY.MATCH.PARTNER.description,
-);
+      await this.activityLogService.logActivity(
+        userId,
+        ACTIVITY.MATCH.PARTNER.action,
+        ACTIVITY.MATCH.PARTNER.description,
+      );
       return new ArrayResponseDto(
         MSG.COMMON.UPDATE('Tournament Sponsor'),
         result.sponsors,
@@ -1950,4 +1945,3 @@ export class TournamentService {
     }
   }
 }
-

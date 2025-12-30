@@ -15,16 +15,16 @@ export class CreateSportsDto {
   @IsMongoId()
   categoryId: string;
 
-  @ApiPropertyOptional({
-    description: 'Tournament format IDs',
-    example: ['609e125c8d1dfb3dfc123456', '609e125c8d1dfb3dfc654321'],
-    type: [String],
-  })
-  @IsArray()
-  @IsMongoId({ each: true })
-  @ArrayUnique()
-  @ArrayNotEmpty()
-  tournamentFormats: string[];
+  // @ApiPropertyOptional({
+  //   description: 'Tournament format IDs',
+  //   example: ['609e125c8d1dfb3dfc123456', '609e125c8d1dfb3dfc654321'],
+  //   type: [String],
+  // })
+  // @IsArray()
+  // @IsMongoId({ each: true })
+  // @ArrayUnique()
+  // @ArrayNotEmpty()
+  // tournamentFormats: string[];
 
   @ApiPropertyOptional({
     description: 'Rules and regulations',

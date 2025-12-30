@@ -40,24 +40,24 @@ export class SportsService {
 
   async create(createSportsDto: CreateSportsDto, userId, userName): Promise<StringResponseDto> {
     try {
-      let { name, tournamentFormats, categoryId } = createSportsDto;
+      let { name, categoryId } = createSportsDto;
 
       const namePromise = await this.sportsRepository.findByName('', name);
 
       const categoryExists = this.sportsCategoryRepository.findOne(categoryId);
 
-      tournamentFormats = [...new Set(tournamentFormats)];
-      createSportsDto.tournamentFormats = tournamentFormats;
+      // tournamentFormats = [...new Set(tournamentFormats)];
+      // createSportsDto.tournamentFormats = tournamentFormats;
 
-      const formatExists = this.tournamentStructureRepository.findByIds(tournamentFormats);
+      // const formatExists = this.tournamentStructureRepository.findByIds(tournamentFormats);
 
-      const [nameExists, category, format] = await Promise.all([namePromise, categoryExists, formatExists]);
+      const [nameExists, category] = await Promise.all([namePromise, categoryExists]);
 
       if (nameExists?.length) throw new ConflictException(MSG.ERROR.CONFLICT('Sport'));
 
       if (!category) throw new ConflictException(MSG.ERROR.NOT_FOUND('Invalid Sport Category'));
 
-      if (format && format.length != tournamentFormats.length ) throw new ConflictException(MSG.ERROR.NOT_FOUND('Invalid Tournament Format'));
+      // if (format && format.length != tournamentFormats.length ) throw new ConflictException(MSG.ERROR.NOT_FOUND('Invalid Tournament Format'));
       
       const catagory = await this.sportsRepository.create(createSportsDto);
 
@@ -130,7 +130,7 @@ this.adminSSEService.notifyUser(
 
   async update(updateSportsDto: UpdateSportsDto, userId, userName): Promise<ObjectResponseDto<SportsResponseDto>> {
     try {
-      const { _id, name, categoryId, tournamentFormats } = updateSportsDto;
+      const { _id, name, categoryId } = updateSportsDto;
       const existingSport: any = await this.sportsRepository.findOne(
         _id
       );
@@ -152,19 +152,19 @@ this.adminSSEService.notifyUser(
         promises.push(Promise.resolve(existingSport.categoryId));
       }
 
-      let uniqueFormats: string[] | null = null;
-      if (tournamentFormats) {
-        uniqueFormats = [...new Set(tournamentFormats)];
-        updateSportsDto.tournamentFormats = uniqueFormats;
-        promises.push(this.tournamentStructureRepository.findByIds(uniqueFormats));
-      } else {
-        promises.push(Promise.resolve([]));
-      }
-      const [nameExists, category, format] = await Promise.all(promises);
+      // let uniqueFormats: string[] | null = null;
+      // if (tournamentFormats) {
+      //   uniqueFormats = [...new Set(tournamentFormats)];
+      //   updateSportsDto.tournamentFormats = uniqueFormats;
+      //   promises.push(this.tournamentStructureRepository.findByIds(uniqueFormats));
+      // } else {
+      //   promises.push(Promise.resolve([]));
+      // }
+      const [nameExists, category] = await Promise.all(promises);
       if (categoryId && !category) throw new ConflictException(MSG.ERROR.NOT_FOUND('Invalid Sport Category'));
       if (nameExists?.length) throw new ConflictException(MSG.ERROR.CONFLICT('Sport'));
-      if (uniqueFormats && format.length !== uniqueFormats.length)
-        throw new ConflictException(MSG.ERROR.NOT_FOUND('Invalid Tournament Format'))
+      // if (uniqueFormats && format.length !== uniqueFormats.length)
+      //   throw new ConflictException(MSG.ERROR.NOT_FOUND('Invalid Tournament Format'))
 
       const sport = await this.sportsRepository.update(updateSportsDto);
       if (!sport) throw new ConflictException(MSG.ERROR.UPDATE_ERROR('Sports'));

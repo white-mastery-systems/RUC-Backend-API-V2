@@ -34,26 +34,52 @@ import { AuthRequest } from 'src/common/interfaces';
 export class SSEController {
   constructor(private readonly events: SSEService, private readonly adminEvents: AdminSSEService) { }
 
-  // 🔐 Admin stream (permission required)
-  // @Auth()
+  // // 🔐 Admin stream (permission required)
+  // // @Auth()
+  // @UseGuards(SseAuthGuard)
+  // @Sse('admin/stream')
+  // adminStream(@Req() req, @Res({ passthrough: true }) res): Observable<any> {
+  //   res.header("Content-Type", "text/event-stream");
+  //   res.header("Cache-Control", "no-cache");
+  //   res.header("Connection", "keep-alive");
+
+  //   // Dynamic CORS based on request origin
+  //   const allowedOrigins = [
+  //     "http://localhost:3000",
+  //     "https://ruc-admin.pripod.com"
+  //   ];
+
+  //   const origin = req.headers.origin;
+  //   if (allowedOrigins.includes(origin)) {
+  //     res.header("Access-Control-Allow-Origin", origin);
+  //   }
+  //   res.header("Access-Control-Allow-Credentials", "true");
+
+  //   return this.adminEvents.streamForUser(req.user.id.toString());
+  // }
+
   @UseGuards(SseAuthGuard)
   @Sse('admin/stream')
   adminStream(@Req() req, @Res({ passthrough: true }) res): Observable<any> {
-    res.header("Content-Type", "text/event-stream");
-    res.header("Cache-Control", "no-cache");
-    res.header("Connection", "keep-alive");
+    const token = req.query.token; // <-- use query param, not cookies
 
-    // Dynamic CORS based on request origin
-    const allowedOrigins = [
-      "http://localhost:3000",
-      "https://ruc-admin.pripod.com"
-    ];
+    // SSE Headers Required
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no"); // prevents buffering on Nginx
 
-    const origin = req.headers.origin;
-    if (allowedOrigins.includes(origin)) {
-      res.header("Access-Control-Allow-Origin", origin);
-    }
-    res.header("Access-Control-Allow-Credentials", "true");
+    // Allow cross-origin (no cookie needed)
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+    res.setHeader("Access-Control-Allow-Credentials", "false");
+
+    // Keep connection alive (HEARTBEAT)
+    const heartbeat = setInterval(() => {
+      res.write(`event: ping\ndata: "alive"\n\n`);
+    }, 20000);
+
+    // When request closes
+    req.on("close", () => clearInterval(heartbeat));
 
     return this.adminEvents.streamForUser(req.user.id.toString());
   }

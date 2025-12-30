@@ -62,9 +62,9 @@ export class SportsLayoutService {
       );
 
       this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name??'')}, 'sports_layout'
-                  );
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.CREATE(userName, name ?? '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.CREATE('Sports Layout') };
 
@@ -76,7 +76,7 @@ export class SportsLayoutService {
 
   async updateLayout(createDto: UpdateLayoutSportRequestDto, userId, userName): Promise<StringResponseDto> {
     try {
-      const { sportId, slugName, _id } = createDto;
+      const { sportId, slugName, _id, name } = createDto;
 
       if (!slugName) {
         throw new BadRequestException(MSG.ERROR.INVALID('Slug name'));
@@ -97,10 +97,10 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT.UPDATE.description,
       );
 
-            this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name??'')}, 'sports_layout'
-                  );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, name ?? '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.UPDATE('Sports Layout') };
 
@@ -118,16 +118,16 @@ export class SportsLayoutService {
       const result = await this.sportsLayoutRepository.statusUpdate(id, !sportsLayout.isActive);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-       this.activityLogService.logActivity(
+      this.activityLogService.logActivity(
         userId,
         sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.action : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.action,
         sportsLayout.isActive ? ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_INACTIVE.description : ACTIVITY.SPORT_LAYOUT.STATUS_CHANGE_ACTIVE.description,
       );
 
-                  this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
-                  );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name ?? '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.STATUS_UPDATE('Sports Layout Status') };
 
@@ -146,10 +146,10 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT.DELETE.action,
         ACTIVITY.SPORT_LAYOUT.DELETE.description,
       );
-                  this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, '')}, 'sports_layout'
-                  );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.DELETE(userName, '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.DELETE('Sports Layout') };
     } catch (error) {
@@ -227,10 +227,10 @@ export class SportsLayoutService {
         ACTIVITY.SPORT_LAYOUT_SECTION.CREATE.description,
       );
 
-                this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
-                  );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name ?? '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.CREATE(`Sports Layout ${type}`) };
     } catch (error) {
@@ -283,16 +283,16 @@ export class SportsLayoutService {
       const result = await this.sportsLayoutRepository.updateSectionList(sportId, sportsLayout._id, sectionList);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
 
-       this.activityLogService.logActivity(
+      this.activityLogService.logActivity(
         userId,
         ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.action,
         ACTIVITY.SPORT_LAYOUT_SECTION.UPDATE.description,
       );
 
-                  this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
-                  );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name ?? '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.UPDATE(`Sports Layout ${type}`) };
     } catch (error) {
@@ -322,10 +322,10 @@ export class SportsLayoutService {
         sectionList[typeIndex].isActive ? ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_ACTIVE.description : ACTIVITY.SPORT_LAYOUT_SECTION.STATUS_CHANGE_INACTIVE.description,
       );
 
-                        this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
-                  );
+      this.adminSSEService.notifyUser(
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name ?? '') }, 'sports_layout'
+      );
       return { message: MSG.COMMON.STATUS_UPDATE(`Sports Layout Section`) };
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -362,9 +362,9 @@ export class SportsLayoutService {
       );
 
       this.adminSSEService.notifyUser(
-                    userId,
-                    { message:NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name??'')}, 'sports_layout'
-                  );
+        userId,
+        { message: NOTIFICATION_TEXT.SPORT_MANAGEMENT.UPDATE(userName, result.name ?? '') }, 'sports_layout'
+      );
 
       return { message: MSG.COMMON.DELETE(`Sports Layout Section`) };
     } catch (error) {
@@ -444,17 +444,17 @@ export class SportsLayoutService {
           const [desktopList, mobileList] = await Promise.all([
             desktopFiles.length
               ? this.fileUploadService.saveFilesLocally(
-                  `${rootPath}`,
-                  desktopFiles,
-                  desktopNames
-                )
+                `${rootPath}`,
+                desktopFiles,
+                desktopNames
+              )
               : Promise.resolve([]),
             mobileFiles.length
               ? this.fileUploadService.saveFilesLocally(
-                  `${rootPath}`,
-                  mobileFiles,
-                  mobileNames
-                )
+                `${rootPath}`,
+                mobileFiles,
+                mobileNames
+              )
               : Promise.resolve([])
           ]);
 
@@ -516,17 +516,17 @@ export class SportsLayoutService {
           const [imageList, bookList] = await Promise.all([
             imageFiles.length
               ? this.fileUploadService.saveFilesLocally(
-                  `${rootPath}`,
-                  imageFiles,
-                  imageNames
-                )
+                `${rootPath}`,
+                imageFiles,
+                imageNames
+              )
               : Promise.resolve([]),
             bookFiles.length
               ? this.fileUploadService.saveFilesLocally(
-                  `${rootPath}`,
-                  bookFiles,
-                  bookNames
-                )
+                `${rootPath}`,
+                bookFiles,
+                bookNames
+              )
               : Promise.resolve([])
           ]);
 
