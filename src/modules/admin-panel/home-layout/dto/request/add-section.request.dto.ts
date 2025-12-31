@@ -135,10 +135,6 @@ export class PhotoItemDto {
   @IsString()
   title: string;
 
-  @IsOptional()
-  @IsString()
-  subTitle?: string;
-
   @IsString()
   imageUrl: string;
 
@@ -179,6 +175,22 @@ export class PosterCardItemDto {
   @IsString()
   imageUrl: string;
 
+  @IsOptional()
+  @IsString()
+  primaryButtonText?: string;
+
+  @IsOptional()
+  @IsString()
+  primaryButtonLink?: string;
+
+  @IsOptional()
+  @IsString()
+  secondaryButtonText?: string;
+
+  @IsOptional()
+  @IsString()
+  secondaryButtonLink?: string;
+
   @IsNumber()
   rank: number;
 }
@@ -196,6 +208,7 @@ export class BaseSectionDto {
   @IsString()
   name?: string;
 
+  @IsOptional()
   @IsString()
   heading?: string;
 

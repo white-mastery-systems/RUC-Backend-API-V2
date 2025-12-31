@@ -78,6 +78,7 @@ export class AboutSection {
 }
 const AboutSectionSchema = SchemaFactory.createForClass(AboutSection);
 
+
 //poster cards section
 @Schema({ _id: false })
 export class PosterCardItem {
@@ -93,10 +94,21 @@ export class PosterCardItem {
   @Prop({ type: String })
   imageUrl: string;
 
+  @Prop({ type: String })
+  primaryButtonText: string;
+
+  @Prop({ type: String })
+  primaryButtonLink: string;
+
+  @Prop({ type: String })
+  secondaryButtonText: string;
+
+  @Prop({ type: String })
+  secondaryButtonLink: string;
+
   @Prop({ type: Number })
   rank: number;
 }
-
 export const PosterCardItemSchema = SchemaFactory.createForClass(PosterCardItem);
 
 
@@ -133,9 +145,6 @@ const ctaLayoutSchema = SchemaFactory.createForClass(ctaLayout);
 export class PhotoItem {
   @Prop({ type: String, required: true })
   title: string;
-
-  @Prop({ type: String })
-  subTitle?: string;
 
   @Prop({ type: String, required: true })
   imageUrl: string;
@@ -181,7 +190,7 @@ class sectionList {
   @Prop({ type: String })
   name: string;
 
-  @Prop({ required: true, type: String })
+  @Prop({ type: String })
   heading: string;
 
   @Prop({ type: String })
