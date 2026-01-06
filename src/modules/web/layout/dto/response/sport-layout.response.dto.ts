@@ -28,4 +28,7 @@ export class sportLayoutResponseDto {
 
   @Expose()
   tournamentDetails: any
+
+  @Expose()
+  layouts: boolean
 }

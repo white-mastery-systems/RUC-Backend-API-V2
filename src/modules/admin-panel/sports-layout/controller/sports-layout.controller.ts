@@ -72,29 +72,91 @@ export class SportsLayoutController {
 
   @Permissions('Sports_Layout:Edit')
   @Post()
+  @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.CREATE('Sports Layout') })
   @ApiResponse({
     status: 200,
     description: MSG.COMMON.CREATE('Sports Layout'),
     type: StringResponseDto
   })
-  createlayoutout(@Request() req: AuthRequest, @Body(ValidationPipe) createLayoutRequestDto: CreateLayoutSportRequestDto) {
-    return this.service.createLayout(createLayoutRequestDto, req.user.id,  req.user.userName);
+  @UseInterceptors(FilesInterceptor('files'))
+  async createlayoutout(
+    @Request() req: AuthRequest, 
+    @Body() body: any,
+    @UploadedFiles() files: Express.Multer.File[]) {
+      if (!body.formdata || typeof body.formdata !== 'string') {
+        throw new BadRequestException(MSG.ERROR.INVALID('request'));
+      }
+      body.formdata = JSON.parse(body.formdata);
+    let createRequestDto = plainToInstance(
+      CreateLayoutSportRequestDto,
+      body.formdata,
+    );
+
+    const errors = await validate(createRequestDto);
+    if (errors.length) {
+      const errorMessages = errors.flatMap((error) => {
+        const messages: any = [];
+        if (error.constraints) {
+          messages.push(...Object.values(error.constraints));
+        }
+        if (error.children?.length) {
+          for (const child of error.children) {
+            if (child.constraints) {
+              messages.push(...Object.values(child.constraints));
+            }
+          }
+        }
+        return messages;
+      });
+      throw new BadRequestException(errorMessages);
+    }      
+    return this.service.createLayout(createRequestDto, req.user.id,  req.user.userName, files);
   }
 
   @Permissions('Sports_Layout:Edit')
   @Put()
+  @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: TITLE.COMMON.UPDATE('Sports layout') })
   @ApiResponse({
     status: 200,
     description: MSG.COMMON.UPDATE('Sports layout'),
     type: StringResponseDto
   })
-  updateLayout(
+  @UseInterceptors(FilesInterceptor('files'))
+ async updateLayout(
     @Request() req: AuthRequest,
-    @Body(ValidationPipe) updateLayoutRequestDto: UpdateLayoutSportRequestDto
+    @Body() body: any,
+    @UploadedFiles() files: Express.Multer.File[]
   ) {
-    return this.service.updateLayout(updateLayoutRequestDto, req.user.id,  req.user.userName);
+            if (!body.formdata || typeof body.formdata !== 'string') {
+        throw new BadRequestException(MSG.ERROR.INVALID('request'));
+      }
+      body.formdata = JSON.parse(body.formdata);
+    let updateRequestDto = plainToInstance(
+      UpdateLayoutSportRequestDto,
+      body.formdata,
+    );
+
+    const errors = await validate(updateRequestDto);
+    if (errors.length) {
+      const errorMessages = errors.flatMap((error) => {
+        const messages: any = [];
+        if (error.constraints) {
+          messages.push(...Object.values(error.constraints));
+        }
+        if (error.children?.length) {
+          for (const child of error.children) {
+            if (child.constraints) {
+              messages.push(...Object.values(child.constraints));
+            }
+          }
+        }
+        return messages;
+      });
+      throw new BadRequestException(errorMessages);
+    }      
+    return this.service.updateLayout(updateRequestDto, req.user.id,  req.user.userName, files);
   }
 
   @Permissions('Sports_Layout:Edit')

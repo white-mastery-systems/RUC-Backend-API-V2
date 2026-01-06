@@ -38,7 +38,7 @@ export class SportsLayoutService {
   ) { }
 
 
-  async createLayout(createDto: CreateLayoutSportRequestDto, userId, userName): Promise<StringResponseDto> {
+  async createLayout(createDto: CreateLayoutSportRequestDto, userId, userName, files): Promise<StringResponseDto> {
     try {
       const { sportId, slugName, name } = createDto;
 
@@ -51,6 +51,16 @@ export class SportsLayoutService {
 
       const sportsLayout = await this.sportsLayoutRepository.findOneBySlug(sportId, slugName);
       if (sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
+
+      if(files.length){
+        const rootPath = `uploads/layout/sport`;
+        const fileList = await this.fileUploadService.saveFilesLocally(
+          rootPath,
+          files,
+          ['sportLogo'],
+        );
+        createDto.logo = fileList[0].url
+      }
 
       const result = await this.sportsLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));
@@ -74,7 +84,7 @@ export class SportsLayoutService {
     }
   }
 
-  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId, userName): Promise<StringResponseDto> {
+  async updateLayout(createDto: UpdateLayoutSportRequestDto, userId, userName, files): Promise<StringResponseDto> {
     try {
       const { sportId, slugName, _id, name } = createDto;
 
@@ -87,6 +97,16 @@ export class SportsLayoutService {
 
       const sportsLayout = await this.sportsLayoutRepository.findOneBySlug(sportId, slugName, _id);
       if (sportsLayout) throw new ConflictException(MSG.ERROR.CONFLICT('Sports Layout'));
+
+      if(files.length){
+        const rootPath = `uploads/layout/sport`;
+        const fileList = await this.fileUploadService.saveFilesLocally(
+          rootPath,
+          files,
+          ['sportLogo'],
+        );
+        createDto.logo = fileList[0].url
+      }
 
       const result = await this.sportsLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Sports Layout'));

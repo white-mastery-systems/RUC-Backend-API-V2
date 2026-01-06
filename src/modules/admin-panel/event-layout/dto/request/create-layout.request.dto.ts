@@ -68,6 +68,16 @@ export class CreateEventLayoutRequestDto {
   @IsOptional()
   @IsMongoId()
   updatedBy?: string;
+
+  @IsOptional()
+  @IsString()
+  primaryColor: string
+
+  @IsOptional()
+  @IsString()
+  secondaryColor: string
+
+  logo: string
 }
 
 

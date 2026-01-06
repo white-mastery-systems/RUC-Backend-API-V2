@@ -165,9 +165,23 @@ export class LayoutRepository {
         }
       }
 
+
       const List = this.sportsModel.aggregate([
         { $match: query },
         { $sort: sortQuery },
+        {
+          $lookup: {
+            from: "sport-layouts",
+            localField: "_id",
+            foreignField: "sportId",
+            as: "layouts"
+          }
+        },
+        {
+          $addFields: {
+            layouts: { $gt: [{ $size: "$layouts" }, 0] }
+          }
+        },
         { $skip: listRequestDto.skip },
         { $limit: listRequestDto.limit },
       ]);
