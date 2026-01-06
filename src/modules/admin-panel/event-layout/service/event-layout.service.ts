@@ -41,7 +41,7 @@ export class EventLayoutService {
   /*                                 LAYOUT CRUD                                */
   /* -------------------------------------------------------------------------- */
 
-  async createLayout(createDto: CreateEventLayoutRequestDto, userId, userName): Promise<StringResponseDto> {
+  async createLayout(createDto: CreateEventLayoutRequestDto, userId, userName, files): Promise<StringResponseDto> {
     try {
       const { eventId, slugName, name } = createDto;
 
@@ -54,6 +54,16 @@ export class EventLayoutService {
 
       const existing = await this.eventLayoutRepository.findOneBySlug(eventId, slugName);
       if (existing) throw new ConflictException(MSG.ERROR.CONFLICT('Event Layout'));
+
+      if(files.length){
+        const rootPath = `uploads/layout/event`;
+        const fileList = await this.fileUploadService.saveFilesLocally(
+          rootPath,
+          files,
+          ['eventLogo'],
+        );
+        createDto.logo = fileList[0].url
+      }
 
       const result = await this.eventLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));
@@ -75,7 +85,7 @@ export class EventLayoutService {
     }
   }
 
-  async updateLayout(createDto: UpdateEventLayoutRequestDto, userId, userName): Promise<StringResponseDto> {
+  async updateLayout(createDto: UpdateEventLayoutRequestDto, userId, userName, files): Promise<StringResponseDto> {
     try {
       const { eventId, slugName, _id, name } = createDto;
 
@@ -86,6 +96,16 @@ export class EventLayoutService {
 
       const existing = await this.eventLayoutRepository.findOneBySlug(eventId, slugName, _id);
       if (existing) throw new ConflictException(MSG.ERROR.CONFLICT('Event Layout'));
+
+      if(files.length){
+        const rootPath = `uploads/layout/event`;
+        const fileList = await this.fileUploadService.saveFilesLocally(
+          rootPath,
+          files,
+          ['eventLogo'],
+        );
+        createDto.logo = fileList[0].url
+      }
 
       const result = await this.eventLayoutRepository.createOrUpdate(createDto);
       if (!result) throw new InternalServerErrorException(MSG.ERROR.CREATION_ERROR('Event Layout'));

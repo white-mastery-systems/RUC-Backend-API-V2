@@ -309,5 +309,14 @@ export class EventsLayout extends Document {
 
   @Prop({ default: false })
   isDeleted: boolean;
+
+  @Prop()
+  logo?: string;
+ 
+  @Prop()
+  primaryColor?: string;
+ 
+  @Prop()
+  secondaryColor?: string;
 }
 export const EventsLayoutSchema = SchemaFactory.createForClass(EventsLayout);

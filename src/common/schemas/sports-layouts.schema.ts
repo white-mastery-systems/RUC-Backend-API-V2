@@ -300,5 +300,14 @@ export class SportsLayout extends Document {
 
   @Prop({ default: false })
   isDeleted: boolean;
+
+  @Prop()
+  logo?: string;
+ 
+  @Prop()
+  primaryColor?: string;
+ 
+  @Prop()
+  secondaryColor?: string;
 }
 export const SportsLayoutSchema = SchemaFactory.createForClass(SportsLayout);
