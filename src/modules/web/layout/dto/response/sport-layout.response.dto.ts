@@ -31,4 +31,13 @@ export class sportLayoutResponseDto {
 
   @Expose()
   layouts: boolean
+
+  @Expose()
+  primaryColor
+
+  @Expose()
+  secondaryColor
+
+  @Expose()
+  logo  
 }
